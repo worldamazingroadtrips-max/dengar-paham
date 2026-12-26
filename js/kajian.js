@@ -1,8 +1,8 @@
 // Fokus 3: mengenali ungkapan kajian, menangkap jadwal, membuat pertanyaan, lalu menyimak kajian asli
 import { app, $, $$, S, simpan, ik, acak, esc, kepala, pujian, tuntas, pasangAksi, nilaiKotak, waktunyaUlang, tanggal } from './alat.js';
 import { KELOMPOK, JADWAL, TANYA, VIDEO, SIARAN, GURU } from '../data/kajian.js';
-import { ucapkan, berhenti, sedangMain, putarPenggal, semuaKata, adaMikrofon, dengarkan, stopMikrofon, periksaLisan } from './suara.js';
-import { kepalaFokus, panggung, gantiLaju, layarUsai, rangkaian, bilahNilai, catatanMesin, labelMesin } from './bingkai.js';
+import { ucapkan, siapkanUcapan, berhenti, sedangMain, putarPenggal, semuaKata, adaMikrofon, dengarkan, stopMikrofon, periksaLisan } from './suara.js';
+import { kepalaFokus, panggung, gantiLaju, layarUsai, rangkaian, bilahNilai, labelBuatan, KET_SUARA } from './bingkai.js';
 import { bukaVideo } from './quran.js';
 
 const kelompok = id => KELOMPOK.find(k => k.id === id), kode = (k, i) => `${k.id}:${i}`;
@@ -15,8 +15,9 @@ export function berikutKajian() {
   if (k && k.bulan > 1 && !Object.keys(S.video).length) return { nama: `Menyimak: ${VIDEO[0].judul}`, ke: `#video-${VIDEO[0].id}` };
   return k ? { nama: `Ungkapan ${k.nama.toLowerCase()}`, ke: `#ungkapan-${k.id}` } : { nama: `Menyimak: ${(VIDEO.find(v => !S.video[v.id]) || VIDEO[0]).judul}`, ke: `#video-${(VIDEO.find(v => !S.video[v.id]) || VIDEO[0]).id}` };
 }
-// Zikir tidak memakai suara mesin. Basmalah dan hamdalah memakai bacaan qari dari Al-Fatihah.
-const bunyiUngkapan = u => u.qari ? () => putarPenggal(S.set.qari, 1, u.qari, semuaKata(1, u.qari)) : u.zikir ? null : () => ucapkan(u.ar);
+// Zikir tidak memakai suara buatan komputer. Basmalah dan hamdalah memakai bacaan qari dari Al-Fatihah.
+const bunyiUngkapan = u => u.qari ? () => putarPenggal(S.set.qari, 1, u.qari, semuaKata(1, u.qari)) : u.zikir ? null : () => ucapkan(u.ar, { suara: 'k' });
+const siapkanUngkapan = isi => { for (const u of isi) if (!u.qari && !u.zikir) siapkanUcapan(u.ar, 'k')?.catch(() => {}); };
 
 export function layarKajian() {
   const n = kenalUngkapan(), total = jumlahUngkapan(), b = berikutKajian();
@@ -33,8 +34,8 @@ export function layarKajian() {
 export function layarUngkapan(id) {
   const k = kelompok(id); if (!k) return layarKajian(); const c = kenalKelompok(k);
   app.innerHTML = `<header class="panggung f-kajian"><div class="wadah"><div class="kepala">${kepala(`Ungkapan ${k.nama.toLowerCase()}`, { balik: '#kajian', ke: `${c} dari ${k.isi.length}` })}</div><p class="capaian">${k.guna}</p><div class="aksi"><button type="button" class="btn" data-aksi="uji">Uji dengan mendengar</button></div><div class="galat" role="alert" hidden></div></div></header>
-  <main class="wadah tumpuk">${catatanMesin()}<ol class="ungkapan">${k.isi.map((u, i) => { const ada = bunyiUngkapan(u); return `<li class="${(S.ungkapan[kode(k, i)]?.k || 0) > 0 ? 'kenal' : ''}"><button type="button" data-aksi="${ada ? 'dengar' : ''}" data-i="${i}" ${ada ? '' : 'disabled'}><span class="ar-biasa" lang="ar" dir="rtl">${u.ar}</span><span class="latin">${u.latin}</span><span class="maksud">${u.arti}</span>${ada ? ik('suara', 20) : ''}</button></li>`; }).join('')}</ol><p class="ingat">Zikir dan pujian tidak dibacakan suara mesin. Arti ungkapan belum diperiksa ustadz.</p></main>`;
-  pasangAksi({ dengar(el) { const f = bunyiUngkapan(k.isi[el.dataset.i]); if (f) { f(); setTimeout(() => el.classList.add('berbunyi'), 0); } }, uji: () => ujiUngkapan(k) });
+  <main class="wadah tumpuk">${labelBuatan}<ol class="ungkapan">${k.isi.map((u, i) => { const ada = bunyiUngkapan(u); return `<li class="${(S.ungkapan[kode(k, i)]?.k || 0) > 0 ? 'kenal' : ''}"><button type="button" data-aksi="${ada ? 'dengar' : ''}" data-i="${i}" ${ada ? '' : 'disabled'}><span class="ar-biasa" lang="ar" dir="rtl">${u.ar}</span><span class="latin">${u.latin}</span><span class="maksud">${u.arti}</span>${ada ? ik('suara', 20) : '<span class="tanpa-suara">Belum ada rekaman</span>'}</button></li>`; }).join('')}</ol><p class="ingat">Zikir tidak dibacakan suara komputer. Dengarkan dari ustadz atau saat menyimak kajian. Arti ungkapan belum diperiksa ustadz.</p></main>`;
+  pasangAksi({ dengar(el) { const f = bunyiUngkapan(k.isi[el.dataset.i]); if (f) { f(); setTimeout(() => el.classList.add('berbunyi'), 0); } }, uji: () => ujiUngkapan(k) }); siapkanUngkapan(k.isi);
 }
 export function soalUngkapan(k, i) {
   const u = k.isi[i], lain = acak([...k.isi, ...KELOMPOK.filter(x => x.bulan <= k.bulan).flatMap(x => x.isi)]).filter((x, j, a) => x.arti !== u.arti && a.findIndex(y => y.arti === x.arti) === j).slice(0, 2);
@@ -48,13 +49,15 @@ function ujiUngkapan(k) {
 }
 
 export function layarJadwal() {
-  rangkaian({ fokus: 'kajian', judul: 'Jadwal dan pengumuman', balik: '#kajian', petunjuk: 'Suara mesin HP, sementara menunggu rekaman penutur asli.', soal: acak(JADWAL).map(p => ({ bunyi: () => ucapkan(p.ar), tanya: p.tanya, opsi: p.opsi, benar: p.opsi[0], arab: p.ar, arti: p.arti })),
+  for (const p of JADWAL) siapkanUcapan(p.ar, 'k')?.catch(() => {});
+  rangkaian({ fokus: 'kajian', judul: 'Jadwal dan pengumuman', balik: '#kajian', petunjuk: KET_SUARA, soal: acak(JADWAL).map(p => ({ bunyi: () => ucapkan(p.ar, { suara: 'k' }), tanya: p.tanya, opsi: p.opsi, benar: p.opsi[0], arab: p.ar, arti: p.arti })),
     usai: ({ betul, dari }) => { const r = S.dengar.kajian = S.dengar.kajian || {}; r.n = Math.max(r.n || 0, betul / dari); simpan(); return { besar: `${betul} dari ${dari} pengumuman tertangkap`, teks: 'Kalimat seperti ini terdengar di hampir setiap halaqah.', tombol: [{ t: 'Ulangi', aksi: 'lagi' }, { t: 'Kembali', ke: '#kajian' }] }; } });
 }
 
 /* ---------- membuat pertanyaan: susun kata, lalu ucapkan ---------- */
 export function layarTanya() {
-  const antre = acak(TANYA).slice(0, 5); let ke = 0, susun = [], kartu = [], beres = false, betul = 0;
+  const antre = acak(TANYA).slice(0, 5); for (const q of antre) siapkanUcapan(q.kata.join(' '))?.catch(() => {});
+  let ke = 0, susun = [], kartu = [], beres = false, betul = 0;
   app.innerHTML = panggung('kajian', '', '<span class="kata-putar">Dengar kalimatnya</span>');
   function tampil() {
     const q = antre[ke]; susun = []; beres = false; do kartu = acak(q.kata.map((w, i) => ({ w, i }))); while (kartu.every((x, i) => x.i === i));
@@ -70,7 +73,7 @@ export function layarTanya() {
     if (!tepat) { $('.balasan').innerHTML = '<p class="umpan tidak">Urutannya belum tepat. Kembalikan kata yang salah, lalu coba lagi.</p>'; $$('.susunan button').forEach((b, i) => b.classList.toggle('salah', susun[i].w !== q.kata[i])); return; }
     beres = true; betul++; $('.kendali').hidden = false; const kalimat = q.kata.join(' ');
     $('.pentas').innerHTML = `<p class="besar" lang="ar" dir="rtl">${kalimat}</p><p class="latin">${q.latin}</p>`;
-    $('.isi').innerHTML = `<p class="umpan ya">${pujian()} <span>${q.arti}</span></p>${adaMikrofon() ? `<div class="bicara"><button type="button" class="mik" data-aksi="mik" aria-label="Mulai bicara">${ik('mikrofon', 34)}</button><p class="dengar-teks" aria-live="polite">Sekarang ucapkan dengan suara Anda.</p></div>` : '<p>Sekarang ucapkan tiga kali dengan suara Anda.</p>'}<button type="button" class="btn lebar" data-aksi="lanjut">${ke + 1 < antre.length ? 'Pertanyaan berikutnya' : 'Selesai'}</button>${labelMesin}`;
+    $('.isi').innerHTML = `<p class="umpan ya">${pujian()} <span>${q.arti}</span></p>${adaMikrofon() ? `<div class="bicara"><button type="button" class="mik" data-aksi="mik" aria-label="Mulai bicara">${ik('mikrofon', 34)}</button><p class="dengar-teks" aria-live="polite">Sekarang ucapkan dengan suara Anda.</p></div>` : '<p>Sekarang ucapkan tiga kali dengan suara Anda.</p>'}<button type="button" class="btn lebar" data-aksi="lanjut">${ke + 1 < antre.length ? 'Pertanyaan berikutnya' : 'Selesai'}</button>${labelBuatan}`;
     ucapkan(kalimat);
   }
   pasangAksi({

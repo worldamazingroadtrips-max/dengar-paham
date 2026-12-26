@@ -2,8 +2,8 @@
 import { app, $, $$, S, simpan, ik, acak, esc, kepala, tandaiOpsi, pujian, tuntas, pasangAksi, tanggal } from './alat.js';
 import { TOPIK, PENGUMUMAN } from '../data/percakapan.js';
 import { KEGIATAN, PENGUMUMAN_KAMPUS, KAMPUS } from '../data/kampus.js';
-import { siapkanAsli, mainkan, ucapkan, berhenti, sedangMain, adaMikrofon, dengarkan, stopMikrofon, periksaLisan } from './suara.js';
-import { kepalaFokus, panggung, gantiLaju, layarUsai, ombak, rangkaian, bilahNilai, catatanMesin } from './bingkai.js';
+import { bunyikanBaris as bunyikan, siapkanDialog, siapkanUcapan, ucapkan, berhenti, sedangMain, adaMikrofon, dengarkan, stopMikrofon, periksaLisan } from './suara.js';
+import { kepalaFokus, panggung, gantiLaju, layarUsai, ombak, rangkaian, bilahNilai, labelBuatan, KET_SUARA } from './bingkai.js';
 
 export const SEMUA = [...TOPIK.map(t => ({ ...t, fokus: 'percakapan' })), ...KEGIATAN.map(t => ({ ...t, fokus: 'kampus' }))];
 const cariTopik = id => SEMUA.find(t => t.id === id), cariDialog = id => { for (const t of SEMUA) for (const d of t.dialog) if (d.id === id) return { t, d }; return null; };
@@ -17,12 +17,7 @@ export function berikutDialog(fokus) {
   return null;
 }
 const rumah = f => f === 'kampus' ? '#kampus' : '#percakapan';
-const NADA = { D: .92, E: 1.25, J: 1.05 };
-export function bunyikan(d, b, selesai) {
-  if (d.asli) mainkan(siapkanAsli(d.url), { dari: b.potong[0] * 1000, sampai: b.potong[1] * 1000, selesai });
-  else ucapkan(b.ar, { nada: NADA[b.siapa], selesai });
-}
-const asalSuara = d => d.asli ? '<p class="label-suara asli">Penutur asli Jeddah, rekaman 1975.</p>' : catatanMesin();
+const asalSuara = d => d.asli ? '<p class="label-suara asli">Penutur asli Jeddah, rekaman 1975.</p>' : labelBuatan;
 
 /* ---------- halaman utama percakapan dan kampus ---------- */
 const barisTopik = t => { const n = Math.max(...t.dialog.map(d => nilaiDialog(d.id))), asli = t.dialog.some(d => d.asli); return `<li><a href="${t.dialog.length > 1 ? '#topik-' + t.id : '#dialog-' + t.dialog[0].id}"><span class="nama"><b>${t.nama}</b><small>${n >= LULUS ? 'Sudah bisa ' + t.bisa : t.bisa[0].toUpperCase() + t.bisa.slice(1)}</small>${asli ? '<em>Ada rekaman penutur asli</em>' : ''}</span>${n ? bilahNilai(n, 'pendek') : ik('lanjut', 20)}</a></li>`; };
@@ -58,7 +53,7 @@ export function layarTopik(id) {
 export function layarDialog(id) {
   const x = cariDialog(id); if (!x) return layarPercakapan();
   const { t, d } = x, balik = t.dialog.length > 1 ? '#topik-' + t.id : rumah(t.fokus); let main = -1, semua = false;
-  (S.dialog[id] = S.dialog[id] || {}).lihat = 1; simpan(); if (d.asli) siapkanAsli(d.url).catch(() => {});
+  (S.dialog[id] = S.dialog[id] || {}).lihat = 1; simpan(); siapkanDialog(d);
   app.innerHTML = `<header class="panggung f-${t.fokus}"><div class="wadah"><div class="kepala">${kepala(d.judul, { balik })}</div><p class="capaian">${d.tempat}</p><div class="kendali"><button type="button" class="putar" data-aksi="putar" aria-label="Putar suara">${ik('putar', 28)}</button><div class="tengah"><span class="kata-putar">Dengar semua</span></div><button type="button" class="laju" data-aksi="laju">${String(S.set.laju).replace('.', ',')}×</button></div><div class="galat" role="alert" hidden></div></div></header>
   <main class="wadah tumpuk"><div class="ruas" role="group" aria-label="Yang ditampilkan">${[['suara', 'Suara saja'], ['baca', 'Bacaan'], ['arti', 'Bacaan dan arti']].map(([k, n]) => `<button type="button" data-aksi="lihat" data-k="${k}">${n}</button>`).join('')}</div>${asalSuara(d)}
     <ol class="obrolan">${d.baris.map((b, i) => `<li class="${b.siapa === 'J' ? 'saya' : ''}"><button type="button" class="gelembung" data-aksi="baris" data-i="${i}"><span class="siapa">${b.siapa === 'J' ? 'Anda' : d.lawan[b.siapa]}</span><span class="ar-biasa" lang="ar" dir="rtl">${b.ar}</span><span class="latin">${b.latin}</span><span class="maksud">${b.arti}</span>${ombak(16, i + 2)}</button></li>`).join('')}</ol>
@@ -74,7 +69,7 @@ export function layarPraktik(id) {
   const x = cariDialog(id); if (!x) return layarPercakapan();
   const { t, d } = x, balik = t.dialog.length > 1 ? '#topik-' + t.id : rumah(t.fokus), N = d.baris.length; let ke = 0, betul = 0, lisan = 0, opsi = [], beres = false, coba = 0;
   const luar = SEMUA.filter(y => y.fokus === t.fokus).flatMap(y => y.dialog.flatMap(z => z.baris)), dekat = t.dialog.flatMap(z => z.baris);
-  if (d.asli) siapkanAsli(d.url).catch(() => {});
+  siapkanDialog(d);
   app.innerHTML = panggung(t.fokus, '', '<span class="kata-putar"></span>');
   const kini = () => d.baris[ke], maju = `<button type="button" class="btn lebar" data-aksi="lanjut">${'Lanjut'}</button>`;
   function pengecoh(b, sifat) { const h = []; for (const y of [...acak(dekat), ...acak(luar)]) if (h.length < 2 && (y.siapa === 'J') === (b.siapa === 'J') && y[sifat] !== b[sifat] && y.arti !== b.arti && !h.some(z => z[sifat] === y[sifat] || z.arti === y.arti)) h.push(y); return acak([b, ...h]); }
@@ -128,7 +123,8 @@ export function layarPraktik(id) {
 
 /* ---------- pengumuman ---------- */
 export function layarPengumuman(f) {
-  const isi = f === 'kampus' ? PENGUMUMAN_KAMPUS : PENGUMUMAN, balik = rumah(f);
-  rangkaian({ fokus: f, judul: f === 'kampus' ? 'Pengumuman kampus' : 'Pengumuman', balik, petunjuk: 'Suara mesin HP, sementara menunggu rekaman penutur asli.', soal: acak(isi).map(p => ({ bunyi: () => ucapkan(p.ar), tanya: p.tanya, opsi: p.opsi, benar: p.opsi[0], arab: p.ar, arti: p.arti })),
+  const isi = f === 'kampus' ? PENGUMUMAN_KAMPUS : PENGUMUMAN, balik = rumah(f), suara = f === 'kampus' ? 'm' : 'u';
+  for (const p of isi) siapkanUcapan(p.ar, suara)?.catch(() => {});
+  rangkaian({ fokus: f, judul: f === 'kampus' ? 'Pengumuman kampus' : 'Pengumuman', balik, petunjuk: KET_SUARA, soal: acak(isi).map(p => ({ bunyi: () => ucapkan(p.ar, { suara }), tanya: p.tanya, opsi: p.opsi, benar: p.opsi[0], arab: p.ar, arti: p.arti })),
     usai: ({ betul, dari }) => { const r = S.dengar[f] = S.dengar[f] || {}; r.n = Math.max(r.n || 0, betul / dari); simpan(); return { besar: `${betul} dari ${dari} pengumuman tertangkap`, teks: betul === dari ? 'Coba lagi dengan kecepatan 1,25×.' : 'Ulangi sampai semuanya tertangkap tanpa melihat teks.', tombol: [{ t: 'Ulangi', aksi: 'lagi' }, { t: 'Kembali', ke: balik }] }; } });
 }

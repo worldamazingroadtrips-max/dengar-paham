@@ -1,0 +1,12 @@
+Semua berkas .mp3 di folder ini adalah suara buatan komputer, bukan rekaman manusia.
+
+- Dibuat pada Desember 2026 dengan Supertonic 3 dari Supertone Inc.
+  (https://github.com/supertone-inc/supertonic), memakai suara bawaannya.
+- Tidak meniru suara orang tertentu, tidak dipakai untuk ayat, zikir, atau hadis.
+- Kalimatnya disusun Claude dan belum diperiksa penutur asli.
+- Model Supertonic 3 berlisensi OpenRAIL-M. Modelnya tidak disertakan di sini.
+  Lisensi itu menyatakan pembuat model tidak menuntut hak atas suara yang dihasilkan,
+  dan melarang pemakaian yang menipu atau merugikan orang.
+
+Nama berkas dihitung dari isi kalimat dan kode suara, lihat namaSuara() di data/suara.js.
+Kalau sebuah kalimat diubah, berkas suaranya harus dibuat ulang.

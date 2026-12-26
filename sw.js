@@ -1,7 +1,7 @@
 // Menyimpan kerangka aplikasi supaya tetap terbuka tanpa internet.
-// Suara tidak disimpan di sini. Suara hanya disimpan bila pengguna menekan "Simpan" di Pengaturan.
-const AWALAN = 'dengar-paham-aplikasi-', VERSI = AWALAN + 'd2e2c31dce';
-const ISI = [ "./", "style.css", "manifest.webmanifest", "data/ayat.js", "data/kajian.js", "data/kampus.js", "data/percakapan.js", "data/quran.js", "fonts/amiri-quran.woff2", "fonts/el-messiri.woff2", "fonts/noto-naskh-arabic.woff2", "fonts/readex-pro.woff2", "icons/ikon-180.png", "icons/ikon-192.png", "icons/ikon-512.png", "js/adhan.js", "js/alat.js", "js/app.js", "js/beranda.js", "js/bingkai.js", "js/dialog.js", "js/kajian.js", "js/langit.js", "js/quran.js", "js/suara.js" ];
+// Berkas suara tidak disimpan di sini. js/suara.js menyimpannya sesudah diputar atau saat pengguna menekan "Simpan" di Pengaturan.
+const AWALAN = 'dengar-paham-aplikasi-', VERSI = AWALAN + '3bbf37326a';
+const ISI = [ "./", "style.css", "manifest.webmanifest", "data/ayat.js", "data/daftar-suara.js", "data/kajian.js", "data/kampus.js", "data/percakapan.js", "data/quran.js", "data/suara.js", "fonts/amiri-quran.woff2", "fonts/el-messiri.woff2", "fonts/noto-naskh-arabic.woff2", "fonts/readex-pro.woff2", "icons/ikon-180.png", "icons/ikon-192.png", "icons/ikon-512.png", "js/adhan.js", "js/alat.js", "js/app.js", "js/beranda.js", "js/bingkai.js", "js/dialog.js", "js/kajian.js", "js/langit.js", "js/quran.js", "js/suara.js" ];
 const AKAR = new URL('./', self.location).pathname, BERKAS = new Set(ISI.map(u => new URL(u, self.location).pathname));
 // Aplikasi lain di alamat yang sama bisa menghapus simpanan ini, jadi yang hilang diisi lagi saat ada internet.
 const lengkapi = async () => { const c = await caches.open(VERSI); for (const u of ISI) if (!await c.match(u)) await c.add(new Request(u, { cache: 'reload' })).catch(() => {}); };

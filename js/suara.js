@@ -1,6 +1,8 @@
-// Suara: bacaan qari (dipotong per kata), rekaman penutur asli, suara mesin HP, dan mikrofon
+// Suara: bacaan qari (dipotong per kata), rekaman penutur asli, suara buatan komputer, dan mikrofon
 import { app, $, S, ik } from './alat.js';
 import { QARI, WAKTU, SURAT } from '../data/quran.js';
+import { namaSuara, suaraBaris } from '../data/suara.js';
+import { ADA } from '../data/daftar-suara.js';
 
 export const qariId = id => QARI.find(q => q.id === id);
 export const suratNo = s => SURAT.find(x => x.no === +s);
@@ -10,11 +12,13 @@ export const alamatAyat = (q, s, n) => [q.url, q.cadangan].filter(Boolean).map(u
 // waktu tiap kata dalam milidetik
 export function waktu(id, s, n) { const w = WAKTU[id][s][n - 1], h = []; for (let i = 0; i < w.length; i += 2) h.push([w[i] * 10, w[i + 1] * 10]); return h; }
 
-export const WADAH = 'suara-dengar-paham', WADAH_ASLI = 'suara-penutur-asli';
+export const WADAH = 'suara-dengar-paham', WADAH_ASLI = 'suara-penutur-asli', WADAH_BUATAN = 'suara-buatan';
 const audio = new Audio(); audio.preload = 'auto';
 const siap = new Map();
 let sesi = 0, bingkai = 0, cekWaktu = null;
 
+// Kalau sebuah situs diam saja, jangan menunggu tanpa batas: coba alamat berikutnya
+async function jemput(a, ms) { const c = new AbortController(), j = setTimeout(() => c.abort(), ms); try { return await fetch(a, { signal: c.signal }); } finally { clearTimeout(j); } }
 // Ambil satu berkas ke memori supaya langsung berbunyi dan bisa dipotong tepat
 function ambil(kunci, alamat, wadah, simpanSendiri) {
   if (!siap.has(kunci)) {
@@ -23,10 +27,10 @@ function ambil(kunci, alamat, wadah, simpanSendiri) {
       try { w = await caches.open(wadah); for (const a of alamat) { isi = await w.match(a); if (isi) break; } } catch {}
       for (const a of alamat) {
         if (isi) break;
-        try { const r = await fetch(a); if (r.ok) { isi = r; if (simpanSendiri && w) w.put(a, r.clone()).catch(() => {}); } } catch {}
+        try { const r = await jemput(a, a === alamat[alamat.length - 1] ? 20000 : 8000); if (r.ok) { isi = r; if (simpanSendiri && w) w.put(a, r.clone()).catch(() => {}); } } catch {}
       }
       if (!isi) throw new Error('suara tidak bisa dimuat');
-      return URL.createObjectURL(new Blob([await isi.arrayBuffer()], { type: 'audio/mpeg' }));
+      return URL.createObjectURL(new Blob([await batas(isi.arrayBuffer(), 60000)], { type: 'audio/mpeg' }));
     })();
     siap.set(kunci, janji); janji.catch(() => siap.delete(kunci));
   }
@@ -55,7 +59,7 @@ export function berhenti() {
 let bicara = null;
 export const sedangMain = () => cekWaktu !== null || bicara !== null || $('.putar')?.getAttribute('aria-busy') === 'true';
 
-export async function mainkan(janjiUrl, { dari = 0, sampai = Infinity, laju = S.set.laju, tiap, selesai } = {}) {
+export async function mainkan(janjiUrl, { dari = 0, sampai = Infinity, laju = S.set.laju, tiap, selesai, gagal } = {}) {
   berhenti(); galat('');
   const s = sesi; tandai('muat');
   try {
@@ -69,8 +73,10 @@ export async function mainkan(janjiUrl, { dari = 0, sampai = Infinity, laju = S.
     await audio.play();
   } catch (e) {
     if (s !== sesi || e?.name === 'AbortError') return;
-    tandai('diam');
-    if (e?.name !== 'NotAllowedError') galat(navigator.onLine === false ? 'Tidak ada internet. Sambungkan dulu, lalu ketuk putar lagi.' : 'Suara tidak bisa dimuat. Periksa internet, lalu ketuk putar lagi.');
+    const nyala = [...app.querySelectorAll('.berbunyi')]; tandai('diam');
+    if (e?.name === 'NotAllowedError') return galat('Ketuk tombol putar untuk mendengar.');
+    if (gagal && gagal()) { for (const b of nyala) b.classList.add('berbunyi'); return; }
+    galat(navigator.onLine === false ? 'Tidak ada internet. Sambungkan dulu, lalu ketuk putar lagi.' : 'Suara tidak bisa dimuat. Periksa internet, lalu ketuk putar lagi.');
     return;
   }
   if (s !== sesi) { audio.pause(); return; }
@@ -122,23 +128,51 @@ export function putarPenggal(id, s, n, daftarKata, selesai, hanya = null) {
 }
 export const semuaKata = (s, n) => ayatDi(s, n).kata.map((_, i) => i);
 
-/* ---------- suara mesin bawaan HP: hanya untuk dialog dan ungkapan, tidak untuk ayat ---------- */
+/* ---------- suara buatan komputer: hanya untuk dialog dan ungkapan, tidak untuk ayat, zikir, atau hadis ---------- */
+export const alamatSuara = nama => new URL(`suara/${nama}.mp3`, document.baseURI).href;
+export function siapkanUcapan(teks, kode = 'j') {
+  const n = namaSuara(kode, teks); if (!ADA.has(n)) return null;
+  const u = alamatSuara(n); return ambil(u, [u], WADAH_BUATAN, true);
+}
+export function ucapkan(teks, { suara = 'j', selesai } = {}) {
+  const janji = siapkanUcapan(teks, suara);
+  if (janji) mainkan(janji, { selesai, gagal: () => suaraHP(teks, selesai) });
+  else if (!suaraHP(teks, selesai)) { berhenti(); galat('Kalimat ini belum punya rekaman suara.'); }
+}
+// Ambil suara satu dialog lebih dulu, supaya tiap baris langsung berbunyi saat diketuk
+export async function siapkanDialog(d) {
+  if (d.asli) { siapkanAsli(d.url).catch(() => {}); return; }
+  for (const b of d.baris) try { await siapkanUcapan(b.ar, suaraBaris(d, b)); } catch { return; }
+}
+export function siapkanBaris(d, b) { if (d.asli) siapkanAsli(d.url).catch(() => {}); else siapkanUcapan(b.ar, suaraBaris(d, b))?.catch(() => {}); }
+// Rekaman penutur asli ada di situs lain. Bila lama atau tertutup, baris itu dibunyikan suara buatan komputer dulu.
+const lambat = new Set();
+const batas = (janji, ms) => Promise.race([janji, new Promise((_, tidak) => setTimeout(tidak, ms, new Error('terlalu lama')))]);
+export function bunyikanBaris(d, b, selesai) {
+  const suara = suaraBaris(d, b);
+  if (!d.asli) return ucapkan(b.ar, { suara, selesai });
+  const janji = siapkanAsli(d.url); janji.then(() => lambat.delete(d.url), () => {});
+  mainkan(batas(janji, lambat.has(d.url) ? 400 : 9000), { dari: b.potong[0] * 1000, sampai: b.potong[1] * 1000, selesai, gagal() {
+    lambat.add(d.url); if (!siapkanUcapan(b.ar, suara)) return false;
+    ucapkan(b.ar, { suara, selesai }); galat('Rekaman asli belum bisa dimuat. Sementara memakai suara buatan komputer.'); return true;
+  } });
+}
+
+// Cadangan terakhir: suara Arab bawaan HP, bila ada
 let suaraArab = null;
-const cariSuara = () => { const v = window.speechSynthesis?.getVoices() || []; suaraArab = v.find(x => /^ar[-_]SA/i.test(x.lang)) || v.find(x => /^ar/i.test(x.lang)) || null; return v.length; };
+const cariSuara = () => { const v = window.speechSynthesis?.getVoices() || []; suaraArab = v.find(x => /^ar[-_]SA/i.test(x.lang)) || v.find(x => /^ar/i.test(x.lang)) || null; };
 if (window.speechSynthesis) { cariSuara(); speechSynthesis.addEventListener?.('voiceschanged', cariSuara); }
-export const adaSuaraMesin = () => !!window.speechSynthesis && (!cariSuara() || !!suaraArab);
-export function ucapkan(teks, { laju = 1, nada = 1, selesai } = {}) {
+function suaraHP(teks, selesai) {
+  if (!window.speechSynthesis) return false; cariSuara(); if (!suaraArab) return false;
   berhenti(); galat('');
-  if (!window.speechSynthesis) { galat('Browser ini belum bisa membacakan bahasa Arab. Baca bacaan Latinnya dulu.'); return; }
-  const s = sesi, u = new SpeechSynthesisUtterance(teks.replace(/ﷺ|\.\.\./g, ' ').replace(/[«»]/g, ''));
-  cariSuara(); u.lang = suaraArab?.lang || 'ar-SA'; if (suaraArab) u.voice = suaraArab;
-  u.rate = .85 * laju * S.set.laju; u.pitch = nada; bicara = u;
+  const s = sesi, u = new SpeechSynthesisUtterance(teks.replace(/\.\.\./g, ' ').replace(/[«»]/g, ''));
+  u.lang = suaraArab.lang; u.voice = suaraArab; u.rate = .85 * S.set.laju; bicara = u;
   let mulai = false;
   const beres = () => { if (s !== sesi || bicara !== u) return; bicara = null; clearTimeout(jaga); tandai('diam'); selesai && selesai(); };
-  const jaga = setTimeout(() => { if (!mulai && s === sesi) { bicara = null; speechSynthesis.cancel(); tandai('diam'); galat('HP ini belum punya suara Arab. Pasang lewat Setelan, cari "text-to-speech", lalu unduh bahasa Arab.'); } }, 4000);
-  u.onstart = () => { mulai = true; }; u.onend = beres;
-  u.onerror = e => { if (e.error === 'interrupted' || e.error === 'canceled') return; mulai = true; beres(); if (/language|voice|synthesis/.test(e.error || '')) galat('HP ini belum punya suara Arab. Pasang lewat Setelan, cari "text-to-speech", lalu unduh bahasa Arab.'); };
-  tandai('main'); speechSynthesis.speak(u);
+  const macet = () => { if (s !== sesi || bicara !== u) return; bicara = null; clearTimeout(jaga); speechSynthesis.cancel(); tandai('diam'); galat('Suara tidak bisa dimuat. Periksa internet, lalu ketuk putar lagi.'); };
+  const jaga = setTimeout(() => { if (!mulai) macet(); }, 4000);
+  u.onstart = () => { mulai = true; }; u.onend = beres; u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') macet(); };
+  tandai('main'); speechSynthesis.speak(u); return true;
 }
 
 /* ---------- mikrofon ---------- */

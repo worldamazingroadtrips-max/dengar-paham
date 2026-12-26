@@ -34,6 +34,7 @@ Aplikasi ini melatih telinga dan bahasa. Pertanyaan hukum agama tanyakan kepada 
 | Bacaan qari | Diputar langsung dari [Quran Foundation](https://quran.foundation/) dan EveryAyah.com, tidak diunggah ulang di sini |
 | Waktu tiap kata | [quran-word-timings](https://github.com/muslimappuz/quran-word-timings), CC BY 4.0, disesuaikan |
 | Rekaman penutur asli | Saudi Arabic Basic Course, Urban Hijazi Dialect (Foreign Service Institute, 1975), diputar dari archive.org |
+| Suara percakapan lain, kampus, dan ungkapan kajian | Suara buatan komputer, dibuat dengan [Supertonic 3](https://github.com/supertone-inc/supertonic) dari Supertone. Tidak dipakai untuk ayat, zikir, atau hadis, dan tidak meniru siapa pun. Keterangannya di `suara/KETERANGAN.txt` |
 | Video kajian | Kanal YouTube resmi [Saudi Sunnah TV](https://www.youtube.com/@SaudiSunnahTv), lewat pemutar YouTube |
 | Waktu salat | [Adhan](https://github.com/batoulapps/adhan-js), lisensi MIT |
 | Cuaca | [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0, pemakaian nonkomersial |

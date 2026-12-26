@@ -1,7 +1,7 @@
 // Kerangka halaman: kepala bergambar langit, panggung latihan, dan pemutar soal pendek
 import { app, $, $$, S, simpan, ik, acak, esc, kepala, tandaiOpsi, pujian, tuntas, pohonBaru, pasangAksi, FOKUS } from './alat.js';
 import { berikutnya, sisa, pemandangan, jamDi } from './langit.js';
-import { ucapkan, sedangMain, berhenti, aturLaju, adaSuaraMesin } from './suara.js';
+import { sedangMain, berhenti, aturLaju } from './suara.js';
 
 export function miniSalat() {
   const b = berikutnya(); if (!b) return '';
@@ -20,7 +20,7 @@ export function gantiLaju(el) {
   el.textContent = teksLaju(); el.setAttribute('aria-label', `Kecepatan ${teksLaju()}. Ketuk untuk mengubah`);
 }
 export const ombak = (n = 28, b = 5) => { let s = b * 97; return `<div class="ombak" aria-hidden="true">${Array.from({ length: n }, () => { s = (s * 1103515245 + 12345) % 2147483648; return `<i style="--t:${(.25 + s / 2147483648 * .75).toFixed(2)}"></i>`; }).join('')}</div>`; };
-export const labelMesin = '<p class="label-suara">Suara mesin HP, sementara menunggu rekaman penutur asli.</p>';
+export const KET_SUARA = 'Suara buatan komputer, sementara menunggu rekaman penutur asli.', labelBuatan = `<p class="label-suara">${KET_SUARA}</p>`;
 
 const tulisan = k => `<p class="${k.ayat ? 'ar besar-ayat' : 'besar'}" lang="ar" dir="rtl">${k.arab}</p>`;
 // Rangkaian soal: dengar atau baca, lalu pilih satu dari tiga atau empat jawaban
@@ -54,5 +54,4 @@ export function rangkaian({ fokus, judul, balik, soal, nilai, usai, catatan = ''
   tampil();
 }
 export const layarUsai = ({ fokus, judul, balik, pohon, besar, teks, tombol = [], isi = '' }) => `<header class="panggung usai f-${fokus}"><div class="wadah"><div class="kepala">${kepala(judul, { balik })}</div><p class="hasil-besar">${besar}</p><p class="hasil-teks">${teks}</p>${pohonBaru(pohon)}<div class="aksi">${tombol.map((t, i) => t.aksi ? `<button type="button" class="btn ${i ? 'kedua' : ''}" data-aksi="${t.aksi}">${t.t}</button>` : `<a class="btn ${i ? 'kedua' : ''}" href="${t.ke}">${t.t}</a>`).join('')}</div></div></header><main class="wadah isi">${isi}</main>`;
-export const catatanMesin = () => adaSuaraMesin() ? labelMesin : '<p class="label-suara">HP ini belum punya suara Arab. Pasang lewat Setelan, cari "text-to-speech".</p>';
 export const bilahNilai = (f, k = '') => `<span class="nilai ${k}"><i style="width:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%"></i></span>`;
