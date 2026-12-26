@@ -86,7 +86,7 @@ function langkahFokus() {
 }
 export function kepalaLangit() {
   if (!S.lok) return kabarLokasi === 'cari' ? '<p class="menuju">Mencari lokasi Anda...</p><p class="mundur kecil">Tunggu sebentar</p><p class="cuaca">Kalau muncul pertanyaan izin, pilih Izinkan.</p>'
-    : `<p class="mundur kecil">Assalamu'alaikum</p><p class="cuaca">${kabarLokasi || 'Izinkan lokasi supaya hitung mundur salat dan cuaca sesuai tempat Anda.'}</p><div class="aksi"><button type="button" class="btn" data-aksi="lokasi">Izinkan lokasi</button><a class="btn kedua" href="#langit">Pilih kota</a></div>`;
+    : `<p class="mundur kecil">Assalamu'alaikum</p><p class="cuaca">${kabarLokasi || 'Izinkan lokasi supaya hitung mundur salat dan cuaca sesuai tempat Anda.'}</p><div class="aksi"><button type="button" class="btn" data-aksi="lokasi">Izinkan lokasi</button><a class="btn kedua" href="#langit" data-aksi="pilihKota">Pilih kota</a></div>`;
   const b = berikutnya(), c = cuacaKini(), z = labelZona();
   const lagi = sisa(b.waktu - Date.now()).teks;
   return `${b.baru ? `<p class="menuju">Sudah masuk waktu</p><p class="mundur">${b.baru}</p><p class="menuju-lagi">${b.nama} ${lagi} lagi, pukul ${jamDi(b.waktu)} ${z}</p>` : `<p class="menuju">Menuju ${b.nama}, pukul ${jamDi(b.waktu)} ${z}</p><p class="mundur">${lagi}</p>`}
@@ -118,8 +118,11 @@ export function layarBeranda() {
 }
 
 /* ---------- langit: salat, cuaca, dan lokasi ---------- */
-let cobaCuaca = 0;
-export function layarLangit() {
+let cobaCuaca = 0, kota = [], cariTeks = '', kabarKota = '';
+const daftarKota = () => kabarKota ? `<li>${kabarKota}</li>` : kota.map((k, i) => `<li><button type="button" data-aksi="kota" data-i="${i}"><b>${esc(k.nama)}</b><small>${esc(k.wilayah)}</small></button></li>`).join('');
+// segar: layar digambar ulang karena cuaca atau lokasi berubah, jadi pencarian kota yang sedang berjalan dipertahankan
+export function layarLangit(segar) {
+  if (!segar) { kota = []; cariTeks = ''; kabarKota = ''; }
   const j = jadwal(), b = berikutnya(), c = cuacaKini(), l = S.lok, tz = zona(), d = new Date();
   const masehi = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: tz }).format(d); let hijri = ''; try { hijri = new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric', timeZone: tz }).format(d); } catch {}
   app.innerHTML = `<header class="langit rumah"><div class="gambar" data-jenis="beranda"></div><div class="wadah isi-langit"><div class="baris-atas"><a class="ikon" href="#beranda" aria-label="Kembali">${ik('kembali')}</a><h1 tabindex="-1">${tempat() || 'Langit di tempat Anda'}</h1><span class="ikon"></span></div><div class="kabar-langit"></div></div></header>
@@ -130,13 +133,15 @@ export function layarLangit() {
       <p class="ingat">Angka persen adalah peluang hujan. ${c.km < 1 ? 'Titik data cuacanya di sekitar Anda.' : `Titik data cuaca terdekat sekitar ${Math.round(c.km)} km dari Anda.`} Diperbarui pukul ${jamDi(c.waktu)}. Data cuaca: <a class="tautan" href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, CC BY 4.0.</p></section>` : l ? `<section><h2>Cuaca hari ini</h2><p>${kabarCuaca === 'gagal' ? 'Data cuaca belum bisa diambil. Periksa internet.' : 'Memuat cuaca...'}</p>${kabarCuaca === 'gagal' ? '<button type="button" class="btn" data-aksi="cuaca">Coba lagi</button>' : ''}</section>` : ''}
     <section><h2>Lokasi</h2><p class="kabar-lokasi">${kabarLokasi === 'cari' ? 'Mencari lokasi Anda...' : kabarLokasi || (l ? l.sumber === 'gps' ? `Dari GPS HP ini, ketelitian sekitar ${l.akurasi >= 1000 ? koma(l.akurasi / 1000) + ' km' : l.akurasi + ' meter'}.` : `Kota pilihan Anda: ${l.nama}${l.wilayah ? ', ' + l.wilayah : ''}.` : 'Dipakai untuk waktu salat dan cuaca. Lokasi disimpan di HP ini saja.')}</p>
       <div class="aksi"><button type="button" class="btn" data-aksi="lokasi">${l?.sumber === 'gps' ? 'Perbarui lokasi' : 'Pakai lokasi HP'}</button></div>
-      <form class="cari-kota"><label for="kota">Atau cari kota</label><div><input id="kota" type="search" autocomplete="off" enterkeyhint="search" placeholder="Bandung"><button class="btn kedua">Cari</button></div></form><ul class="hasil-kota"></ul>
+      <form class="cari-kota"><label for="kota">Atau cari kota</label><div><input id="kota" type="search" autocomplete="off" enterkeyhint="search" placeholder="Bandung" value="${esc(cariTeks)}"><button class="btn kedua">Cari</button></div></form><ul class="hasil-kota">${daftarKota()}</ul>
       <p class="ingat">Untuk nama tempat dan cuaca, koordinat yang dibulatkan ke sekitar 100 meter dikirim ke BigDataCloud dan Open-Meteo. Waktu salat dihitung di HP.</p></section></main>`;
   if (kabarCuaca === 'gagal' && navigator.onLine !== false && Date.now() - cobaCuaca > 15000) { cobaCuaca = Date.now(); ambilCuaca(true); }
-  let kota = [];
-  $('.cari-kota').onsubmit = async e => { e.preventDefault(); const q = $('#kota').value.trim(), u = $('.hasil-kota'); if (q.length < 2) return; u.innerHTML = '<li>Mencari...</li>'; try { kota = await cariKota(q); u.innerHTML = kota.length ? kota.map((k, i) => `<li><button type="button" data-aksi="kota" data-i="${i}"><b>${esc(k.nama)}</b><small>${esc(k.wilayah)}</small></button></li>`).join('') : '<li>Kota tidak ditemukan. Coba ejaan lain.</li>'; } catch { u.innerHTML = '<li>Pencarian butuh internet. Coba lagi.</li>'; } };
+  const tulis = k => { kabarKota = k; const u = $('.hasil-kota'); if (u) u.innerHTML = daftarKota(); };
+  $('#kota').oninput = e => { cariTeks = e.target.value; };
+  $('.cari-kota').onsubmit = async e => { e.preventDefault(); const q = (cariTeks = $('#kota').value).trim(); if (q.length < 2) return; kota = []; tulis('Mencari...'); try { kota = await cariKota(q); tulis(kota.length ? '' : 'Kota tidak ditemukan. Coba ejaan lain.'); } catch { tulis('Pencarian butuh internet. Coba lagi.'); } };
   detakBeranda();
-  pasangAksi({ lokasi: () => mintaLokasi(), cuaca: () => ambilCuaca(true).then(segarkan), kota(el) { pakaiKota(kota[el.dataset.i]); scrollTo(0, 0); } });
+  pasangAksi({ lokasi() { document.activeElement?.blur(); mintaLokasi(); }, cuaca: () => ambilCuaca(true).then(segarkan), kota(el) { const k = kota[el.dataset.i]; kota = []; cariTeks = ''; document.activeElement?.blur(); pakaiKota(k); scrollTo(0, 0); },
+    pilihKota() { const k = $('#kota'); k.scrollIntoView({ block: 'center' }); k.focus({ preventScroll: true }); } });
 }
 
 /* ---------- pengaturan ---------- */

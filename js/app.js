@@ -41,7 +41,7 @@ let sudahBuka = false;
 addEventListener('hashchange', buka);
 saatBerubah(detik => {
   if (halaman === 'beranda') detakBeranda(detik);
-  else if (halaman === 'langit') { if (detik) detakBeranda(true); else if (document.activeElement?.id !== 'kota') { const y = scrollY; layarLangit(); scrollTo(0, y); } }
+  else if (halaman === 'langit') { if (detik) detakBeranda(true); else if (document.activeElement?.id !== 'kota') { const y = scrollY; layarLangit(true); scrollTo(0, y); } }
   else if (UTAMA.includes(halaman)) lukis(detik);
 });
 buka(); mulaiLangit();

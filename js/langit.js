@@ -160,7 +160,7 @@ export function suasana(kini = Date.now()) {
 export function pasangTema() {
   const g = S.set.tema === 'gelap' || (S.set.tema === 'langit' && suasana().gelap);
   document.documentElement.dataset.tema = g ? 'gelap' : 'terang';
-  document.querySelector('meta[name=theme-color]').content = suasana().w[0];
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', suasana().w[0]);
 }
 const usiaBulan = () => { const d = (Date.now() / 864e5 - 10962.76) / 29.530588853; return d - Math.floor(d); }; // 0 bulan baru, 0,5 purnama
 
