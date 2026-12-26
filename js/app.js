@@ -1,0 +1,58 @@
+// Penggerak aplikasi: halaman, waktu latihan, dan pemasangan
+import { app, $, $$, S, simpan, ik, mulaiSimpanan, tambahWaktu, FOKUS } from './alat.js';
+import { petaKata, layarQuran, layarSurat, layarAyat, layarUlang, layarTes, layarSimak, layarSalat } from './quran.js';
+import { layarPercakapan, layarKampus, layarTopik, layarDialog, layarPraktik, layarPengumuman } from './dialog.js';
+import { layarKajian, layarUngkapan, layarJadwal, layarTanya, layarVideo } from './kajian.js';
+import { layarBeranda, layarTarget, layarUjian, layarLangit, layarAtur, layarSumber, detakBeranda } from './beranda.js';
+import { mulaiLangit, saatBerubah } from './langit.js';
+import { lukis } from './bingkai.js';
+import { berhenti, stopMikrofon, sedangMain, WADAH } from './suara.js';
+import { SURAT } from '../data/quran.js';
+
+mulaiSimpanan(petaKata);
+
+const ada = s => SURAT.some(x => x.no === +s), nav = document.querySelector('.nav');
+const UTAMA = ['beranda', 'quran', 'percakapan', 'kajian', 'kampus'];
+$$('a', nav).forEach((a, i) => a.insertAdjacentHTML('afterbegin', ik(UTAMA[i], 25)));
+let halaman = 'beranda', fokus = null;
+function buka() {
+  berhenti(); stopMikrofon();
+  let [h, a, ...b] = location.hash.slice(1).split('-'); const sisa = [a, ...b].filter(x => x !== undefined).join('-');
+  // alamat dari versi pertama
+  if (h === 'ayat' && b.length === 0) { b = [a]; a = '1'; } if (h === 'tes' && (!a || a === 'terlatih')) { b = a ? ['terlatih'] : []; a = '1'; } if (h === 'simak' && !a) a = '1'; if (h === 'suara') h = 'atur';
+  const s = suratAda(a);
+  function suratAda(x) { return ada(x) ? +x : 1; }
+  const L = {
+    quran: () => (layarQuran(), 'quran'), surat: () => (layarSurat(s), 'quran'), ayat: () => (layarAyat(s, Math.min(Math.max(1, +b[0] || 1), SURAT.find(x => x.no === s).ayat.length)), 'quran'),
+    simak: () => (layarSimak(s), 'quran'), tes: () => (layarTes(a === 'semua' ? 'semua' : s, b[0] === 'terlatih'), 'quran'), ulang: () => (layarUlang(), 'quran'), salat: () => (layarSalat(), 'quran'),
+    percakapan: () => (layarPercakapan(), 'percakapan'), topik: () => (layarTopik(sisa), 'percakapan'), dialog: () => (layarDialog(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'), praktik: () => (layarPraktik(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'),
+    pengumuman: () => (layarPengumuman(a), a), kajian: () => (layarKajian(), 'kajian'), ungkapan: () => (layarUngkapan(a), 'kajian'), jadwal: () => (layarJadwal(), 'kajian'), tanya: () => (layarTanya(), 'kajian'), video: () => (layarVideo(location.hash.slice(7)), 'kajian'),
+    kampus: () => (layarKampus(), 'kampus'), target: () => (layarTarget(), null), ujian: () => (layarUjian(a), 'quran'), langit: () => (layarLangit(), null), atur: () => (layarAtur(), null), sumber: () => (layarSumber(), null)
+  };
+  halaman = L[h] ? h : 'beranda'; fokus = L[h] ? L[h]() : (layarBeranda(), null);
+  const utama = UTAMA.includes(halaman); nav.hidden = !utama; document.body.classList.toggle('ada-nav', utama);
+  $$('a', nav).forEach((x, i) => { const y = UTAMA[i] === halaman; x.classList.toggle('kini', y); y ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'); });
+  document.title = halaman === 'beranda' ? 'Dengar Paham' : `${$('h1')?.textContent || ''}, Dengar Paham`;
+  if (utama && halaman !== 'beranda') lukis();
+  app.className = `f-${fokus || 'quran'}`; void app.offsetWidth; app.classList.add('masuk');
+  scrollTo(0, 0); if (sudahBuka) $('h1')?.focus({ preventScroll: true }); sudahBuka = true;
+}
+let sudahBuka = false;
+addEventListener('hashchange', buka);
+saatBerubah(detik => {
+  if (halaman === 'beranda') detakBeranda(detik);
+  else if (halaman === 'langit') { if (detik) detakBeranda(true); else if (document.activeElement?.id !== 'kota') { const y = scrollY; layarLangit(); scrollTo(0, y); } }
+  else if (UTAMA.includes(halaman)) lukis(detik);
+});
+buka(); mulaiLangit();
+
+/* waktu latihan: dihitung saat halaman latihan terbuka dan masih dipakai atau berbunyi */
+let sentuh = Date.now(); for (const k of ['pointerdown', 'keydown', 'scroll']) addEventListener(k, () => { sentuh = Date.now(); }, { passive: true });
+setInterval(() => { if (sedangMain()) sentuh = Date.now(); if (fokus && FOKUS[fokus] && !UTAMA.includes(halaman) && document.visibilityState === 'visible' && (Date.now() - sentuh < 60000 || $('iframe.video'))) tambahWaktu(fokus, 5); }, 5000);
+
+/* suara Al-Mu'aiqly yang dulu tersimpan dihapus: qari ini belum masuk daftar izin simpan */
+if (window.caches) caches.open(WADAH).then(async w => { for (const r of await w.keys()) if (r.url.includes('MaherAlMuaiqly')) await w.delete(r); }).catch(() => {});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r => {
+  const cek = () => document.visibilityState === 'visible' && r.update().catch(() => {}); // aplikasi yang lama terbuka tetap dapat versi baru
+  cek(); document.addEventListener('visibilitychange', cek);
+}).catch(() => {}));

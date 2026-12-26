@@ -1,0 +1,140 @@
+// Alat bersama: ikon, penyimpanan kemajuan, dan pembantu tampilan
+export const app = document.getElementById('app');
+export const $ = (s, el = app) => el.querySelector(s);
+export const $$ = (s, el = app) => [...el.querySelectorAll(s)];
+
+const g = (d, l = 2) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${l}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const IKON = {
+  putar: '<path d="M8 5.1v13.8a1 1 0 0 0 1.53.85l11-6.9a1 1 0 0 0 0-1.7l-11-6.9A1 1 0 0 0 8 5.1z" fill="currentColor"/>',
+  henti: '<rect x="6" y="5" width="4.5" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2" fill="currentColor"/>',
+  kembali: g('M14.500 5.500 8 12l6.500 6.500', 2.2), lanjut: g('M9.500 5.500 16 12l-6.500 6.500', 2.2),
+  benar: g('m5 12.800 4.600 4.600L19.400 7', 2.6), keliru: g('m6.500 6.500 11 11m0-11-11 11', 2.6),
+  suara: '<path d="M4 9.500v5h3.400l4.600 4v-13l-4.600 4z" fill="currentColor"/>' + g('M15.500 9a4.200 4.200 0 0 1 0 6m2.600-8.600a8 8 0 0 1 0 11.200'),
+  mikrofon: '<rect x="9" y="3" width="6" height="11.500" rx="3" fill="currentColor"/>' + g('M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3'),
+  pin: g('M12 21s6.500-5.700 6.500-11a6.500 6.500 0 0 0-13 0c0 5.300 6.500 11 6.500 11z') + '<circle cx="12" cy="10" r="2.200" fill="currentColor"/>',
+  atur: g('M4 7h9m5 0h2M4 17h3m5 0h8') + '<circle cx="15.500" cy="7" r="2.500" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.500" cy="17" r="2.500" fill="none" stroke="currentColor" stroke-width="2"/>',
+  // lima halaman utama
+  beranda: g('M3.500 19.500c4-3.300 13-3.300 17 0M12 17V9m0 0c-1.200-2.600-3.700-3.300-5.500-2.400M12 9c1.200-2.600 3.700-3.300 5.500-2.400M12 9c-2.300-.6-4.300.6-5 2.600M12 9c2.300-.6 4.300.6 5 2.600M12 9c-.3-2 .2-3.700 0-5', 1.8),
+  quran: g('M12 7.500C10 5.800 7 5.300 3.500 5.700V15c3.500-.4 6.500.1 8.500 1.800 2-1.700 5-2.200 8.500-1.800V5.700C17 5.300 14 5.800 12 7.500zm0 0v9.300M7.500 19.500l4.500-2.700 4.500 2.700', 1.8),
+  percakapan: g('M4 6.500h10.500v7H9L5.800 16v-2.500H4zM17.500 9.500H20v7h-1.800V19L15 16.500h-4', 1.8),
+  kajian: '<circle cx="12" cy="6.500" r="2.300" fill="currentColor"/><circle cx="4.600" cy="11.500" r="1.700" fill="currentColor"/><circle cx="19.400" cy="11.500" r="1.700" fill="currentColor"/><circle cx="6.800" cy="16.500" r="1.700" fill="currentColor"/><circle cx="17.200" cy="16.500" r="1.700" fill="currentColor"/><circle cx="12" cy="18.500" r="1.700" fill="currentColor"/>',
+  kampus: g('M4 20V10c0-3.800 3.400-6.500 8-6.500s8 2.700 8 6.500v10M4 20h16M8.500 20v-6.500a3.500 3.500 0 0 1 7 0V20', 1.8),
+  jam: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/>' + g('M12 7.500V12l3 2'),
+  buka: g('M9 5H5v14h14v-4M13 4.500h6.500V11M19 5l-8.500 8.500'),
+  kirim: g('M12 4v11M7.500 8.500 12 4l4.500 4.500M5 14v5.500h14V14')
+};
+export const ik = (n, u = 24) => `<svg width="${u}" height="${u}" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
+
+export const acak = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export const koma = (x, n = 1) => x.toFixed(n).replace('.', ',');
+export const tanggal = (d = new Date()) => d.toLocaleDateString('sv-SE');
+export const mundurHari = n => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() - n); return tanggal(d); };
+
+/* ---------- empat fokus ---------- */
+export const FOKUS = {
+  quran: { nama: 'Al-Qur\'an', porsi: .45 },
+  percakapan: { nama: 'Percakapan', porsi: .25 },
+  kajian: { nama: 'Kajian', porsi: .2 },
+  kampus: { nama: 'Kampus', porsi: .1 }
+};
+
+/* ---------- kemajuan, disimpan di HP ini saja ---------- */
+const KUNCI = 'dengar-paham-v2', LAMA = 'dengar-paham-v1';
+const bawaan = () => ({
+  set: { qari: 'husary', laju: 1, arti: true, ayat: true, tema: 'langit', menit: 60, metode: 'auto', lihat: 'arti', jawab: 'lisan', simpan: [] },
+  mulai: '', lok: null, cuaca: null,
+  latih: {}, paham: {}, ulang: {},      // per ayat, kunci "surat:ayat"
+  kata: {},                             // per kelompok kata: { b, s, k: kotak, t: tanggal ulang }
+  dialog: {}, ungkapan: {}, dengar: {}, // dialog: nilai terbaik; ungkapan: kotak; dengar: latihan pendek yang lulus
+  video: {}, hari: {}, ujian: {}
+});
+const gabung = (a, j) => { for (const k in a) if (j && j[k] !== undefined && j[k] !== null) a[k] = k === 'set' ? { ...a.set, ...j.set } : j[k]; return a; };
+export let S = bawaan();
+export const adaKemajuan = () => Object.keys(S.latih).length + Object.keys(S.hari).length > 0;
+export function simpan() { try { localStorage.setItem(KUNCI, JSON.stringify(S)); } catch {} }
+export function mulaiSimpanan(petaKata) {
+  let j = null, l = null;
+  try { j = JSON.parse(localStorage.getItem(KUNCI)); } catch {}
+  if (j) { S = gabung(bawaan(), j); return; }
+  try { l = JSON.parse(localStorage.getItem(LAMA)); } catch {}
+  S = bawaan();
+  if (!l) return;
+  // Pindahkan kemajuan versi pertama (Al-Fatihah = surat 1)
+  if (l.set) Object.assign(S.set, { qari: l.set.qari || 'husary', laju: l.set.laju || 1, arti: l.set.arti !== false, ayat: l.set.ayat !== false });
+  for (const n in l.latih || {}) S.latih['1:' + n] = l.latih[n];
+  for (const n in l.paham || {}) S.paham['1:' + n] = l.paham[n];
+  for (const n in l.ulang || {}) S.ulang['1:' + n] = 1;
+  for (const arti in l.kata || {}) if (petaKata[arti]) { const k = l.kata[arti]; S.kata[petaKata[arti]] = { b: k.b || 0, s: k.s || 0, k: k.b ? 1 : 0, t: tanggal() }; }
+  for (const h in l.dengar || {}) S.hari[h] = { quran: Math.round(l.dengar[h]), n: l.dengar[h] > 60 ? 1 : 0 };
+  S.mulai = Object.keys(S.hari).sort()[0] || '';
+  simpan();
+}
+export const cadangan = () => JSON.stringify({ aplikasi: 'dengar-paham', versi: 2, tanggal: tanggal(), isi: { ...S, cuaca: null, lok: null } });
+export function pulihkan(teks) {
+  let j; try { j = JSON.parse(teks); } catch { return false; }
+  if (j?.aplikasi !== 'dengar-paham' || typeof j.isi !== 'object' || !j.isi) return false;
+  const { lok, cuaca } = S, simpanan = S.set.simpan, awal = bawaan();
+  for (const k in awal) if (j.isi[k] && typeof j.isi[k] !== typeof (awal[k] ?? {})) return false;
+  S = gabung(awal, j.isi); Object.assign(S, { lok, cuaca }); S.set.simpan = simpanan; simpan(); return true;
+}
+export function hapusSemua() { const { set, lok, cuaca } = S; S = bawaan(); Object.assign(S, { set, lok, cuaca }); simpan(); try { localStorage.removeItem(LAMA); } catch {} }
+
+/* ---------- waktu latihan dan kebun kurma ---------- */
+export const hariKe = d => S.hari[d] || {};
+const cukup = h => !!h && ((h.n || 0) > 0 || Object.keys(FOKUS).reduce((j, f) => j + (h[f] || 0), 0) >= 180);
+export const hariLatihan = () => Object.keys(S.hari).filter(d => cukup(S.hari[d])).sort();
+export function rutin() { let n = 0, i = cukup(S.hari[tanggal()]) ? 0 : 1; while (cukup(S.hari[mundurHari(i)])) { n++; i++; } return n; }
+export const bulanKe = () => S.mulai ? Math.floor((Date.parse(tanggal()) - Date.parse(S.mulai)) / 864e5 / 30.44) + 1 : 1;
+export function tambahWaktu(fokus, detik) {
+  const t = tanggal(), h = S.hari[t] = S.hari[t] || {};
+  h[fokus] = (h[fokus] || 0) + detik; if (!S.mulai) S.mulai = t; simpan();
+}
+// Dipanggil saat satu latihan tuntas. Mengembalikan true bila ini yang pertama hari ini (pohon baru tumbuh).
+export function tuntas(fokus) {
+  const t = tanggal(), h = S.hari[t] = S.hari[t] || {}, baru = !cukup(h) || !h.tumbuh;
+  h.n = (h.n || 0) + 1; h.tumbuh = 1; h['x' + fokus] = (h['x' + fokus] || 0) + 1; if (!S.mulai) S.mulai = t; simpan();
+  return baru;
+}
+// Ulangan berjarak: 1, 3, 7, 14, 30 hari
+const JARAK = [0, 1, 3, 7, 14, 30];
+export function nilaiKotak(wadah, id, benar) {
+  const r = wadah[id] = wadah[id] || { b: 0, s: 0, k: 0 };
+  benar ? r.b++ : r.s++; r.k = benar ? Math.min(5, (r.k || 0) + 1) : 0;
+  const d = new Date(); d.setDate(d.getDate() + JARAK[r.k]); r.t = tanggal(d); simpan();
+}
+export const waktunyaUlang = r => !!r && (r.t || '') <= tanggal();
+
+/* ---------- bulan sabit sampai purnama: bagian terang = bagian target yang tercapai ---------- */
+export function bulan(f, u = 44, kelas = '') {
+  f = Math.max(0, Math.min(1, f)); const r = 20, x = Math.abs(1 - 2 * f) * r;
+  const terang = f <= .001 ? '' : f >= .999 ? `<circle cx="24" cy="24" r="${r}" class="terang"/>`
+    : `<path class="terang" d="M24 4a${r} ${r} 0 0 1 0 40a${x.toFixed(2)} ${r} 0 0 ${f < .5 ? 0 : 1} 0-40z"/>`;
+  return `<svg class="bulan ${kelas}" width="${u}" height="${u}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="${r}" class="alas"/>${terang}</svg>`;
+}
+
+/* ---------- ketukan ---------- */
+let A = {};
+export const pasangAksi = o => { A = o; };
+app.addEventListener('click', e => {
+  const el = e.target.closest('[data-aksi]');
+  if (el && !el.disabled && A[el.dataset.aksi]) A[el.dataset.aksi](el);
+});
+export const pergi = h => { if (location.hash === h) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = h; };
+
+/* ---------- potongan tampilan ---------- */
+export const kepala = (judul, { balik = '#beranda', ke = '', langkah = 0, dari = 0 } = {}) =>
+  `<div class="bilah"><a href="${balik}" aria-label="Kembali">${ik('kembali')}</a><h1 tabindex="-1">${judul}</h1><span class="ke">${ke}</span></div>` +
+  (dari ? `<div class="langkah" role="img" aria-label="Langkah ${langkah} dari ${dari}">${Array.from({ length: dari }, (_, i) => `<i class="${i < langkah ? 'sudah' : ''}"></i>`).join('')}</div>` : '');
+export function tandaiOpsi(benar, dipilih) {
+  $$('.opsi button').forEach((b, x) => {
+    b.disabled = true;
+    if (x === benar) { b.classList.add('benar'); b.insertAdjacentHTML('beforeend', ik('benar', 20)); }
+    else if (x === dipilih) { b.classList.add('keliru'); b.insertAdjacentHTML('beforeend', ik('keliru', 20)); }
+  });
+}
+const PUJI = ['Masya Allah, tepat.', 'Benar.', 'Tepat sekali.', 'Barakallahu fiik, benar.', 'Betul.'];
+let puji = 0;
+export const pujian = () => PUJI[puji++ % PUJI.length];
+export const pohonBaru = ya => ya ? `<p class="tumbuh">${kurma(34)}<span>Satu pohon kurma tumbuh di kebun Anda hari ini.</span></p>` : '';
+export const kurma = (u = 40) => `<svg width="${u}" height="${u}" viewBox="0 0 48 48" aria-hidden="true"><path d="M23 46c1-9 .5-17 1.500-25" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><g fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M24.500 20C20 12 13 10 7 13"/><path d="M24.500 20C29 12 36 10 42 13"/><path d="M24.500 20C17 17 10 20 7 26"/><path d="M24.500 20C32 17 39 20 42 26"/><path d="M24.500 20C22 13 22 7 25 3"/><path d="M24.500 20c-5 1-8 5-8 10"/><path d="M24.500 20c5 1 8 5 8 10"/></g></svg>`;
