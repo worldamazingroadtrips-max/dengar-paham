@@ -7,7 +7,7 @@ export function miniSalat() {
   const b = berikutnya(); if (!b) return '';
   return `${b.nama} ${jamDi(b.waktu)}, ${sisa(b.waktu - Date.now()).teks} lagi`;
 }
-export const kepalaFokus = (jenis, judul, sub) => `<header class="langit pendek"><div class="gambar" data-jenis="${jenis}"></div><div class="wadah isi-langit"><h1 tabindex="-1">${judul}</h1><p class="sub">${sub}</p><a class="mini-salat" href="#langit">${miniSalat()}</a></div></header>`;
+export const kepalaFokus = (jenis, judul, sub) => `<header class="langit pendek jenis-${jenis}"><div class="gambar" data-jenis="${jenis}"></div><div class="wadah isi-langit"><h1 tabindex="-1">${judul}</h1><p class="sub">${sub}</p><a class="mini-salat" href="#langit">${miniSalat()}</a></div></header>`;
 export function lukis(detik) {
   const g = $('.langit .gambar'); if (g && !detik) pemandangan(g, g.dataset.jenis);
   const m = $('.mini-salat'); if (m) { const t = miniSalat(); if (m.textContent !== t) m.textContent = t; }

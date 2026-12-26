@@ -50,14 +50,15 @@ export function layarTopik(id) {
 }
 
 /* ---------- pelajari: dengar tiap baris ---------- */
-export function layarDialog(id) {
-  const x = cariDialog(id); if (!x) return layarPercakapan();
-  const { t, d } = x, balik = t.dialog.length > 1 ? '#topik-' + t.id : rumah(t.fokus); let main = -1, semua = false;
-  (S.dialog[id] = S.dialog[id] || {}).lihat = 1; simpan(); siapkanDialog(d);
+// x: percakapan dari modul lain (kursus.js) membawa alamat kembali, tombol, dan cara menyimpan hasilnya sendiri
+export function layarDialog(id, x = cariDialog(id)) {
+  if (!x) return layarPercakapan();
+  const { t, d } = x, balik = x.balik || (t.dialog.length > 1 ? '#topik-' + t.id : rumah(t.fokus)); let main = -1, semua = false;
+  if (x.sebelum) x.sebelum(); else { (S.dialog[id] = S.dialog[id] || {}).lihat = 1; simpan(); } siapkanDialog(d);
   app.innerHTML = `<header class="panggung f-${t.fokus}"><div class="wadah"><div class="kepala">${kepala(d.judul, { balik })}</div><p class="capaian">${d.tempat}</p><div class="kendali"><button type="button" class="putar" data-aksi="putar" aria-label="Putar suara">${ik('putar', 28)}</button><div class="tengah"><span class="kata-putar">Dengar semua</span></div><button type="button" class="laju" data-aksi="laju">${String(S.set.laju).replace('.', ',')}×</button></div><div class="galat" role="alert" hidden></div></div></header>
   <main class="wadah tumpuk"><div class="ruas" role="group" aria-label="Yang ditampilkan">${[['suara', 'Suara saja'], ['baca', 'Bacaan'], ['arti', 'Bacaan dan arti']].map(([k, n]) => `<button type="button" data-aksi="lihat" data-k="${k}">${n}</button>`).join('')}</div>${asalSuara(d)}
     <ol class="obrolan">${d.baris.map((b, i) => `<li class="${b.siapa === 'J' ? 'saya' : ''}"><button type="button" class="gelembung" data-aksi="baris" data-i="${i}"><span class="siapa">${b.siapa === 'J' ? 'Anda' : d.lawan[b.siapa]}</span><span class="ar-biasa" lang="ar" dir="rtl">${b.ar}</span><span class="latin">${b.latin}</span><span class="maksud">${b.arti}</span>${ombak(16, i + 2)}</button></li>`).join('')}</ol>
-    <a class="btn lebar" href="#praktik-${id}">Praktik sekarang</a>${t.catatan ? `<p class="tips">${t.catatan}</p>` : ''}</main>`;
+    <div><a class="btn lebar" href="${x.tombol?.ke || '#praktik-' + id}">${x.tombol?.t || 'Praktik sekarang'}</a>${x.kedua ? `<a class="btn kedua lebar" href="${x.kedua.ke}">${x.kedua.t}</a>` : ''}</div>${t.catatan ? `<p class="tips">${t.catatan}</p>` : ''}</main>`;
   const obrolan = $('.obrolan'), lihat = k => { S.set.lihat = k; simpan(); obrolan.dataset.lihat = k; $$('.ruas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); };
   const bunyi = i => { main = i; bunyikan(d, d.baris[i], () => { if (semua && i + 1 < d.baris.length) setTimeout(() => { if (semua && main === i) bunyi(i + 1); }, 420); else semua = false; }); setTimeout(() => { $$('.gelembung').forEach((g, k) => g.classList.toggle('berbunyi', k === i)); if (semua) $$('.gelembung')[i]?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 0); };
   pasangAksi({ laju: gantiLaju, putar() { if (sedangMain() || semua) { semua = false; berhenti(); } else { semua = true; bunyi(0); } }, baris(el) { semua = false; bunyi(+el.dataset.i); }, lihat: el => lihat(el.dataset.k) });
@@ -65,10 +66,10 @@ export function layarDialog(id) {
 }
 
 /* ---------- praktik: dengar lawan bicara, lalu jawab ---------- */
-export function layarPraktik(id) {
-  const x = cariDialog(id); if (!x) return layarPercakapan();
-  const { t, d } = x, balik = t.dialog.length > 1 ? '#topik-' + t.id : rumah(t.fokus), N = d.baris.length; let ke = 0, betul = 0, lisan = 0, opsi = [], beres = false, coba = 0;
-  const luar = SEMUA.filter(y => y.fokus === t.fokus).flatMap(y => y.dialog.flatMap(z => z.baris)), dekat = t.dialog.flatMap(z => z.baris);
+export function layarPraktik(id, x = cariDialog(id)) {
+  if (!x) return layarPercakapan();
+  const { t, d } = x, balik = x.balik || (t.dialog.length > 1 ? '#topik-' + t.id : rumah(t.fokus)), N = d.baris.length; let ke = 0, betul = 0, lisan = 0, opsi = [], beres = false, coba = 0;
+  const luar = x.luar || SEMUA.filter(y => y.fokus === t.fokus).flatMap(y => y.dialog.flatMap(z => z.baris)), dekat = x.dekat || t.dialog.flatMap(z => z.baris);
   siapkanDialog(d);
   app.innerHTML = panggung(t.fokus, '', '<span class="kata-putar"></span>');
   const kini = () => d.baris[ke], maju = `<button type="button" class="btn lebar" data-aksi="lanjut">${'Lanjut'}</button>`;
@@ -98,10 +99,10 @@ export function layarPraktik(id) {
     if (b.siapa === 'J' || !tepat) bunyikan(d, b);
   }
   function akhir() {
-    berhenti(); stopMikrofon(); const n = betul / N, r = S.dialog[id] = S.dialog[id] || {}; r.n = Math.max(r.n || 0, n); r.t = tanggal(); if (lisan) r.lisan = (r.lisan || 0) + lisan; simpan();
-    const pohon = tuntas(t.fokus), lulus = n >= LULUS, b = berikutDialog(t.fokus);
-    app.innerHTML = layarUsai({ fokus: t.fokus, judul: d.judul, balik, pohon, besar: lulus ? `Anda bisa ${t.bisa}` : `${betul} dari ${N} giliran sudah tepat`, teks: lulus ? `${betul} dari ${N} giliran tepat${lisan ? `, ${lisan} di antaranya dengan suara Anda` : ''}.` : 'Dengarkan lagi dialognya, lalu ulangi. Setiap putaran akan terasa lebih mudah.', tombol: lulus ? [...(b ? [{ t: `${b.t.nama}: ${b.d.judul}`, ke: b.ke }] : []), { t: 'Ulangi', aksi: 'lagi' }] : [{ t: 'Ulangi praktik', aksi: 'lagi' }, { t: 'Pelajari lagi', ke: `#dialog-${id}` }] });
-    pasangAksi({ lagi: () => layarPraktik(id) }); scrollTo(0, 0);
+    berhenti(); stopMikrofon(); const n = betul / N; if (x.nilai) x.nilai(n); else { const r = S.dialog[id] = S.dialog[id] || {}; r.n = Math.max(r.n || 0, n); r.t = tanggal(); if (lisan) r.lisan = (r.lisan || 0) + lisan; simpan(); }
+    const pohon = tuntas(t.waktu || t.fokus), lulus = n >= LULUS, b = x.nilai ? null : berikutDialog(t.fokus);
+    app.innerHTML = layarUsai({ fokus: t.fokus, judul: d.judul, balik, pohon, besar: lulus ? x.besar || `Anda bisa ${t.bisa}` : `${betul} dari ${N} giliran sudah tepat`, teks: lulus ? `${betul} dari ${N} giliran tepat${lisan ? `, ${lisan} di antaranya dengan suara Anda` : ''}.` : 'Dengarkan lagi dialognya, lalu ulangi. Setiap putaran akan terasa lebih mudah.', tombol: lulus ? [...(x.tombol || (b ? [{ t: `${b.t.nama}: ${b.d.judul}`, ke: b.ke }] : [])), { t: 'Ulangi', aksi: 'lagi' }] : [{ t: 'Ulangi praktik', aksi: 'lagi' }, { t: 'Pelajari lagi', ke: x.pelajari || `#dialog-${id}` }] });
+    pasangAksi({ lagi: () => layarPraktik(id, x) }); scrollTo(0, 0);
   }
   pasangAksi({
     laju: gantiLaju, putar() { sedangMain() ? berhenti() : bunyikan(d, kini()); },

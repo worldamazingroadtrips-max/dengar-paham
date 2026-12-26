@@ -3,7 +3,9 @@ Semua berkas .mp3 di folder ini adalah suara buatan komputer, bukan rekaman manu
 - Dibuat pada Desember 2026 dengan Supertonic 3 dari Supertone Inc.
   (https://github.com/supertone-inc/supertonic), memakai suara bawaannya.
 - Tidak meniru suara orang tertentu, tidak dipakai untuk ayat, zikir, atau hadis.
-- Kalimatnya disusun Claude dan belum diperiksa penutur asli.
+- Kalimatnya disusun Claude dan belum diperiksa penutur asli. Kalimat di folder kursus/
+  berasal dari buku Saudi Arabic Basic Course (Foreign Service Institute, 1975),
+  dengan beberapa penyesuaian.
 - Model Supertonic 3 berlisensi OpenRAIL-M. Modelnya tidak disertakan di sini.
   Lisensi itu menyatakan pembuat model tidak menuntut hak atas suara yang dihasilkan,
   dan melarang pemakaian yang menipu atau merugikan orang.

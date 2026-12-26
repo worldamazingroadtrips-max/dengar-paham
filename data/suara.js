@@ -11,7 +11,7 @@ const PERAN = {
   'taksi-asli': { D: 'm' }, 'toko-asli': { D: 'n' }, 'pasar-asli': { J: 'p', D: 'm' }, 'kenalan-asli': { D: 'n' }, 'kenalan-asli-2': { D: 'm' }, 'sapaan-asli': { D: 'n' }, 'bandara-asli': { D: 'm' },
   'kereta-asli': { D: 'n' }, 'hotel-asli': { D: 'n' }, 'restoran-asli': { D: 'm' }, 'arah-asli': { D: 'm' }, 'apotek-asli': { D: 'n' }
 };
-export const suaraBaris = (d, b) => PERAN[d.id]?.[b.siapa] || (b.siapa === 'J' ? 'j' : 'm');
+export const suaraBaris = (d, b) => d.suara?.[b.siapa] || PERAN[d.id]?.[b.siapa] || (b.siapa === 'J' ? 'j' : 'm');
 // Nama berkas dihitung dari isi kalimat, jadi kalimat yang diubah tidak pernah memakai rekaman lama
 export function namaSuara(kode, teks) {
   let a = 0xdeadbeef, b = 0x41c6ce57; const s = `${VERSI_SUARA}|${kode}|${teks}`;

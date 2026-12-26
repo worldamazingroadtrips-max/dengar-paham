@@ -4,6 +4,7 @@ import { petaKata, layarQuran, layarSurat, layarAyat, layarUlang, layarTes, laya
 import { layarPercakapan, layarKampus, layarTopik, layarDialog, layarPraktik, layarPengumuman } from './dialog.js';
 import { layarKajian, layarUngkapan, layarJadwal, layarTanya, layarVideo } from './kajian.js';
 import { layarBeranda, layarTarget, layarUjian, layarLangit, layarAtur, layarSumber, detakBeranda } from './beranda.js';
+import { layarKursus, layarPelajaran, layarPembuka, layarTelinga, layarLampiran, layarKamus } from './kursus.js';
 import { mulaiLangit, saatBerubah } from './langit.js';
 import { lukis } from './bingkai.js';
 import { berhenti, stopMikrofon, sedangMain, WADAH } from './suara.js';
@@ -12,7 +13,7 @@ import { SURAT } from '../data/quran.js';
 mulaiSimpanan(petaKata);
 
 const ada = s => SURAT.some(x => x.no === +s), nav = document.querySelector('.nav');
-const UTAMA = ['beranda', 'quran', 'percakapan', 'kajian', 'kampus'];
+const UTAMA = ['beranda', 'quran', 'percakapan', 'kajian', 'kampus', 'kursus'];
 $$('a', nav).forEach((a, i) => a.insertAdjacentHTML('afterbegin', ik(UTAMA[i], 25)));
 let halaman = 'beranda', fokus = null;
 function buka() {
@@ -27,6 +28,7 @@ function buka() {
     simak: () => (layarSimak(s), 'quran'), tes: () => (layarTes(a === 'semua' ? 'semua' : s, b[0] === 'terlatih'), 'quran'), ulang: () => (layarUlang(), 'quran'), salat: () => (layarSalat(), 'quran'),
     percakapan: () => (layarPercakapan(), 'percakapan'), topik: () => (layarTopik(sisa), 'percakapan'), dialog: () => (layarDialog(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'), praktik: () => (layarPraktik(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'),
     pengumuman: () => (layarPengumuman(a), a), kajian: () => (layarKajian(), 'kajian'), ungkapan: () => (layarUngkapan(a), 'kajian'), jadwal: () => (layarJadwal(), 'kajian'), tanya: () => (layarTanya(), 'kajian'), video: () => (layarVideo(location.hash.slice(7)), 'kajian'),
+    kursus: () => (layarKursus(), 'kursus'), pelajaran: () => (layarPelajaran(a, b), 'kursus'), pembuka: () => (layarPembuka(), 'kursus'), telinga: () => (layarTelinga(), 'kursus'), lampiran: () => (layarLampiran(a), 'kursus'), kamus: () => (layarKamus(), 'kursus'),
     kampus: () => (layarKampus(), 'kampus'), target: () => (layarTarget(), null), ujian: () => (layarUjian(a), 'quran'), langit: () => (layarLangit(), null), atur: () => (layarAtur(), null), sumber: () => (layarSumber(), null)
   };
   halaman = L[h] ? h : 'beranda'; fokus = L[h] ? L[h]() : (layarBeranda(), null);
@@ -48,7 +50,8 @@ buka(); mulaiLangit();
 
 /* waktu latihan: dihitung saat halaman latihan terbuka dan masih dipakai atau berbunyi */
 let sentuh = Date.now(); for (const k of ['pointerdown', 'keydown', 'scroll']) addEventListener(k, () => { sentuh = Date.now(); }, { passive: true });
-setInterval(() => { if (sedangMain()) sentuh = Date.now(); if (fokus && FOKUS[fokus] && !UTAMA.includes(halaman) && document.visibilityState === 'visible' && (Date.now() - sentuh < 60000 || $('iframe.video'))) tambahWaktu(fokus, 5); }, 5000);
+// latihan di Saudi Arabic Basic Course masuk porsi Percakapan
+setInterval(() => { const f = fokus === 'kursus' ? 'percakapan' : fokus; if (sedangMain()) sentuh = Date.now(); if (FOKUS[f] && !UTAMA.includes(halaman) && document.visibilityState === 'visible' && (Date.now() - sentuh < 60000 || $('iframe.video'))) tambahWaktu(f, 5); }, 5000);
 
 /* suara Al-Mu'aiqly yang dulu tersimpan dihapus: qari ini belum masuk daftar izin simpan */
 if (window.caches) caches.open(WADAH).then(async w => { for (const r of await w.keys()) if (r.url.includes('MaherAlMuaiqly')) await w.delete(r); }).catch(() => {});

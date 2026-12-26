@@ -12,7 +12,7 @@ export const alamatAyat = (q, s, n) => [q.url, q.cadangan].filter(Boolean).map(u
 // waktu tiap kata dalam milidetik
 export function waktu(id, s, n) { const w = WAKTU[id][s][n - 1], h = []; for (let i = 0; i < w.length; i += 2) h.push([w[i] * 10, w[i + 1] * 10]); return h; }
 
-export const WADAH = 'suara-dengar-paham', WADAH_ASLI = 'suara-penutur-asli', WADAH_BUATAN = 'suara-buatan';
+export const WADAH = 'suara-dengar-paham', WADAH_ASLI = 'suara-penutur-asli', WADAH_BUATAN = 'suara-buatan', WADAH_KURSUS = 'suara-kursus';
 const audio = new Audio(); audio.preload = 'auto';
 const siap = new Map();
 let sesi = 0, bingkai = 0, cekWaktu = null;
@@ -130,27 +130,30 @@ export const semuaKata = (s, n) => ayatDi(s, n).kata.map((_, i) => i);
 
 /* ---------- suara buatan komputer: hanya untuk dialog dan ungkapan, tidak untuk ayat, zikir, atau hadis ---------- */
 export const alamatSuara = nama => new URL(`suara/${nama}.mp3`, document.baseURI).href;
-export function siapkanUcapan(teks, kode = 'j') {
-  const n = namaSuara(kode, teks); if (!ADA.has(n)) return null;
+export const alamatKursus = nama => alamatSuara('kursus/' + nama);
+// kursus: kalimat dari modul Saudi Arabic Basic Course, semuanya punya berkas di suara/kursus/
+export function siapkanUcapan(teks, kode = 'j', kursus = false) {
+  const n = namaSuara(kode, teks); if (kursus) { const u = alamatKursus(n); return ambil(u, [u], WADAH_KURSUS, true); }
+  if (!ADA.has(n)) return null;
   const u = alamatSuara(n); return ambil(u, [u], WADAH_BUATAN, true);
 }
-export function ucapkan(teks, { suara = 'j', selesai } = {}) {
-  const janji = siapkanUcapan(teks, suara);
+export function ucapkan(teks, { suara = 'j', selesai, kursus = false } = {}) {
+  const janji = siapkanUcapan(teks, suara, kursus);
   if (janji) mainkan(janji, { selesai, gagal: () => suaraHP(teks, selesai) });
   else if (!suaraHP(teks, selesai)) { berhenti(); galat('Kalimat ini belum punya rekaman suara.'); }
 }
 // Ambil suara satu dialog lebih dulu, supaya tiap baris langsung berbunyi saat diketuk
 export async function siapkanDialog(d) {
   if (d.asli) { siapkanAsli(d.url).catch(() => {}); return; }
-  for (const b of d.baris) try { await siapkanUcapan(b.ar, suaraBaris(d, b)); } catch { return; }
+  for (const b of d.baris) try { await siapkanUcapan(b.ar, suaraBaris(d, b), d.kursus); } catch { return; }
 }
-export function siapkanBaris(d, b) { if (d.asli) siapkanAsli(d.url).catch(() => {}); else siapkanUcapan(b.ar, suaraBaris(d, b))?.catch(() => {}); }
+export function siapkanBaris(d, b) { if (d.asli) siapkanAsli(d.url).catch(() => {}); else siapkanUcapan(b.ar, suaraBaris(d, b), d.kursus)?.catch(() => {}); }
 // Rekaman penutur asli ada di situs lain. Bila lama atau tertutup, baris itu dibunyikan suara buatan komputer dulu.
 const lambat = new Set();
 const batas = (janji, ms) => Promise.race([janji, new Promise((_, tidak) => setTimeout(tidak, ms, new Error('terlalu lama')))]);
 export function bunyikanBaris(d, b, selesai) {
   const suara = suaraBaris(d, b);
-  if (!d.asli) return ucapkan(b.ar, { suara, selesai });
+  if (!d.asli) return ucapkan(b.ar, { suara, selesai, kursus: d.kursus });
   const janji = siapkanAsli(d.url); janji.then(() => lambat.delete(d.url), () => {});
   mainkan(batas(janji, lambat.has(d.url) ? 400 : 9000), { dari: b.potong[0] * 1000, sampai: b.potong[1] * 1000, selesai, gagal() {
     lambat.add(d.url); if (!siapkanUcapan(b.ar, suara)) return false;
@@ -202,7 +205,8 @@ export function dengarkan({ sementara, selesai, gagal }) {
 const SAMA = [['فين', 'وين', 'اين'], ['ابغي', 'ابغا', 'ابي', 'اريد', 'ابغه', 'بغيت'], ['مويه', 'مويا', 'ماء', 'مياه', 'مايه'], ['ايش', 'وش', 'ماذا', 'اش', 'شو'],
   ['دحين', 'الان', 'الحين', 'ذحين'], ['ايوه', 'ايوا', 'نعم', 'ايه', 'اي'], ['لا', 'لاء', 'لأ'], ['طيب', 'تمام', 'حسنا', 'اوكي', 'زين'], ['اديني', 'اعطيني', 'اعطني', 'عطني', 'ادني'],
   ['هادا', 'هذا', 'هاذا', 'هدا'], ['هذي', 'هذه', 'هادي'], ['مو', 'مش', 'ليس', 'موب', 'مب'], ['كم', 'بكم', 'كام', 'بكام'], ['جوال', 'هاتف', 'موبايل', 'تلفون'], ['قدام', 'امام', 'جدام'],
-  ['اسمي', 'انا'], ['شكرا', 'مشكور', 'اشكرك'], ['تفضل', 'اتفضل'], ['غاليه', 'غالي'], ['راسي', 'رأسي'], ['شنطه', 'شنطتي', 'حقيبه', 'حقيبتي'], ['قول', 'قل'], ['معليش', 'معلش', 'معليه']];
+  ['اسمي', 'انا'], ['تفضل', 'اتفضل'], ['غاليه', 'غالي'], ['راسي', 'رأسي'], ['شنطه', 'شنطتي', 'حقيبه', 'حقيبتي'], ['قول', 'قل'], ['معليش', 'معلش', 'معليه'],
+  ['شاهي', 'شاي'], ['كويس', 'جيد', 'كويسه'], ['بكره', 'بكرا', 'غدا'], ['عشان', 'علشان', 'لان'], ['شويه', 'شوي', 'قليل', 'قليلا'], ['ليش', 'ليه', 'لماذا'], ['متي', 'امتي', 'متا'], ['يلا', 'يالله', 'هيا'], ['مشكور', 'شكرا', 'اشكرك', 'مشكوره'], ['هنا', 'هنه']];
 const ANGKA = { واحد: 1, واحده: 1, وحده: 1, اثنين: 2, اتنين: 2, ثنتين: 2, اثنان: 2, ثلاثه: 3, تلاته: 3, ثلاث: 3, تلات: 3, اربعه: 4, اربع: 4, خمسه: 5, خمس: 5, سته: 6, ست: 6, سبعه: 7, سبع: 7, ثمانيه: 8, تمنيه: 8, ثمان: 8, تسعه: 9, تسع: 9,
   عشره: 10, عشر: 10, اتنعش: 12, اثنعش: 12, اطنعش: 12, طنعش: 12, خمستاشر: 15, خمسطعش: 15, خمستعش: 15, عشرين: 20, عشرون: 20, ثلاثين: 30, تلاتين: 30, ثلاثون: 30, اربعين: 40, خمسين: 50, ستين: 60, سبعين: 70, ثمانين: 80, تسعين: 90, ميه: 100, مئه: 100, مائه: 100, سبعميه: 700, سبعمئه: 700 };
 const BUANG = new Set(['يا', 'في', 'من', 'علي', 'و', 'لو', 'سمحت', 'فضلك', 'ان', 'شاء', 'عند', 'الي', 'احمد', 'محمد', 'جاكرتا', 'ما', 'مع', 'رقم']);
@@ -220,7 +224,9 @@ function token(s) {
   });
 }
 function beda(a, b) { const m = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = m[0]; m[0] = i; for (let j = 1; j <= b.length; j++) { const q = m[j]; m[j] = Math.min(m[j] + 1, m[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } } return m[b.length]; }
-const mirip = (a, b) => a === b || (!/\d/.test(a + b) && Math.min(a.length, b.length) >= 4 && beda(a, b) <= (Math.max(a.length, b.length) >= 7 ? 2 : 1));
+// logat Hijaz menulis تلاتة dan هادا, sedangkan pengenal suara sering menulis ثلاثة dan هذا
+const logat = s => s.replace(/ث/g, 'ت').replace(/ذ/g, 'د').replace(/ظ/g, 'ض');
+const mirip = (a, b) => a === b || logat(a) === logat(b) || (!/\d/.test(a + b) && Math.min(a.length, b.length) >= 4 && beda(a, b) <= (Math.max(a.length, b.length) >= 7 ? 2 : 1));
 export function periksaLisan(contoh, pilihan) {
   let kunci = token(contoh).filter(t => !BUANG.has(t)); if (!kunci.length) kunci = token(contoh);
   kunci = [...new Set(kunci)];
