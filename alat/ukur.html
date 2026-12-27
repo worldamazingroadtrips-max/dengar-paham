@@ -12,7 +12,8 @@ async function ukur(a){
   const kb=b.byteLength,C=new OfflineAudioContext(1,1,16000),x=(await C.decodeAudioData(b)).getChannelData(0),F=160,m=Math.floor(x.length/F),e=new Float32Array(m);
   for(let i=0;i<m;i++){let j=0;for(let y=i*F;y<(i+1)*F;y++)j+=x[y]*x[y];e[i]=Math.sqrt(j/F);}
   const u=[...e].sort((p,r)=>p-r),puncak=u[Math.floor(m*.95)],db=i=>20*Math.log10((e[i]+1e-7)/puncak);
-  let aw=0,ak=m-1;while(aw<m&&db(aw)<-36)aw++;while(ak>0&&db(ak)<-36)ak--;
+  const U=+(P.get('ujung')||-36),lari=i=>{for(let y=0;y<6;y++)if(i+y>=m||db(i+y)<U)return false;return true;};
+  let aw=0,ak=m-6;while(aw<m&&!lari(aw))aw++;while(ak>0&&!lari(ak))ak--;ak+=5;const kasar=ak;while(ak<m-1&&ak<kasar+25&&db(ak+1)>-38)ak++;
   const d=[];let mu=-1;for(let i=aw;i<=ak;i++){if(db(i)<-34){if(mu<0)mu=i;}else{if(mu>=0&&i-mu>=22)d.push(mu+'-'+i);mu=-1;}}
   return `${a} ${ke?'c ':''}${kb} ${m} ${aw}>${ak+1}${d.length?'('+d.join(',')+')':''}`;
 }
