@@ -20,6 +20,7 @@ const IKON = {
   kajian: '<circle cx="12" cy="6.500" r="2.300" fill="currentColor"/><circle cx="4.600" cy="11.500" r="1.700" fill="currentColor"/><circle cx="19.400" cy="11.500" r="1.700" fill="currentColor"/><circle cx="6.800" cy="16.500" r="1.700" fill="currentColor"/><circle cx="17.200" cy="16.500" r="1.700" fill="currentColor"/><circle cx="12" cy="18.500" r="1.700" fill="currentColor"/>',
   kampus: g('M4 20V10c0-3.800 3.400-6.500 8-6.500s8 2.700 8 6.500v10M4 20h16M8.500 20v-6.500a3.500 3.500 0 0 1 7 0V20', 1.8),
   kursus: g('M6 20V9.500C6 5.900 8.700 3.500 12 3.500s6 2.400 6 6V20M4 20h16M6 11h12M6 15.500h12M12 3.500V20', 1.8),
+  nahwu: g('M4 10.500c0 4.200 3.400 6 8 6s8-1.800 8-6', 2) + g('M9.500 6.800l5-2.600', 2) + '<circle cx="12" cy="20.200" r="1.500" fill="currentColor"/>',
   tukar: g('M5 8.500h12M13.500 5l3.500 3.500-3.500 3.500M19 15.500H7M10.500 12 7 15.500l3.500 3.500'), buku: g('M6 4.500h10.500A1.500 1.500 0 0 1 18 6v13.500H7.500A1.500 1.500 0 0 1 6 18zM6 18a1.500 1.500 0 0 1 1.500-1.500H18M9.500 8.500h5M9.500 12h3.500'), bintang: g('m12 4 2.300 5 5.400.6-4 3.700 1.100 5.400L12 16l-4.800 2.700 1.100-5.400-4-3.700 5.400-.6z'),
   jam: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/>' + g('M12 7.500V12l3 2'),
   buka: g('M9 5H5v14h14v-4M13 4.500h6.500V11M19 5l-8.500 8.500'),
@@ -50,7 +51,8 @@ const bawaan = () => ({
   kata: {},                             // per kelompok kata: { b, s, k: kotak, t: tanggal ulang }
   dialog: {}, ungkapan: {}, dengar: {}, // dialog: nilai terbaik; ungkapan: kotak; dengar: latihan pendek yang lulus
   video: {}, hari: {}, ujian: {},
-  kursus: {}                            // Saudi Arabic Basic Course, per nomor pelajaran: langkah yang dibuka dan nilai terbaik
+  kursus: {},                           // Saudi Arabic Basic Course, per nomor pelajaran: langkah yang dibuka dan nilai terbaik
+  nahwu: {}                             // Nahwu dasar, per nomor pelajaran: nilai latihan terbaik
 });
 const gabung = (a, j) => { for (const k in a) if (j && j[k] !== undefined && j[k] !== null) a[k] = k === 'set' ? { ...a.set, ...j.set } : j[k]; return a; };
 export let S = bawaan();

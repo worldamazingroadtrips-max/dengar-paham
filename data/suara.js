@@ -14,7 +14,8 @@ const PERAN = {
 export const suaraBaris = (d, b) => d.suara?.[b.siapa] || PERAN[d.id]?.[b.siapa] || (b.siapa === 'J' ? 'j' : 'm');
 // Nama berkas dihitung dari isi kalimat, jadi kalimat yang diubah tidak pernah memakai rekaman lama
 export function namaSuara(kode, teks) {
-  let a = 0xdeadbeef, b = 0x41c6ce57; const s = `${VERSI_SUARA}|${kode}|${teks}`;
+  // tanwin gaya Mushaf (di atas huruf, sebelum alif) dan gaya lama (di atas alif) dihitung sebagai tulisan yang sama
+  let a = 0xdeadbeef, b = 0x41c6ce57; const s = `${VERSI_SUARA}|${kode}|${teks.replace(/\u064b(\u0651?)ا/g, '$1ا\u064b')}`;
   for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
   a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
   b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);

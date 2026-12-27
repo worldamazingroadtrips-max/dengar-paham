@@ -1,10 +1,11 @@
 // Modul "Saudi Arabic Basic Course": 50 pelajaran dari buku Foreign Service Institute (1975), disusun ulang supaya mudah dibaca dan didengar
-import { app, $, $$, S, simpan, ik, acak, esc, kepala, tandaiOpsi, pujian, tuntas, pasangAksi, tanggal } from './alat.js';
+import { app, $, $$, S, simpan, ik, acak, esc, kepala, pasangAksi, tanggal } from './alat.js';
 import { BAGIAN, DAFTAR } from '../data/kursus/indeks.js';
 import { namaSuara, suaraBaris } from '../data/suara.js';
-import { ucapkan, siapkanUcapan, berhenti, sedangMain, alamatKursus } from './suara.js';
-import { kepalaFokus, panggung, gantiLaju, layarUsai, ombak, bilahNilai, labelBuatan } from './bingkai.js';
+import { ucapkan, alamatKursus } from './suara.js';
+import { kepalaFokus, ombak, bilahNilai, labelBuatan } from './bingkai.js';
 import { layarDialog, layarPraktik } from './dialog.js';
+import { ar, polos, beda, kepingKalimat, berkas as berkasUmum, denganIsi as denganIsiUmum, pemutar as pemutarUmum, ujian as ujianUmum, penggung as penggungUmum } from './latihan.js';
 
 const F = 'kursus', JUMLAH = DAFTAR.length, LULUS = .7;
 export const NAMA_KURSUS = 'Saudi Arabic Basic Course';
@@ -18,33 +19,14 @@ const maju = n => { const r = nilai(n), s = ['d', 'k', 'p', 'c'].filter(x => r[x
 export const kartuKursus = () => { const n = pelajaranKini(), j = jumlahSelesai(); return n ? { nama: `Pelajaran ${n}: ${DAFTAR[n - 1][0]}`, ket: j ? `${j} dari ${JUMLAH} pelajaran selesai` : `${JUMLAH} pelajaran, dari sapaan sampai berita`, ke: Object.keys(nilai(n)).length || j ? `#pelajaran-${n}` : '#kursus' } : { nama: 'Semua pelajaran selesai', ket: 'Buka lagi kapan saja untuk mengulang', ke: '#kursus' }; };
 
 /* ---------- mengambil isi: satu berkas untuk sepuluh pelajaran ---------- */
-const siap = {};
-function berkas(nama) {
-  return siap[nama] = siap[nama] || import(`../data/kursus/${nama}.js`).catch(() => import(`../data/kursus/${nama}.js?u=${Date.now()}`)).catch(e => { delete siap[nama]; throw e; });
-}
+const berkas = nama => berkasUmum('kursus/' + nama), denganIsi = (...x) => denganIsiUmum(F, ...x);
 const pelajaran = async n => (await berkas(`bagian-${Math.ceil(n / 10)}`)).PELAJARAN[(n - 1) % 10];
 const semuaPelajaran = async () => (await Promise.all(BAGIAN.map((_, b) => berkas(`bagian-${b + 1}`)))).flatMap(m => m.PELAJARAN);
-// kepala halaman langsung tampil, isinya menyusul
-async function denganIsi(judul, balik, janji, lukis) {
-  const alamat = location.hash;
-  app.innerHTML = `<header class="panggung f-${F}"><div class="wadah"><div class="kepala">${kepala(judul, { balik })}</div></div></header><main class="wadah tumpuk"><p class="ingat">Membuka halaman...</p></main>`; pasangAksi({});
-  try { const x = await janji; if (location.hash === alamat) { const fokus = document.activeElement?.tagName === 'H1'; lukis(x); if (fokus) $('h1')?.focus({ preventScroll: true }); } }
-  catch (e) { console.error(e); if (location.hash !== alamat) return; $('main').innerHTML = '<p>Halaman ini belum bisa dibuka. Periksa internet, lalu coba lagi.</p><div class="aksi"><button type="button" class="btn" data-aksi="ulang">Coba lagi</button></div>'; pasangAksi({ ulang: () => dispatchEvent(new HashChangeEvent('hashchange')) }); }
-}
 
 /* ---------- memutar suara modul ini ---------- */
 const bunyi = (teks, suara, selesai) => ucapkan(teks, { suara, selesai, kursus: true });
-const siapkan = (daftar, n = 12) => { (async () => { for (const [t, s] of daftar.slice(0, n)) try { await siapkanUcapan(t, s, true); } catch { return; } })(); };
-// daftar bunyi pada satu halaman: ketuk satu, atau dengar semuanya berurutan. Tombolnya punya data-b = nomor urut.
-function pemutar(daftar) {
-  let main = -1, semua = false;
-  const nyalakan = i => setTimeout(() => { if (main !== i) return; $$('[data-b]').forEach(e => e.classList.toggle('berbunyi', +e.dataset.b === i)); if (semua) $(`[data-b="${i}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 0);
-  const satu = i => { main = i; bunyi(daftar[i][0], daftar[i][1], () => { if (semua && i + 1 < daftar.length) setTimeout(() => { if (semua && main === i) satu(i + 1); }, 450); else semua = false; }); nyalakan(i); };
-  siapkan(daftar);
-  return { laju: gantiLaju, bunyi(el) { semua = false; satu(+el.dataset.b); }, putar() { if (semua || sedangMain()) { semua = false; berhenti(); } else { semua = true; satu(0); } }, hentikan() { semua = false; } };
-}
-const penggung = (judul, balik, teksPutar, sub = '', ke = '') => `<header class="panggung f-${F}"><div class="wadah"><div class="kepala">${kepala(judul, { balik, ke })}</div>${sub ? `<p class="capaian">${sub}</p>` : ''}<div class="kendali"><button type="button" class="putar" data-aksi="putar" aria-label="Putar suara">${ik('putar', 28)}</button><div class="tengah"><span class="kata-putar">${teksPutar}</span></div><button type="button" class="laju" data-aksi="laju" aria-label="Kecepatan suara">${String(S.set.laju).replace('.', ',')}×</button></div><div class="galat" role="alert" hidden></div></div></header>`;
-const ar = (t, k = 'ar-biasa') => `<span class="${k}" lang="ar" dir="rtl">${t}</span>`;
+const pemutar = D => pemutarUmum(D.map(x => [...x, 1])), ujian = o => ujianUmum({ fokus: F, hitung: 'percakapan', kursus: 1, ...o });
+const penggung = (...x) => penggungUmum(F, ...x);
 const barisBunyi = ([a, l, m], i, k = 'contoh') => `<button type="button" class="${k}" data-aksi="bunyi" data-b="${i}">${ar(a)}<span class="latin">${l}</span><span class="maksud">${m}</span></button>`;
 
 /* ---------- halaman utama: lima rumah tua Jeddah, satu jendela untuk tiap pelajaran ---------- */
@@ -116,7 +98,6 @@ function praktik(l, i) {
 }
 
 /* ---------- kata baru ---------- */
-const polos = t => t.replace(/[\u064B-\u0652\u0670]/g, '');
 const lebar = ([a, , m]) => polos(a).length > 15 || m.length > 34;
 function kartuKata(kelompok, D) { return kelompok.map(k => `<section class="kelompok"><h2>${k.nama}</h2><div class="kartu-kosa">${k.isi.map(x => barisBunyi(x, D.push([x[0], 'k']) - 1, `kosa ${lebar(x) ? 'lebar' : ''}`)).join('')}</div></section>`).join(''); }
 const bukaTutup = '<div class="ruas" role="group" aria-label="Arti kata"><button type="button" data-aksi="arti" data-k="buka" aria-pressed="true">Arti terlihat</button><button type="button" data-aksi="arti" data-k="tutup" aria-pressed="false">Tutup arti, uji diri</button></div>';
@@ -165,15 +146,6 @@ function layarTanyaCerita(l, i) {
 }
 
 /* ---------- uji: dengar, pilih, susun ---------- */
-// kartu susun kata: awalan yang tertulis sebagai dua kata ("fi al-...") tetap satu kartu, bacaan Latin ikut bila jumlahnya cocok
-export function kepingKalimat(a, latin) {
-  const A = a.split(' ').filter(t => /[\u0621-\u064A]/.test(t)).map(t => t.replace(/[.،؟?!؛:«»"()…]+/g, '')), K = []; let w = '';
-  for (const t of latin.split(' ')) { const b = t.replace(/^["(]+|[.,?!:;")…]+$/g, ''); if (!/[a-z]/i.test(b)) continue; if (/^(w|wu|u|wa)$/.test(b)) { w = b + ' '; continue; } K.push(w + b); w = ''; }
-  const dua = t => /(^| )(fi[a-z]*|rah)-/.test(t) || /'abdallah$/.test(t) ? 2 : 1;
-  if (K.reduce((j, t) => j + dua(t), 0) !== A.length) return A.map(t => ({ a: t, l: '' }));
-  let i = 0; return K.map(t => { const n = dua(t), x = A.slice(i, i + n).join(' '); i += n; return { a: x, l: t }; });
-}
-const beda = (x, daftar, n, sama) => { const h = []; for (const y of acak(daftar)) { if (h.length === n) break; if (y.arti !== x.arti && y.ar !== x.ar && !h.some(z => z.arti === y.arti || z.ar === y.ar) && (!sama || sama(y))) h.push(y); } return h; };
 export function soalPelajaran(daftar, jumlah = 10) {
   const kata = [], kalimat = [];
   for (const l of daftar) {
@@ -201,48 +173,6 @@ function layarUji(l) {
   if (n % 10) return buka([l]);
   berkas(`bagian-${n / 10}`).then(m => { if (location.hash === `#pelajaran-${n}-uji`) buka(m.PELAJARAN); });
 }
-// soal: dengar (pilih arti), pilih (kalimat Arab), susun (urutkan kata), pasangan (dua bunyi mirip), tanya (tanpa suara)
-function ujian({ judul, balik, soal, usai, buat }) {
-  let ke = 0, q = null, betul = 0, beres = false, susun = [], kartu = [], salah = false;
-  const suara = () => { if (q.ar) bunyi(q.ar, q.s); };
-  siapkan(soal.filter(x => x.ar).map(x => [x.ar, x.s]), 15);
-  app.innerHTML = panggung(F, '', '<span class="kata-putar"></span>');
-  const putar = teks => { $('.kendali').hidden = !teks; $('.kata-putar').textContent = teks || ''; };
-  function tampil() {
-    q = soal[ke]; beres = false; salah = false; susun = [];
-    $('.kepala').innerHTML = kepala(judul, { balik, ke: `${ke + 1} dari ${soal.length}`, langkah: ke, dari: soal.length });
-    if (q.jenis === 'susun') { do kartu = acak(q.keping.map((k, i) => ({ ...k, i }))); while (kartu.every((k, i) => k.i === i)); berhenti(); putar(''); return gambarSusun(); }
-    q.acak = acak(q.opsi);
-    if (q.jenis === 'dengar') { putar('Dengar lagi'); $('.pentas').innerHTML = ombak(26, ke + 3); $('.isi').innerHTML = `<h2>${q.tanya}</h2>${pilihan(q.acak.map(o => `<span>${o}</span>`))}`; suara(); }
-    else if (q.jenis === 'pasangan') { putar('Dengar lagi'); $('.pentas').innerHTML = ombak(26, ke + 3); $('.isi').innerHTML = `<h2>Mana yang Anda dengar?</h2><p>${q.ket}</p>${pilihan(q.acak.map(o => `${ar(o[0])}<small>${o[1]}, ${o[2]}</small>`), 'opsi-arab')}`; suara(); }
-    else if (q.jenis === 'pilih') { berhenti(); putar(''); $('.pentas').innerHTML = `<p class="giliran"><span>Bahasa Arabnya</span>${q.arti}</p>`; $('.isi').innerHTML = `<h2>Kalimat mana yang tepat?</h2>${pilihan(q.acak.map(o => `${ar(o.ar)}<small>${o.latin}</small>`), 'opsi-arab')}`; }
-    else { berhenti(); putar(''); $('.pentas').innerHTML = `<p class="giliran">${q.tanya}</p>`; $('.isi').innerHTML = `<h2 class="tersembunyi">Pilih jawabannya</h2>${pilihan(q.acak.map(o => `<span>${o}</span>`))}`; }
-  }
-  const pilihan = (isi, kelas = '') => `<div class="opsi">${isi.map((o, i) => `<button type="button" class="${kelas}" data-aksi="jawab" data-x="${i}">${o}</button>`).join('')}</div><div class="balasan" aria-live="polite"></div>`;
-  function gambarSusun() {
-    $('.pentas').innerHTML = `<p class="giliran"><span>Susun kalimatnya</span>${q.arti}</p><div class="susunan" lang="ar" dir="rtl">${q.keping.map((_, i) => susun[i] ? `<button type="button" data-aksi="lepas" data-i="${i}">${susun[i].a}</button>` : '<i></i>').join('')}</div>`;
-    $('.isi').innerHTML = `<h2>Ketuk kata sesuai urutannya</h2><p>Mulai dari kanan. Ketuk kata di atas untuk mengembalikannya.</p><div class="kartu-kata" lang="ar" dir="rtl">${kartu.map((k, i) => `<button type="button" data-aksi="ambil" data-i="${i}" ${susun.includes(k) ? 'disabled' : ''}>${k.a}${k.l ? `<small lang="id" dir="ltr">${k.l}</small>` : ''}</button>`).join('')}</div><div class="balasan" aria-live="polite"></div>`;
-  }
-  const lanjut = () => `<button type="button" class="btn lebar" data-aksi="lanjut">${ke + 1 < soal.length ? 'Lanjut' : 'Lihat hasil'}</button>`;
-  function selesai(tepat) {
-    if (beres) return; beres = true; if (tepat) betul++;
-    if (q.ar) { putar('Dengar lagi'); $('.pentas').innerHTML = `<p class="besar ${polos(q.ar).length > 34 ? 'panjang' : ''}" lang="ar" dir="rtl">${q.ar}</p><p class="latin">${q.latin}</p>`; }
-    $('.balasan').innerHTML = `<p class="umpan ${tepat ? 'ya' : 'tidak'}">${tepat ? pujian() : 'Belum tepat.'} <span>${q.arti || (tepat ? '' : `Jawabannya: ${q.benar}`)}</span></p>${lanjut()}`;
-    if (q.ar && (q.jenis === 'susun' || q.jenis === 'pilih' || !tepat)) suara(); scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  function akhir() {
-    berhenti(); const pohon = tuntas('percakapan'), u = usai({ betul, dari: soal.length }), lagi = () => ujian({ judul, balik, soal: buat ? buat() : acak(soal), usai, buat });
-    app.innerHTML = layarUsai({ fokus: F, judul, balik, pohon, ...u }); if (u.gambar) $('.usai .kepala').insertAdjacentHTML('afterend', u.gambar); pasangAksi({ lagi }); scrollTo(0, 0);
-  }
-  pasangAksi({ laju: gantiLaju, putar() { sedangMain() ? berhenti() : suara(); },
-    jawab(el) { if (beres) return; const x = +el.dataset.x, tepat = q.acak[x] === q.benar; tandaiOpsi(q.acak.indexOf(q.benar), x); selesai(tepat); },
-    ambil(el) { if (beres) return; const i = q.keping.findIndex((_, j) => !susun[j]); susun[i] = kartu[el.dataset.i]; gambarSusun(); if (susun.filter(Boolean).length < q.keping.length) return;
-      if (susun.every((k, j) => k.a === q.keping[j].a)) { $('.isi .kartu-kata').remove(); $$('.isi>h2,.isi>p').forEach(e => e.remove()); selesai(!salah); } else { salah = true; $$('.susunan button').forEach((b, j) => b.classList.toggle('salah', susun[j].a !== q.keping[j].a)); $('.balasan').innerHTML = `<p class="umpan tidak">Urutannya belum tepat.<span>Ketuk kata yang bertanda untuk mengembalikannya.</span></p><button type="button" class="btn kedua" data-aksi="menyerah">Lihat jawabannya</button>`; } },
-    lepas(el) { if (beres) return; delete susun[el.dataset.i]; gambarSusun(); }, menyerah() { $('.isi .kartu-kata').remove(); $$('.isi>h2,.isi>p').forEach(e => e.remove()); selesai(false); },
-    lanjut() { ke++; ke < soal.length ? (tampil(), scrollTo(0, 0)) : akhir(); } });
-  tampil();
-}
-
 /* ---------- pembuka: cara baca dan bunyi huruf ---------- */
 export function layarPembuka() {
   denganIsi('Cara baca dan bunyi huruf', '#kursus', berkas('pembuka'), ({ PEMBUKA }) => {
@@ -273,7 +203,7 @@ export function layarSekarang(a) {
       pekerja: g => `<section class="catatan-k"><h2>${g.nama}</h2><p>${g.teks}</p>${kalimat(g.isi, 'm')}</section>`,
       sumber: g => `<section><h2>${g.nama}</h2><ul class="sumber-daftar">${g.isi.map(([n, k, u]) => `<li><b><a class="tautan" href="${u}" target="_blank" rel="noopener">${n}</a></b>${k}</li>`).join('')}</ul><p class="ingat">Pengelompokannya disusun Claude dan belum diperiksa penutur asli.</p></section>` };
     const isi = SEKARANG.map(g => rupa[g.jenis](g)).join('');
-    app.innerHTML = `${penggung('Zaman sekarang', '#kursus', 'Dengar semua contoh', 'Yang berubah sejak buku ini ditulis tahun 1975, dan beda Jeddah dengan Riyadh.')}<main class="wadah tumpuk">${isi}${labelBuatan}</main>`;
+    app.innerHTML = `${penggung('Zaman sekarang', '#kursus', 'Dengar semua contoh', 'Yang berubah sejak buku ini ditulis tahun 1975, dan beda Jeddah dengan Riyadh.')}<main class="wadah tumpuk">${isi}<a class="btn kedua lebar" href="#nahwu-beda">Beda fusha dan logat Jeddah</a>${labelBuatan}</main>`;
     pasangAksi(pemutar(D));
   });
 }
@@ -298,7 +228,7 @@ export function layarLampiran(a) {
     const P = pemutar(D); pasangAksi(k === 'kata' ? aksiArti(P) : P);
   });
 }
-const cocok = t => polos(t).toLowerCase().replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/['’‘`-]/g, '').replace(/(aa|ii|uu|ee|oo)/g, x => x[0]).replace(/\s+/g, ' ').trim();
+const cocok = t => polos(t).toLowerCase().replace(/ḥ/g, 'h').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/['’‘`-]/g, '').replace(/(aa|ii|uu|ee|oo)/g, x => x[0]).replace(/\s+/g, ' ').trim();
 let kamus = null;
 async function susunKamus() {
   if (kamus) return kamus; const [P, { LAMPIRAN: L }, { SEKARANG: Z }] = await Promise.all([semuaPelajaran(), berkas('lampiran'), berkas('sekarang')]), ada = new Set(), K = [];

@@ -3,6 +3,7 @@ import { app, $, $$, S, simpan, ik, acak, esc, kepala, tandaiOpsi, pujian, tunta
 import { TOPIK, PENGUMUMAN } from '../data/percakapan.js';
 import { KEGIATAN, PENGUMUMAN_KAMPUS, KAMPUS } from '../data/kampus.js';
 import { bunyikanBaris as bunyikan, siapkanDialog, siapkanUcapan, ucapkan, berhenti, sedangMain, adaMikrofon, dengarkan, stopMikrofon, periksaLisan } from './suara.js';
+import { NAMA_NAHWU, kartuNahwu } from './nahwu.js';
 import { kepalaFokus, panggung, gantiLaju, layarUsai, ombak, rangkaian, bilahNilai, labelBuatan, KET_SUARA } from './bingkai.js';
 
 export const SEMUA = [...TOPIK.map(t => ({ ...t, fokus: 'percakapan' })), ...KEGIATAN.map(t => ({ ...t, fokus: 'kampus' }))];
@@ -32,12 +33,14 @@ export function layarPercakapan() {
   pasangAksi({});
 }
 export function layarKampus() {
-  const b = berikutDialog('kampus'), lulus = KEGIATAN.filter(lulusTopik).length;
+  const N = kartuNahwu(), b = berikutDialog('kampus'), lulus = KEGIATAN.filter(lulusTopik).length;
   app.innerHTML = `${kepalaFokus('kampus', 'Kampus', 'Fusha untuk kuliah, dan logat untuk berteman.')}
   <main class="wadah tumpuk"><p class="kabar"><b>${lulus}</b> dari ${KEGIATAN.length} keadaan di kampus sudah bisa Anda hadapi.</p>${bilahNilai(lulus / KEGIATAN.length)}
-    <div class="aksi">${b ? `<a class="btn" href="${b.ke}">${b.d.judul}</a>` : ''}</div><p class="tips">Kuliah, wawancara, dan pengumuman memakai fusha. Di kantin, di asrama, dan antar teman, orang Saudi memakai logat, jadi tiga keadaan itu punya dua versi.</p>
+    <div class="aksi">${b ? `<a class="btn" href="${b.ke}">${b.d.judul}</a>` : ''}</div><p class="tips">Kuliah, wawancara, dan pengumuman memakai fusha. Di kantin, di asrama, dan antar teman, orang Saudi memakai logat, jadi tiga keadaan itu punya dua versi. Akhir kalimatnya ditulis dalam bentuk berhenti, misalnya <i>al-maktabah</i>. Di tengah kalimat, bunyi akhirnya dibaca: <i>al-maktabatu</i>.</p>
+    <a class="nahwu-kini f-nahwu" href="${N.ke}">${ik('nahwu', 32)}<span class="nama"><small>${NAMA_NAHWU}</small><b>${N.nama}</b><small>${N.ket}</small></span>${ik('lanjut', 20)}</a>
     ${[[1, 'Bulan 1'], [2, 'Bulan 2'], [3, 'Bulan 3'], [4, 'Bulan 4 sampai 6']].map(([m, j]) => `<section class="rak"><h2>${j}</h2><ul>${KEGIATAN.filter(t => m === 4 ? t.bulan >= 4 : t.bulan === m).map(t => barisTopik({ ...t, fokus: 'kampus' })).join('')}</ul></section>`).join('')}
     <section class="rak"><h2>Latihan telinga</h2><ul><li><a class="baris-ke" href="#pengumuman-kampus"><span class="nama"><b>Pengumuman dosen dan kampus</b><small>Ruang, jadwal ujian, dan tugas</small></span>${ik('lanjut', 20)}</a></li></ul></section>
+    <section class="rak"><h2>Menuju kuliah</h2><ul><li><a class="baris-ke" href="#nahwu-hamzah"><span class="nama"><b>Ujian Hamzah</b><small>Ujian resmi bahasa Arab dari Arab Saudi, dan cara menyiapkannya</small></span>${ik('lanjut', 20)}</a></li></ul></section>
     <section><h2>Sembilan kampus tujuan</h2><p>Ringkasan program bahasanya. Syarat dan jadwal bisa berubah, jadi baca lagi di situs resminya.</p><ul class="kampus-daftar">${KAMPUS.map(k => `<li><a href="${k.url}" target="_blank" rel="noopener"><b>${k.nama}</b><small>${k.program}</small>${ik('buka', 18)}</a></li>`).join('')}</ul></section></main>`;
   pasangAksi({});
 }
