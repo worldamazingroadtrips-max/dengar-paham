@@ -5,6 +5,7 @@ import { KEGIATAN, PENGUMUMAN_KAMPUS, KAMPUS } from '../data/kampus.js';
 import { bunyikanBaris as bunyikan, siapkanDialog, siapkanUcapan, ucapkan, berhenti, sedangMain, adaMikrofon, dengarkan, stopMikrofon, periksaLisan } from './suara.js';
 import { NAMA_NAHWU, kartuNahwu } from './nahwu.js';
 import { kepalaFokus, panggung, gantiLaju, layarUsai, ombak, rangkaian, bilahNilai, labelBuatan, KET_SUARA } from './bingkai.js';
+import { arab, sakelarKata } from './perkata.js';
 
 export const SEMUA = [...TOPIK.map(t => ({ ...t, fokus: 'percakapan' })), ...KEGIATAN.map(t => ({ ...t, fokus: 'kampus' }))];
 const cariTopik = id => SEMUA.find(t => t.id === id), cariDialog = id => { for (const t of SEMUA) for (const d of t.dialog) if (d.id === id) return { t, d }; return null; };
@@ -59,10 +60,10 @@ export function layarDialog(id, x = cariDialog(id)) {
   const { t, d } = x, balik = x.balik || (t.dialog.length > 1 ? '#topik-' + t.id : rumah(t.fokus)); let main = -1, semua = false;
   if (x.sebelum) x.sebelum(); else { (S.dialog[id] = S.dialog[id] || {}).lihat = 1; simpan(); } siapkanDialog(d);
   app.innerHTML = `<header class="panggung f-${t.fokus}"><div class="wadah"><div class="kepala">${kepala(d.judul, { balik })}</div><p class="capaian">${d.tempat}</p><div class="kendali"><button type="button" class="putar" data-aksi="putar" aria-label="Putar suara">${ik('putar', 28)}</button><div class="tengah"><span class="kata-putar">Dengar semua</span></div><button type="button" class="laju" data-aksi="laju">${String(S.set.laju).replace('.', ',')}×</button></div><div class="galat" role="alert" hidden></div></div></header>
-  <main class="wadah tumpuk"><div class="ruas" role="group" aria-label="Yang ditampilkan">${[['suara', 'Suara saja'], ['baca', 'Bacaan'], ['arti', 'Bacaan dan arti']].map(([k, n]) => `<button type="button" data-aksi="lihat" data-k="${k}">${n}</button>`).join('')}</div>${asalSuara(d)}
-    <ol class="obrolan">${d.baris.map((b, i) => `<li class="${b.siapa === 'J' ? 'saya' : ''}"><button type="button" class="gelembung" data-aksi="baris" data-i="${i}"><span class="siapa">${b.siapa === 'J' ? 'Anda' : d.lawan[b.siapa]}</span><span class="ar-biasa" lang="ar" dir="rtl">${b.ar}</span><span class="latin">${b.latin}</span><span class="maksud">${b.arti}</span>${ombak(16, i + 2)}</button></li>`).join('')}</ol>
+  <main class="wadah tumpuk"><div class="ruas" role="group" aria-label="Yang ditampilkan">${[['suara', 'Suara saja'], ['baca', 'Bacaan'], ['arti', 'Bacaan dan arti']].map(([k, n]) => `<button type="button" data-aksi="lihat" data-k="${k}">${n}</button>`).join('')}</div>${sakelarKata()}${asalSuara(d)}
+    <ol class="obrolan">${d.baris.map((b, i) => `<li class="${b.siapa === 'J' ? 'saya' : ''}"><button type="button" class="gelembung" data-aksi="baris" data-i="${i}"><span class="siapa">${b.siapa === 'J' ? 'Anda' : d.lawan[b.siapa]}</span>${arab(b.ar)}<span class="latin">${b.latin}</span><span class="maksud">${b.arti}</span>${ombak(16, i + 2)}</button></li>`).join('')}</ol>
     <div><a class="btn lebar" href="${x.tombol?.ke || '#praktik-' + id}">${x.tombol?.t || 'Praktik sekarang'}</a>${x.kedua ? `<a class="btn kedua lebar" href="${x.kedua.ke}">${x.kedua.t}</a>` : ''}</div>${t.catatan ? `<p class="tips">${t.catatan}</p>` : ''}</main>`;
-  const obrolan = $('.obrolan'), lihat = k => { S.set.lihat = k; simpan(); obrolan.dataset.lihat = k; $$('.ruas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); };
+  const obrolan = $('.obrolan'), lihat = k => { S.set.lihat = k; simpan(); obrolan.dataset.lihat = k; $('.per-kata').hidden = k !== 'arti'; $$('.ruas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); };
   const bunyi = i => { main = i; bunyikan(d, d.baris[i], () => { if (semua && i + 1 < d.baris.length) setTimeout(() => { if (semua && main === i) bunyi(i + 1); }, 420); else semua = false; }); setTimeout(() => { $$('.gelembung').forEach((g, k) => g.classList.toggle('berbunyi', k === i)); if (semua) $$('.gelembung')[i]?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 0); };
   pasangAksi({ laju: gantiLaju, putar() { if (sedangMain() || semua) { semua = false; berhenti(); } else { semua = true; bunyi(0); } }, baris(el) { semua = false; bunyi(+el.dataset.i); }, lihat: el => lihat(el.dataset.k) });
   lihat(S.set.lihat || 'arti');
@@ -79,7 +80,7 @@ export function layarPraktik(id, x = cariDialog(id)) {
   const kini = () => d.baris[ke], maju = `<button type="button" class="btn lebar" data-aksi="lanjut">${'Lanjut'}</button>`;
   function pengecoh(b, sifat) { const h = []; for (const y of [...acak(dekat), ...acak(luar)]) if (h.length < 2 && (y.siapa === 'J') === (b.siapa === 'J') && y[sifat] !== b[sifat] && y.arti !== b.arti && !h.some(z => z[sifat] === y[sifat] || z.arti === y.arti)) h.push(y); return acak([b, ...h]); }
   function atas() { $('.kepala').innerHTML = kepala(d.judul, { balik, ke: `${ke + 1} dari ${N}`, langkah: ke, dari: N }); }
-  const buka = b => `<p class="besar" lang="ar" dir="rtl">${b.ar}</p><p class="latin">${b.latin}</p>`;
+  const buka = b => `${arab(b.ar, { kelas: 'besar', tag: 'p' })}<p class="latin">${b.latin}</p>`;
   function tampil() {
     beres = false; coba = 0; atas(); const b = kini();
     if (b.siapa !== 'J') {

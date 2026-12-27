@@ -9,6 +9,7 @@ import { layarNahwu } from './nahwu.js';
 import { layarTentang, versiSiap } from './tentang.js';
 import { mulaiLangit, saatBerubah } from './langit.js';
 import { lukis } from './bingkai.js';
+import { pasangKata } from './perkata.js';
 import { berhenti, stopMikrofon, sedangMain, WADAH } from './suara.js';
 import { SURAT } from '../data/quran.js';
 
@@ -19,7 +20,7 @@ const UTAMA = ['beranda', 'quran', 'percakapan', 'kajian', 'kampus', 'kursus'];
 $$('a', nav).forEach((a, i) => a.insertAdjacentHTML('afterbegin', ik(UTAMA[i], 25)));
 let halaman = 'beranda', fokus = null;
 function buka() {
-  berhenti(); stopMikrofon();
+  berhenti(); stopMikrofon(); pasangKata();
   let [h, a, ...b] = location.hash.slice(1).split('-'); const sisa = [a, ...b].filter(x => x !== undefined).join('-');
   // alamat dari versi pertama
   if (h === 'ayat' && b.length === 0) { b = [a]; a = '1'; } if (h === 'tes' && (!a || a === 'terlatih')) { b = a ? ['terlatih'] : []; a = '1'; } if (h === 'simak' && !a) a = '1'; if (h === 'suara') h = 'atur';

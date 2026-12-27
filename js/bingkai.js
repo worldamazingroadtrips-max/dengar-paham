@@ -2,6 +2,7 @@
 import { app, $, $$, S, simpan, ik, acak, esc, kepala, tandaiOpsi, pujian, tuntas, pohonBaru, pasangAksi, FOKUS } from './alat.js';
 import { berikutnya, sisa, pemandangan, jamDi } from './langit.js';
 import { sedangMain, berhenti, aturLaju } from './suara.js';
+import { arab } from './perkata.js';
 
 export function miniSalat() {
   const b = berikutnya(); if (!b) return '';
@@ -22,7 +23,8 @@ export function gantiLaju(el) {
 export const ombak = (n = 28, b = 5) => { let s = b * 97; return `<div class="ombak" aria-hidden="true">${Array.from({ length: n }, () => { s = (s * 1103515245 + 12345) % 2147483648; return `<i style="--t:${(.25 + s / 2147483648 * .75).toFixed(2)}"></i>`; }).join('')}</div>`; };
 export const KET_SUARA = 'Suara buatan komputer, sementara menunggu rekaman penutur asli.', labelBuatan = `<p class="label-suara">${KET_SUARA}</p>`;
 
-const tulisan = k => `<p class="${k.ayat ? 'ar besar-ayat' : 'besar'}" lang="ar" dir="rtl">${k.arab}</p>`;
+// arti per kata baru ikut tampil sesudah dijawab, supaya jawabannya tidak bocor
+const tulisan = (k, arti = false) => k.ayat ? `<p class="ar besar-ayat" lang="ar" dir="rtl">${k.arab}</p>` : arab(k.arab, { kelas: 'besar', tag: 'p', arti });
 // Rangkaian soal: dengar atau baca, lalu pilih satu dari tiga atau empat jawaban
 // soal: { bunyi(selesai) | null, tanya, opsi[], benar, arab, latin, arti, suaraAsli }
 export function rangkaian({ fokus, judul, balik, soal, nilai, usai, catatan = '', petunjuk = '' }) {
@@ -41,7 +43,7 @@ export function rangkaian({ fokus, judul, balik, soal, nilai, usai, catatan = ''
     if (terjawab) return; terjawab = true;
     const x = +el.dataset.x, tepat = kini.opsiAcak[x] === kini.benar; if (tepat) betul++;
     nilai && nilai(kini, tepat); tandaiOpsi(kini.opsiAcak.indexOf(kini.benar), x);
-    $('.pentas').innerHTML = tulisan(kini) + (kini.latin ? `<p class="latin">${kini.latin}</p>` : '');
+    $('.pentas').innerHTML = tulisan(kini, true) + (kini.latin ? `<p class="latin">${kini.latin}</p>` : '');
     $('.balasan').innerHTML = `<p class="umpan ${tepat ? 'ya' : 'tidak'}">${tepat ? pujian() : 'Belum tepat.'} ${kini.arti ? `<span>${kini.arti}</span>` : ''}</p><button type="button" class="btn lebar" data-aksi="lanjut">${ke + 1 < soal.length ? 'Lanjut' : 'Lihat hasil'}</button>`;
     if (!tepat && kini.bunyi) kini.bunyi();
     scrollTo({ top: 0, behavior: 'smooth' });

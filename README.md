@@ -13,6 +13,8 @@ Isinya enam bagian:
 5. **Saudi Arabic Basic Course**: 50 pelajaran logat Hijaz dari buku Foreign Service Institute (1975), ditulis ulang dalam bahasa Indonesia, dengan percakapan, kata baru, latihan ganti kata, penjelasan, praktik, uji, kamus, dan lampiran. Halaman **Zaman sekarang** berisi kata yang berubah sejak 1975 dan beda Jeddah dengan Riyadh.
 6. **Nahwu dasar**: tata bahasa fusha dalam 15 pelajaran pendek, dengan contoh ayat yang dibacakan qari, kekeliruan yang sering terjadi, dan latihan. Ada juga halaman angka, beda fusha dengan logat, standar dan ejaan bahasa Arab, serta ujian Hamzah. Dibuka dari Beranda, Al-Qur'an, Kajian, atau Kampus.
 
+Di semua bagian, tiap kata Arab punya artinya tepat di bawahnya. Arti per kata ini harfiah, dan bisa dimatikan di halamannya atau di Pengaturan. Di latihan, artinya baru muncul sesudah menjawab.
+
 Beranda menampilkan hitung mundur ke waktu salat berikutnya dan perkiraan cuaca di lokasi pengguna. Halaman **Tentang**, di kanan atas Beranda, berisi sejarah versi dan tombol **Reset** untuk memasang versi terbaru. Reset tidak menghapus kemajuan belajar.
 
 ## Memasang di HP
@@ -48,7 +50,7 @@ Aplikasi ini melatih telinga dan bahasa. Pertanyaan hukum agama tanyakan kepada 
 
 ## Untuk yang mengubah berkas
 
-Aplikasi ini berkas statis biasa, tidak perlu proses build. Isi Saudi Arabic Basic Course ada di `data/kursus/`, suaranya di `suara/kursus/`. Isi Nahwu dasar ada di `data/nahwu/`. Setiap kali ada berkas yang berubah:
+Aplikasi ini berkas statis biasa, tidak perlu proses build. Isi Saudi Arabic Basic Course ada di `data/kursus/`, suaranya di `suara/kursus/`. Isi Nahwu dasar ada di `data/nahwu/`. Arti per kata ada di `data/kata/`, dan kuncinya dihitung `js/kunci-kata.js` dari kalimat Arabnya. Kalimat yang diubah perlu arti per kata yang baru, kalau tidak, ia tampil tanpa arti per kata. Setiap kali ada berkas yang berubah:
 
 1. Tambahkan nomor dan catatan versi baru di baris paling atas `data/versi.js`.
 2. Salin isi yang sama ke `versi.json`. Berkas inilah yang dibaca aplikasi di HP untuk mengetahui ada versi baru.

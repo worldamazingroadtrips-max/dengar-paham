@@ -4,6 +4,7 @@ import { DAFTAR } from '../data/nahwu/indeks.js';
 import { ucapkan, qariId, suratNo, ayatDi, waktu, siapkanAyat, mainkan, berhenti, sedangMain } from './suara.js';
 import { gantiLaju, bilahNilai, labelBuatan } from './bingkai.js';
 import { ar, polos, beda, kepingKalimat, berkas, denganIsi, pemutar, siapkan, ujian, penggung } from './latihan.js';
+import { arab, sakelarKata, siapkanKata } from './perkata.js';
 
 const F = 'nahwu', LULUS = .7, JUMLAH = DAFTAR.length;
 export const NAMA_NAHWU = 'Nahwu dasar';
@@ -12,23 +13,25 @@ const catat = (n, u) => { const r = S.nahwu[n] = S.nahwu[n] || {}; r.u = Math.ma
 export const nahwuLulus = (a = 1, b = JUMLAH) => { let j = 0; for (let n = a; n <= b; n++) if (lulus(n)) j++; return j; };
 const kini = () => { const i = DAFTAR.findIndex((_, k) => !lulus(k + 1)); return i < 0 ? 0 : i + 1; };
 export const kartuNahwu = () => { const n = kini(), j = nahwuLulus(); return n ? { nama: j ? `${n}. ${DAFTAR[n - 1][0]}` : 'Tata bahasa fusha dari nol', ket: j ? `${j} dari ${JUMLAH} pelajaran lulus` : `${JUMLAH} pelajaran pendek, dengan contoh ayat`, ke: j ? `#nahwu-${n}` : '#nahwu' } : { nama: 'Semua pelajaran lulus', ket: 'Buka lagi kapan saja untuk mengulang', ke: '#nahwu' }; };
-const isi = () => berkas('nahwu/isi'), lain = () => berkas('nahwu/lain');
+const isi = () => Promise.all([berkas('nahwu/isi'), siapkanKata('nahwu')]).then(([m]) => m), lain = () => berkas('nahwu/lain');
 
 /* ---------- bunyi akhir berwarna. Tanda ¹ rafak, ² nasab, ³ jar, ⁰ mati ditaruh di data tepat sesudah bunyinya ---------- */
 const TANDA = '⁰¹²³', buang = t => t.replace(/[⁰¹²³]/g, ''), MENYAMBUNG = /[بتثجحخسشصضطظعغفقكلمنهيئ][\u064b-\u0652]*$/;
 // U+200D menjaga huruf tetap bersambung walaupun warnanya berbeda
 const warnaArab = t => t.replace(/(ونَ|ينَ|انِ|يْنِ|[\u0621-\u064a][\u064b-\u0652]+ا?)([⁰¹²³])/g, (_, u, k, i, s) => { const z = MENYAMBUNG.test(s.slice(0, i)) && u[0] !== 'ء' ? '\u200d' : ''; return `${z}<b class="a${TANDA.indexOf(k)}">${z}${u}</b>`; });
 const warnaLatin = t => t.replace(/(uuna|iina|aani|aini|un|an|in|[uai])([¹²³])/g, (_, u, k) => `<b class="a${TANDA.indexOf(k)}">${u}</b>`).replace(/(kh|sh|dh|th|zh|gh|sy|ts|dz|[a-zḥ‘’])⁰/g, '<b class="a0">$1</b>');
-const baris = ([a, l, m, , ket], i, k = 'contoh') => `<button type="button" class="${k}" data-aksi="bunyi" data-b="${i}">${ar(warnaArab(a))}<span class="latin">${warnaLatin(l)}</span><span class="maksud">${m}</span>${ket ? `<small class="ket">${ket}</small>` : ''}</button>`;
+const baris = ([a, l, m, , ket], i, k = 'contoh') => `<button type="button" class="${k}" data-aksi="bunyi" data-b="${i}">${arab(a, { hias: warnaArab })}<span class="latin">${warnaLatin(l)}</span><span class="maksud">${m}</span>${ket ? `<small class="ket">${ket}</small>` : ''}</button>`;
 const bedah = (b, i) => `<button type="button" class="bedah" data-aksi="bunyi" data-b="${i}"><span class="kata-kata" dir="rtl">${b.kata.map(([a, l, peran, m]) => { const k = (a.match(/[⁰¹²³]/) || [''])[0]; return `<span class="suku ${k ? 'a' + TANDA.indexOf(k) : ''}">${ar(warnaArab(a))}<span class="latin" dir="ltr">${warnaLatin(l)}</span>${peran ? `<span class="peran" dir="auto">${peran}</span>` : ''}<span class="arti" dir="ltr">${m}</span></span>`; }).join('')}</span><span class="utuh">${b.arti}</span></button>`;
 
 /* ---------- ayat: teks dan terjemah dari Kementerian Agama, suara qari pilihan. Tidak pernah suara buatan. ---------- */
-const kartuAyat = ([s, n, W, ket], i) => { const a = ayatDi(s, n); return `<div class="ayat-n"><button type="button" data-aksi="ayat" data-i="${i}" aria-label="Dengar ${suratNo(s).nama} ayat ${n}"><span class="ar" lang="ar" dir="rtl">${a.kata.map((k, j) => `<span class="${W.includes(j) ? 'sorot' : ''}">${k[0]}</span>`).join(' ')}</span><span class="bulat-kecil">${ik('putar', 20)}</span></button><p class="arti-ayat">${a.arti.replace(/\[\d+\]/g, '')}</p><p class="ket-ayat">${ket}</p><a class="tautan" href="#ayat-${s}-${n}">${suratNo(s).nama} ayat ${n}</a></div>`; };
+const kartuAyat = ([s, n, W, ket], i) => { const a = ayatDi(s, n); return `<div class="ayat-n"><button type="button" data-aksi="ayat" data-i="${i}" aria-label="Dengar ${suratNo(s).nama} ayat ${n}"><span class="ar pk" lang="ar" dir="rtl">${a.kata.map((k, j) => `<span class="kt ${W.includes(j) ? 'sorot' : ''}"><span>${k[0]}</span><small lang="id" dir="ltr">${k[1]}</small></span>`).join(' ')}</span><span class="bulat-kecil">${ik('putar', 20)}</span></button><p class="arti-ayat">${a.arti.replace(/\[\d+\]/g, '')}</p><p class="ket-ayat">${ket}</p><a class="tautan" href="#ayat-${s}-${n}">${suratNo(s).nama} ayat ${n}</a></div>`; };
 function putarAyat([s, n], el) {
   const id = S.set.qari, w = waktu(id, s, n), K = $$('.ar>span', el), padam = () => K.forEach(e => e.classList.remove('kini'));
   mainkan(siapkanAyat(id, s, n), { dari: Math.max(0, w[0][0] - 60), sampai: w[w.length - 1][1] + 180, tiap(t) { if (t === Infinity) return padam(); K.forEach((e, i) => e.classList.toggle('kini', t >= w[i][0] - 40 && t < w[i][1] + 30)); } });
   setTimeout(() => el.classList.add('berbunyi'), 0);
 }
+
+export const kalimatNahwu = async () => (await isi()).NAHWU.flatMap(l => [...l.contoh.flatMap(c => c.isi.map(x => [buang(x[0]), x[2]])), ...l.keliru.map(([, y, arti]) => [y[0], arti])]);
 
 /* ---------- halaman utama ---------- */
 const BAGIAN = [['Kata dan kalimat pertama', 1, 5], ['Menyambung kata', 6, 10], ['Kalimat yang lebih panjang', 11, 15]];
@@ -56,7 +59,7 @@ const kelompok = (g, D) => `<section><h2>${g.nama}</h2><div class="${pendek(g) ?
 const sel = (x, D) => `<td><button type="button" data-aksi="bunyi" data-b="${D.push([buang(x[0]), x[2], x[3]]) - 1}">${ar(warnaArab(x[0]))}<span class="latin">${warnaLatin(x[1])}</span></button></td>`;
 const tabel = (t, D) => `<table class="bentuk banding k${t.kepala.length}"><thead><tr><td></td>${t.kepala.map(k => `<th scope="col">${k}</th>`).join('')}</tr></thead><tbody>${t.isi.map(([b, ...s]) => `<tr><th scope="row">${b}</th>${s.map(x => sel(x, D)).join('')}</tr>`).join('')}</tbody></table>`;
 const hurufDua = H => `<section><h2>Dua kelompok huruf</h2>${H.map(([nama, h], i) => `<div class="huruf-kel ${i ? 'terdengar' : ''}"><p>${nama}</p><p class="deret-huruf" lang="ar" dir="rtl">${h.split(' ').map(x => `<span>${x}</span>`).join('')}</p></div>`).join('')}</section>`;
-const keliru = (K, D) => `<section><h2>Sering keliru</h2><ul class="keliru-daftar">${K.map(([x, y, arti, ket]) => `<li><p class="yang-salah">${ik('keliru', 20)}<span class="tersembunyi">Keliru:</span>${x[0] ? ar(x[0]) : ''}<span class="latin">${x[1]}</span></p><button type="button" class="yang-benar" data-aksi="bunyi" data-b="${D.push([y[0], y[2]]) - 1}">${ik('benar', 20)}<span class="tersembunyi">Tepat:</span>${ar(y[0])}<span class="latin">${y[1]}</span><span class="maksud">${arti}</span></button><p class="sebab-k">${ket}</p></li>`).join('')}</ul></section>`;
+const keliru = (K, D) => `<section><h2>Sering keliru</h2><ul class="keliru-daftar">${K.map(([x, y, arti, ket]) => `<li><p class="yang-salah">${ik('keliru', 20)}<span class="tersembunyi">Keliru:</span>${x[0] ? ar(x[0]) : ''}<span class="latin">${x[1]}</span></p><button type="button" class="yang-benar" data-aksi="bunyi" data-b="${D.push([y[0], y[2]]) - 1}">${ik('benar', 20)}<span class="tersembunyi">Tepat:</span>${arab(y[0])}<span class="latin">${y[1]}</span><span class="maksud">${arti}</span></button><p class="sebab-k">${ket}</p></li>`).join('')}</ul></section>`;
 const istilah = (T, D) => `<section><h2>Istilahnya di kelas</h2><ul class="istilah-daftar">${T.map(([a, l, m, k]) => `<li><button type="button" data-aksi="bunyi" data-b="${D.push([a, k]) - 1}">${ar(a)}<span class="nama"><span class="latin">${l}</span><span>${m}</span></span></button></li>`).join('')}</ul></section>`;
 const bait = (b, D) => `<figure class="bait"><button type="button" data-aksi="bunyi" data-b="${D.push([b.isi[0][0], b.isi[0][2]]) - 1}">${ar(b.isi[0][0])}<span class="latin">${b.isi[0][1]}</span></button><button type="button" data-aksi="bunyi" data-b="${D.push([b.isi[1][0], b.isi[1][2]]) - 1}">${ar(b.isi[1][0])}<span class="latin">${b.isi[1][1]}</span></button><blockquote>${b.arti}</blockquote><figcaption>${b.dari}</figcaption></figure>`;
 // Kata "kitab" ditulis seperti mushaf abad pertama: tanpa titik huruf, dengan satu titik merah untuk bunyi akhirnya
@@ -69,7 +72,7 @@ function layarPelajaran(n) {
     const tengah = l.contoh.map(g => kelompok(g, D)), tab = l.tabel ? `<section><h2>${n === 10 ? 'Waqf: bunyi saat berhenti' : 'Bentuk lengkapnya'}</h2>${tabel(l.tabel, D)}</section>` : '';
     app.innerHTML = `<header class="panggung f-${F}"><div class="wadah"><div class="kepala">${kepala(l.judul, { balik: '#nahwu', ke: `${n} dari ${JUMLAH}` })}</div><p class="istilah-atas" lang="ar" dir="rtl">${l.ar}</p><div class="pentas">${atas}</div><div class="kendali"><button type="button" class="putar" data-aksi="putar" aria-label="Putar suara">${ik('putar', 28)}</button><div class="tengah"><span class="kata-putar">Dengar semua contoh</span></div><button type="button" class="laju" data-aksi="laju" aria-label="Kecepatan suara">${String(S.set.laju).replace('.', ',')}×</button></div><div class="galat" role="alert" hidden></div></div></header>
     <main class="wadah tumpuk"><section class="aturan"><h2>Aturannya</h2>${l.aturan.map(t => `<p class="alinea">${t}</p>`).join('')}</section>
-      ${l.huruf ? hurufDua(l.huruf) : ''}${n === 5 || n === 8 || n === 9 ? tab + tengah.join('') : tengah.join('') + tab}
+      ${l.huruf ? hurufDua(l.huruf) : ''}${sakelarKata()}${n === 5 || n === 8 || n === 9 ? tab + tengah.join('') : tengah.join('') + tab}
       <section><h2>Di dalam Al-Qur'an</h2><p>Kata yang dibahas berwarna. Ketuk ayatnya untuk mendengar bacaan ${qariId(S.set.qari).pendek}.</p>${l.ayat.map(kartuAyat).join('')}</section>
       ${keliru(l.keliru, D)}${n === 10 ? '<p class="tips">Dua kekeliruan ini pernah ada di aplikasi ini, di bagian Kampus dan Kajian. Sekarang sudah diperbaiki.</p>' : ''}${l.titik ? titik(l.titik) : ''}${istilah(l.istilah, D)}${l.bait ? bait(l.bait, D) : ''}
       <div><a class="btn lebar" href="#nahwu-${n}-uji">${s ? 'Latihan lagi' : 'Latihan'}</a>${labelBuatan}</div>

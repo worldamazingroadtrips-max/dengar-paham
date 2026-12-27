@@ -5,6 +5,7 @@ import { namaSuara, suaraBaris } from '../data/suara.js';
 import { ucapkan, alamatKursus } from './suara.js';
 import { kepalaFokus, ombak, bilahNilai, labelBuatan } from './bingkai.js';
 import { layarDialog, layarPraktik } from './dialog.js';
+import { arab, sakelarKata, siapkanKata } from './perkata.js';
 import { ar, polos, beda, kepingKalimat, berkas as berkasUmum, denganIsi as denganIsiUmum, pemutar as pemutarUmum, ujian as ujianUmum, penggung as penggungUmum } from './latihan.js';
 
 const F = 'kursus', JUMLAH = DAFTAR.length, LULUS = .7;
@@ -19,7 +20,7 @@ const maju = n => { const r = nilai(n), s = ['d', 'k', 'p', 'c'].filter(x => r[x
 export const kartuKursus = () => { const n = pelajaranKini(), j = jumlahSelesai(); return n ? { nama: `Pelajaran ${n}: ${DAFTAR[n - 1][0]}`, ket: j ? `${j} dari ${JUMLAH} pelajaran selesai` : `${JUMLAH} pelajaran, dari sapaan sampai berita`, ke: Object.keys(nilai(n)).length || j ? `#pelajaran-${n}` : '#kursus' } : { nama: 'Semua pelajaran selesai', ket: 'Buka lagi kapan saja untuk mengulang', ke: '#kursus' }; };
 
 /* ---------- mengambil isi: satu berkas untuk sepuluh pelajaran ---------- */
-const berkas = nama => berkasUmum('kursus/' + nama), denganIsi = (...x) => denganIsiUmum(F, ...x);
+const berkas = nama => Promise.all([berkasUmum('kursus/' + nama), siapkanKata('kursus')]).then(([m]) => m), denganIsi = (...x) => denganIsiUmum(F, ...x);
 const pelajaran = async n => (await berkas(`bagian-${Math.ceil(n / 10)}`)).PELAJARAN[(n - 1) % 10];
 const semuaPelajaran = async () => (await Promise.all(BAGIAN.map((_, b) => berkas(`bagian-${b + 1}`)))).flatMap(m => m.PELAJARAN);
 
@@ -27,7 +28,7 @@ const semuaPelajaran = async () => (await Promise.all(BAGIAN.map((_, b) => berka
 const bunyi = (teks, suara, selesai) => ucapkan(teks, { suara, selesai, kursus: true });
 const pemutar = D => pemutarUmum(D.map(x => [...x, 1])), ujian = o => ujianUmum({ fokus: F, hitung: 'percakapan', kursus: 1, ...o });
 const penggung = (...x) => penggungUmum(F, ...x);
-const barisBunyi = ([a, l, m], i, k = 'contoh') => `<button type="button" class="${k}" data-aksi="bunyi" data-b="${i}">${ar(a)}<span class="latin">${l}</span><span class="maksud">${m}</span></button>`;
+const barisBunyi = ([a, l, m], i, k = 'contoh') => `<button type="button" class="${k}" data-aksi="bunyi" data-b="${i}">${arab(a)}<span class="latin">${l}</span><span class="maksud">${m}</span></button>`;
 
 /* ---------- halaman utama: lima rumah tua Jeddah, satu jendela untuk tiap pelajaran ---------- */
 const lantai = '<svg class="lantai" viewBox="0 0 320 46" aria-hidden="true"><path d="M142 46V25q0-16 18-16t18 16v21z" fill="var(--kayu)"/><path d="M160 11v35M146 24h28M146 35h28" stroke="#fff" stroke-opacity=".28" stroke-width="1.500" fill="none"/><circle cx="155" cy="31" r="1.800" fill="#F7C45E"/><circle cx="165" cy="31" r="1.800" fill="#F7C45E"/><path d="M40 46V28h54v18zM226 46V28h54v18z" fill="#fff" fill-opacity=".45"/><path d="M36 28l5-11h52l5 11zM222 28l5-11h52l5 11z" fill="var(--kayu)"/><path d="M52 28l3-11h9l-1 11zM74 28v-11h9l3 11zM238 28l3-11h9l-1 11zM260 28v-11h9l3 11z" fill="#fff" fill-opacity=".5"/><path d="M118 13v7M202 13v7" stroke="#8B7550" stroke-width="1.500"/><circle cx="118" cy="23" r="3.500" fill="#F7C45E"/><circle cx="202" cy="23" r="3.500" fill="#F7C45E"/></svg>';
@@ -113,8 +114,8 @@ function layarKata(l) {
 function sorot(teks, semua) { const K = semua.map(t => t.split(' ')); return teks.split(' ').map(w => K.every(k => k.includes(w)) ? w : `<mark>${w}</mark>`).join(' ').replace(/<\/mark> <mark>/g, ' '); }
 function layarPola(l) {
   const D = l.pola.map(x => [x[0], 'm']), P = pemutar(D); catat(l.no, { p: 1 });
-  const kalimat = (g, i) => { const [, a, la, m] = g.isi[i]; return `${ar(sorot(a, g.isi.map(v => v[1])))}<span class="latin">${sorot(la, g.isi.map(v => v[2]))}</span><span class="maksud">${m}</span>`; };
-  app.innerHTML = `${penggung('Pola kalimat', `#pelajaran-${l.no}`, 'Dengar semua contoh', 'Tirukan contohnya, lalu ganti katanya.', `Pelajaran ${l.no}`)}<main class="wadah tumpuk">
+  const kalimat = (g, i) => { const [, a, la, m] = g.isi[i]; return `${arab(a, { hias: t => sorot(t, g.isi.map(v => v[1])) })}<span class="latin">${sorot(la, g.isi.map(v => v[2]))}</span><span class="maksud">${m}</span>`; };
+  app.innerHTML = `${penggung('Pola kalimat', `#pelajaran-${l.no}`, 'Dengar semua contoh', 'Tirukan contohnya, lalu ganti katanya.', `Pelajaran ${l.no}`)}<main class="wadah tumpuk">${sakelarKata()}
     <section><h2>Contoh kalimat</h2><div class="deret-contoh">${l.pola.map((x, i) => barisBunyi(x, i)).join('')}</div></section>
     ${l.ganti.map((g, k) => `<section class="ganti" data-g="${k}"><h2>${g.nama}</h2><button type="button" class="kalimat" data-aksi="ulangi" aria-live="polite">${kalimat(g, 0)}</button><div class="keping" role="group" aria-label="Pilih penggantinya">${g.isi.map((v, i) => `<button type="button" data-aksi="ganti" data-i="${i}" aria-pressed="${i === 0}">${v[0]}</button>`).join('')}</div></section>`).join('')}
     <div>${kakiLangkah(l, 'pola')}${labelBuatan}</div></main>`;
@@ -128,16 +129,16 @@ function layarCatatan(l) {
   const D = []; catat(l.no, { c: 1 });
   const contoh = c => c.contoh.length ? `<div class="deret-contoh">${c.contoh.map(x => barisBunyi(x, D.push([x[0], 'k']) - 1)).join('')}</div>` : '';
   const isi = l.catatan.map(c => `<section class="catatan-k"><h2>${c.nama}</h2>${c.teks ? `<p>${c.teks}</p>` : ''}${contoh(c)}${c.tabel.length ? tabel(c.tabel, D) : ''}</section>`).join('') + (l.sekarang.length ? `<section class="zaman"><h2>${ik('jam', 22)}Zaman sekarang</h2>${l.sekarang.map(c => `<h3>${c.nama}</h3><p>${c.teks}</p>${contoh(c)}`).join('')}<a class="tautan" href="#sekarang">Semua yang berubah sejak 1975</a></section>` : '') + l.budaya.map(c => `<section class="budaya"><h2>${c.nama}</h2><p>${c.teks}</p></section>`).join('');
-  app.innerHTML = `${D.length ? penggung('Penjelasan', `#pelajaran-${l.no}`, 'Dengar semua contoh', 'Ketuk kata Arab mana saja untuk mendengarnya.', `Pelajaran ${l.no}`) : `<header class="panggung f-${F}"><div class="wadah">${kepala('Penjelasan', { balik: `#pelajaran-${l.no}`, ke: `Pelajaran ${l.no}` })}</div></header>`}<main class="wadah tumpuk">${isi}<div>${kakiLangkah(l, 'catatan')}${D.length ? labelBuatan : ''}</div></main>`;
+  app.innerHTML = `${D.length ? penggung('Penjelasan', `#pelajaran-${l.no}`, 'Dengar semua contoh', 'Ketuk kata Arab mana saja untuk mendengarnya.', `Pelajaran ${l.no}`) : `<header class="panggung f-${F}"><div class="wadah">${kepala('Penjelasan', { balik: `#pelajaran-${l.no}`, ke: `Pelajaran ${l.no}` })}</div></header>`}<main class="wadah tumpuk">${D.length ? sakelarKata() : ''}${isi}<div>${kakiLangkah(l, 'catatan')}${D.length ? labelBuatan : ''}</div></main>`;
   pasangAksi(D.length ? pemutar(D) : {});
 }
 
 /* ---------- cerita untuk pelajaran ulangan ---------- */
 function layarCerita(l, i) {
   const c = l.cerita[i]; if (!c) return layarIsi(l); const D = c.isi.map(x => [x[0], 'm']);
-  app.innerHTML = `${penggung(c.nama, `#pelajaran-${l.no}`, 'Dengar ceritanya', 'Simak dua kali tanpa tulisan. Sesudah itu baru buka bacaannya.', `Pelajaran ${l.no}`)}<main class="wadah tumpuk"><div class="ruas" role="group" aria-label="Yang ditampilkan">${[['suara', 'Suara saja'], ['baca', 'Bacaan'], ['arti', 'Bacaan dan arti']].map(([k, t]) => `<button type="button" data-aksi="lihat" data-k="${k}" aria-pressed="${k === 'suara'}">${t}</button>`).join('')}</div>
+  app.innerHTML = `${penggung(c.nama, `#pelajaran-${l.no}`, 'Dengar ceritanya', 'Simak dua kali tanpa tulisan. Sesudah itu baru buka bacaannya.', `Pelajaran ${l.no}`)}<main class="wadah tumpuk"><div class="ruas" role="group" aria-label="Yang ditampilkan">${[['suara', 'Suara saja'], ['baca', 'Bacaan'], ['arti', 'Bacaan dan arti']].map(([k, t]) => `<button type="button" data-aksi="lihat" data-k="${k}" aria-pressed="${k === 'suara'}">${t}</button>`).join('')}</div>${sakelarKata(true)}
     <div class="deret-contoh cerita" data-lihat="suara">${c.isi.map((x, k) => barisBunyi(x, k).replace('</button>', ombak(18, k + 3) + '</button>')).join('')}</div><div><a class="btn lebar" href="#pelajaran-${l.no}-tanya-${i}">Jawab pertanyaannya</a>${labelBuatan}</div></main>`;
-  pasangAksi({ ...pemutar(D), lihat(el) { $('.cerita').dataset.lihat = el.dataset.k; $$('.ruas button').forEach(b => b.setAttribute('aria-pressed', b === el)); } });
+  pasangAksi({ ...pemutar(D), lihat(el) { $('.cerita').dataset.lihat = el.dataset.k; $('.per-kata').hidden = el.dataset.k !== 'arti'; $$('.ruas button').forEach(b => b.setAttribute('aria-pressed', b === el)); } });
 }
 function layarTanyaCerita(l, i) {
   const c = l.cerita[i]; if (!c) return layarIsi(l); const y = sesudah(l, 'cerita', i);
@@ -195,11 +196,11 @@ const banding = (g, D) => `<table class="bentuk banding ${g.jenis === 'dua' ? 'd
 export function layarSekarang(a) {
   if (a === 'uji') return ujiSekarang();
   denganIsi('Zaman sekarang', '#kursus', berkas('sekarang'), ({ SEKARANG }) => {
-    const D = [], kalimat = (isi, s) => `<div class="deret-contoh">${isi.map(x => barisBunyi(x, D.push([x[0], s]) - 1)).join('')}</div>`, akhirKota = SEKARANG.filter(g => g.jenis === 'kota').pop();
+    const D = [], kalimat = (isi, s) => `<div class="deret-contoh">${isi.map(x => barisBunyi(x, D.push([x[0], s]) - 1)).join('')}</div>`, akhirKota = SEKARANG.filter(g => g.jenis === 'kota').pop(), kalimatAwal = SEKARANG.find(g => g.jenis === 'kalimat');
     const dua = g => `<section><h2>${g.nama}</h2><p>${g.ket}</p>${banding(g, D)}${g === akhirKota ? '<div class="aksi"><a class="btn" href="#sekarang-uji">Latihan: Jeddah atau Riyadh?</a></div>' : ''}</section>`;
     const rupa = { dua, kota: dua, daftar: g => kartuKata([g], D),
       teks: g => `<section class="catatan-k"><h2>${g.nama}</h2>${g.teks.map(t => `<p class="alinea">${t}</p>`).join('')}</section>`,
-      kalimat: g => `<section class="catatan-k"><h2>${g.nama}</h2>${kalimat(g.isi, 'k')}</section>`,
+      kalimat: g => `<section class="catatan-k"><h2>${g.nama}</h2>${g === kalimatAwal ? sakelarKata() : ''}${kalimat(g.isi, 'k')}</section>`,
       pekerja: g => `<section class="catatan-k"><h2>${g.nama}</h2><p>${g.teks}</p>${kalimat(g.isi, 'm')}</section>`,
       sumber: g => `<section><h2>${g.nama}</h2><ul class="sumber-daftar">${g.isi.map(([n, k, u]) => `<li><b><a class="tautan" href="${u}" target="_blank" rel="noopener">${n}</a></b>${k}</li>`).join('')}</ul><p class="ingat">Pengelompokannya disusun Claude dan belum diperiksa penutur asli.</p></section>` };
     const isi = SEKARANG.map(g => rupa[g.jenis](g)).join('');
@@ -224,7 +225,7 @@ export function layarLampiran(a) {
     const D = [], baris = (g, s) => g.map(x => `<section><h2>${x.nama}</h2><div class="deret-contoh">${x.isi.map(y => barisBunyi(y, D.push([y[0], s]) - 1)).join('')}</div></section>`).join('');
     if (k === 'isyarat') { app.innerHTML = `<header class="panggung f-${F}"><div class="wadah">${kepala(J[k], { balik: '#kursus' })}<p class="capaian">Orang Saudi sering menjawab dengan gerakan saja. Kenali artinya supaya tidak salah paham.</p></div></header><main class="wadah tumpuk"><ol class="isyarat">${L.isyarat.map(([g, m]) => `<li><b>${m}</b><span>${g}</span></li>`).join('')}</ol><p class="ingat">Gerakan ini dicatat di wilayah Hijaz pada tahun 1970-an. Yang sama dengan kebiasaan umum tidak dimasukkan.</p></main>`; pasangAksi({}); return; }
     const isi = k === 'kata' ? kartuKata(L.kata, D) : k === 'nama' ? L.nama.map(c => `<section class="catatan-k"><h2>${c.nama}</h2><p>${c.teks}</p>${c.contoh.length ? `<div class="deret-contoh">${c.contoh.map(x => barisBunyi(x, D.push([x[0], 'k']) - 1)).join('')}</div>` : ''}</section>`).join('') + kartuKata(L.orang, D) : baris(L.ungkapan, 'm') + `<p class="tips">${L.tanpa.teks}</p>`;
-    app.innerHTML = `${penggung(J[k], '#kursus', 'Dengar semua', { kata: 'Kata menurut bidang, untuk dibuka saat perlu.', ungkapan: 'Untuk hampir setiap keadaan ada ucapannya, dan ada balasannya.', nama: 'Dari namanya saja, Anda bisa menebak ayah dan asal keluarganya.' }[k])}<main class="wadah tumpuk kosakata" data-arti="buka">${k === 'kata' ? bukaTutup : ''}${isi}<div>${labelBuatan}</div></main>`;
+    app.innerHTML = `${penggung(J[k], '#kursus', 'Dengar semua', { kata: 'Kata menurut bidang, untuk dibuka saat perlu.', ungkapan: 'Untuk hampir setiap keadaan ada ucapannya, dan ada balasannya.', nama: 'Dari namanya saja, Anda bisa menebak ayah dan asal keluarganya.' }[k])}<main class="wadah tumpuk kosakata" data-arti="buka">${k === 'kata' ? bukaTutup : sakelarKata()}${isi}<div>${labelBuatan}</div></main>`;
     const P = pemutar(D); pasangAksi(k === 'kata' ? aksiArti(P) : P);
   });
 }
@@ -254,6 +255,7 @@ export function layarKamus() {
 }
 
 /* ---------- semua berkas suara modul ini, untuk disimpan di HP ---------- */
+export const kalimatKursus = async () => (await semuaPelajaran()).flatMap(l => [...[l.dialog, ...l.situasi].flatMap(x => x.baris.map(b => [b[1], b[3]])), ...[...l.pola, ...l.ganti.flatMap(g => g.isi.map(v => v.slice(1))), ...l.cerita.flatMap(c => c.isi), ...[...l.catatan, ...l.sekarang].flatMap(c => c.contoh)].map(x => [x[0], x[2]])]);
 export async function suaraKursus() {
   const [P, { PEMBUKA }, { LAMPIRAN: L }, { SEKARANG }] = await Promise.all([semuaPelajaran(), berkas('pembuka'), berkas('lampiran'), berkas('sekarang')]), N = new Set(), t = (s, a) => N.add(namaSuara(s, a));
   for (const l of P) {

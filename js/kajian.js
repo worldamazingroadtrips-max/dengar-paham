@@ -4,6 +4,7 @@ import { KELOMPOK, JADWAL, TANYA, VIDEO, SIARAN, GURU } from '../data/kajian.js'
 import { ucapkan, siapkanUcapan, berhenti, sedangMain, putarPenggal, semuaKata, adaMikrofon, dengarkan, stopMikrofon, periksaLisan } from './suara.js';
 import { kepalaFokus, panggung, gantiLaju, layarUsai, rangkaian, bilahNilai, labelBuatan, KET_SUARA } from './bingkai.js';
 import { bukaVideo } from './quran.js';
+import { arab, sakelarKata } from './perkata.js';
 
 const kelompok = id => KELOMPOK.find(k => k.id === id), kode = (k, i) => `${k.id}:${i}`;
 export const kenalKelompok = k => k.isi.filter((_, i) => (S.ungkapan[kode(k, i)]?.k || 0) > 0).length;
@@ -34,7 +35,7 @@ export function layarKajian() {
 export function layarUngkapan(id) {
   const k = kelompok(id); if (!k) return layarKajian(); const c = kenalKelompok(k);
   app.innerHTML = `<header class="panggung f-kajian"><div class="wadah"><div class="kepala">${kepala(`Ungkapan ${k.nama.toLowerCase()}`, { balik: '#kajian', ke: `${c} dari ${k.isi.length}` })}</div><p class="capaian">${k.guna}</p><div class="aksi"><button type="button" class="btn" data-aksi="uji">Uji dengan mendengar</button></div><div class="galat" role="alert" hidden></div></div></header>
-  <main class="wadah tumpuk">${labelBuatan}<ol class="ungkapan">${k.isi.map((u, i) => { const ada = bunyiUngkapan(u); return `<li class="${(S.ungkapan[kode(k, i)]?.k || 0) > 0 ? 'kenal' : ''}"><button type="button" data-aksi="${ada ? 'dengar' : ''}" data-i="${i}" ${ada ? '' : 'disabled'}><span class="ar-biasa" lang="ar" dir="rtl">${u.ar}</span><span class="latin">${u.latin}</span><span class="maksud">${u.arti}</span>${ada ? ik('suara', 20) : '<span class="tanpa-suara">Belum ada rekaman</span>'}</button></li>`; }).join('')}</ol><p class="ingat">Zikir tidak dibacakan suara komputer. Dengarkan dari ustadz atau saat menyimak kajian. Arti ungkapan belum diperiksa ustadz.</p></main>`;
+  <main class="wadah tumpuk">${sakelarKata()}${labelBuatan}<ol class="ungkapan">${k.isi.map((u, i) => { const ada = bunyiUngkapan(u); return `<li class="${(S.ungkapan[kode(k, i)]?.k || 0) > 0 ? 'kenal' : ''}"><button type="button" data-aksi="${ada ? 'dengar' : ''}" data-i="${i}" ${ada ? '' : 'disabled'}>${arab(u.ar)}<span class="latin">${u.latin}</span><span class="maksud">${u.arti}</span>${ada ? ik('suara', 20) : '<span class="tanpa-suara">Belum ada rekaman</span>'}</button></li>`; }).join('')}</ol><p class="ingat">Zikir tidak dibacakan suara komputer. Dengarkan dari ustadz atau saat menyimak kajian. Arti ungkapan belum diperiksa ustadz.</p></main>`;
   pasangAksi({ dengar(el) { const f = bunyiUngkapan(k.isi[el.dataset.i]); if (f) { f(); setTimeout(() => el.classList.add('berbunyi'), 0); } }, uji: () => ujiUngkapan(k) }); siapkanUngkapan(k.isi);
 }
 export function soalUngkapan(k, i) {
@@ -72,7 +73,7 @@ export function layarTanya() {
     const q = antre[ke], tepat = susun.every((x, i) => x.w === q.kata[i]);
     if (!tepat) { $('.balasan').innerHTML = '<p class="umpan tidak">Urutannya belum tepat. Kembalikan kata yang salah, lalu coba lagi.</p>'; $$('.susunan button').forEach((b, i) => b.classList.toggle('salah', susun[i].w !== q.kata[i])); return; }
     beres = true; betul++; $('.kendali').hidden = false; const kalimat = q.kata.join(' ');
-    $('.pentas').innerHTML = `<p class="besar" lang="ar" dir="rtl">${kalimat}</p><p class="latin">${q.latin}</p>`;
+    $('.pentas').innerHTML = `${arab(kalimat, { kelas: 'besar', tag: 'p' })}<p class="latin">${q.latin}</p>`;
     $('.isi').innerHTML = `<p class="umpan ya">${pujian()} <span>${q.arti}</span></p>${adaMikrofon() ? `<div class="bicara"><button type="button" class="mik" data-aksi="mik" aria-label="Mulai bicara">${ik('mikrofon', 34)}</button><p class="dengar-teks" aria-live="polite">Sekarang ucapkan dengan suara Anda.</p></div>` : '<p>Sekarang ucapkan tiga kali dengan suara Anda.</p>'}<button type="button" class="btn lebar" data-aksi="lanjut">${ke + 1 < antre.length ? 'Pertanyaan berikutnya' : 'Selesai'}</button>${labelBuatan}`;
     ucapkan(kalimat);
   }

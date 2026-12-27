@@ -2,6 +2,7 @@
 import { app, $, $$, S, ik, acak, kepala, tandaiOpsi, pujian, tuntas, pasangAksi } from './alat.js';
 import { ucapkan, siapkanUcapan, berhenti, sedangMain } from './suara.js';
 import { panggung, gantiLaju, layarUsai, ombak } from './bingkai.js';
+import { arab } from './perkata.js';
 
 export const polos = t => t.replace(/[\u064B-\u0652\u0670]/g, '');
 export const ar = (t, k = 'ar-biasa') => `<span class="${k}" lang="ar" dir="rtl">${t}</span>`;
@@ -51,7 +52,7 @@ export function ujian(o) {
   app.innerHTML = panggung(fokus, '', '<span class="kata-putar"></span>');
   const putar = teks => { $('.kendali').hidden = !teks; $('.kata-putar').textContent = teks || ''; };
   const pilihan = (isi, kelas = '') => `<div class="opsi">${isi.map((x, i) => `<button type="button" class="${kelas}" data-aksi="jawab" data-x="${i}">${x}</button>`).join('')}</div><div class="balasan" aria-live="polite"></div>`;
-  const giliran = (label, teks) => `<p class="giliran"><span>${label}</span>${teks}</p>`, besar = (t, k = '') => `<p class="besar ${polos(t).length > 34 ? 'panjang' : ''} ${k}" lang="ar" dir="rtl">${t}</p>`;
+  const giliran = (label, teks) => `<p class="giliran"><span>${label}</span>${teks}</p>`, besar = (t, arti) => arab(t, { kelas: `besar${polos(t).length > 34 ? ' panjang' : ''}`, tag: 'p', arti });
   const opsiArab = () => pilihan(q.acak.map(x => `${ar(x.ar)}<small>${x.latin}</small>`), 'opsi-arab');
   function tampil() {
     q = soal[ke]; beres = false; salah = false; susun = [];
@@ -62,7 +63,7 @@ export function ujian(o) {
     else if (q.jenis === 'pasangan') { putar('Dengar lagi'); $('.pentas').innerHTML = ombak(26, ke + 3); $('.isi').innerHTML = `<h2>Mana yang Anda dengar?</h2><p>${q.ket}</p>${pilihan(q.acak.map(x => `${ar(x[0])}<small>${x[1]}, ${x[2]}</small>`), 'opsi-arab')}`; suara(); }
     else if (q.jenis === 'pilih') { berhenti(); putar(''); $('.pentas').innerHTML = q.arti ? giliran('Bahasa Arabnya', q.arti) : `<p class="giliran">${q.tanya}</p>`; $('.isi').innerHTML = `<h2${q.arti ? '' : ' class="tersembunyi"'}>${q.arti ? q.perintah || 'Kalimat mana yang tepat?' : 'Pilih jawabannya'}</h2>${opsiArab()}`; }
     else if (q.jenis === 'isi') { berhenti(); putar(''); $('.pentas').innerHTML = giliran('Lengkapi kalimatnya', q.arti) + `<p class="besar rumpang" lang="ar" dir="rtl">${q.isi[0]} <i></i> ${q.isi[1]}</p>`; $('.isi').innerHTML = `<h2>Kata mana yang tepat?</h2>${opsiArab()}`; }
-    else if (q.ar) { putar('Dengar lagi'); $('.pentas').innerHTML = besar(q.ar); $('.isi').innerHTML = `<h2>${q.tanya}</h2>${pilihan(q.acak.map(x => `<span>${x}</span>`))}`; suara(); }
+    else if (q.ar) { putar('Dengar lagi'); $('.pentas').innerHTML = besar(q.ar, false); $('.isi').innerHTML = `<h2>${q.tanya}</h2>${pilihan(q.acak.map(x => `<span>${x}</span>`))}`; suara(); }
     else { berhenti(); putar(''); $('.pentas').innerHTML = `<p class="giliran">${q.tanya}</p>`; $('.isi').innerHTML = `<h2 class="tersembunyi">Pilih jawabannya</h2>${pilihan(q.acak.map(x => `<span>${x}</span>`))}`; }
   }
   function gambarSusun() {
@@ -72,7 +73,7 @@ export function ujian(o) {
   const lanjut = () => `<button type="button" class="btn lebar" data-aksi="lanjut">${ke + 1 < soal.length ? 'Lanjut' : 'Lihat hasil'}</button>`;
   function selesai(tepat) {
     if (beres) return; beres = true; if (tepat) betul++;
-    if (q.ar) { putar('Dengar lagi'); $('.pentas').innerHTML = `${besar(q.ar)}<p class="latin">${q.latin}</p>`; }
+    if (q.ar) { putar('Dengar lagi'); $('.pentas').innerHTML = `${besar(q.ar, true)}<p class="latin">${q.latin}</p>`; }
     const arti = q.arti || (tepat || q.sebab ? '' : `Jawabannya: ${q.benar}`);
     $('.balasan').innerHTML = `<p class="umpan ${tepat ? 'ya' : 'tidak'}">${tepat ? pujian() : 'Belum tepat.'} ${arti ? `<span>${arti}</span>` : ''}${q.sebab ? `<span class="sebab">${q.sebab}</span>` : ''}</p>${lanjut()}`;
     if (q.ar && (['susun', 'pilih', 'isi'].includes(q.jenis) || !tepat)) suara(); scrollTo({ top: 0, behavior: 'smooth' });

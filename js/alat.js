@@ -46,7 +46,7 @@ export const FOKUS = {
 /* ---------- kemajuan, disimpan di HP ini saja ---------- */
 const KUNCI = 'dengar-paham-v2', LAMA = 'dengar-paham-v1';
 const bawaan = () => ({
-  set: { qari: 'husary', laju: 1, arti: true, ayat: true, tema: 'langit', menit: 60, metode: 'auto', lihat: 'arti', jawab: 'lisan', simpan: [] },
+  set: { qari: 'husary', laju: 1, arti: true, ayat: true, tema: 'langit', menit: 60, metode: 'auto', lihat: 'arti', perkata: true, jawab: 'lisan', simpan: [] },
   mulai: '', lok: null, cuaca: null,
   latih: {}, paham: {}, ulang: {},      // per ayat, kunci "surat:ayat"
   kata: {},                             // per kelompok kata: { b, s, k: kotak, t: tanggal ulang }
