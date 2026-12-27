@@ -28,7 +28,7 @@ export const DAFTAR = [
 ["Halo, dengan siapa?","menelepon, mencari orang, dan membuat janji",19,0],
 ["Suruh dia menelepon saya","menyampaikan pesan sebelum bepergian",14,0],
 ["Belajar bersama","mengajak berlatih dan melarang dengan halus",17,0],
-["Mahasiswa tahun ketiga","bercerita tentang sekolah dan kuliah",38,0],
+["Mahasiswa tahun ketiga","bercerita tentang sekolah dan kuliah",39,0],
 ["Kenalkan, Doktor Said","memakai gelar orang dan bercerita pernah ke mana",40,0],
 ["Ulangan ketiga","bercerita tentang keluarga, pekerjaan, dan perjalanan",5,2],
 ["Paspor dan koper","melewati pemeriksaan bandara dan menyebut warna",25,0],

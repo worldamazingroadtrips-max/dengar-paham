@@ -9,8 +9,8 @@ Isinya lima bagian:
 1. **Al-Qur'an**: memahami bacaan dengan mendengar, 22 surat, enam qari.
 2. **Percakapan**: keadaan sehari-hari saat umrah dan haji di Arab Saudi.
 3. **Kajian**: ungkapan, pertanyaan, dan jadwal di halaqah.
-4. **Kampus**: percakapan di kampus Arab Saudi.
-5. **Saudi Arabic Basic Course**: 50 pelajaran logat Hijaz dari buku Foreign Service Institute (1975), ditulis ulang dalam bahasa Indonesia, dengan percakapan, kata baru, latihan ganti kata, penjelasan, praktik, uji, kamus, dan lampiran.
+4. **Kampus**: percakapan di kampus Arab Saudi, dalam fusha. Asrama, kantin, dan teman sekelas juga punya versi logat.
+5. **Saudi Arabic Basic Course**: 50 pelajaran logat Hijaz dari buku Foreign Service Institute (1975), ditulis ulang dalam bahasa Indonesia, dengan percakapan, kata baru, latihan ganti kata, penjelasan, praktik, uji, kamus, dan lampiran. Halaman **Zaman sekarang** berisi kata yang berubah sejak 1975 dan beda Jeddah dengan Riyadh.
 
 Beranda menampilkan hitung mundur ke waktu salat berikutnya dan perkiraan cuaca di lokasi pengguna.
 
@@ -36,6 +36,7 @@ Aplikasi ini melatih telinga dan bahasa. Pertanyaan hukum agama tanyakan kepada 
 | Waktu tiap kata | [quran-word-timings](https://github.com/muslimappuz/quran-word-timings), CC BY 4.0, disesuaikan |
 | Rekaman penutur asli | Saudi Arabic Basic Course, Urban Hijazi Dialect (Foreign Service Institute, 1975), diputar dari archive.org |
 | Isi menu Saudi Arabic Basic Course | Buku [Saudi Arabic Basic Course: Urban Hijazi Dialect](https://archive.org/details/Fsi-SaudiArabicBasicCourse-UrbanHijaziDialect-StudentText) karya Margaret K. Omar, Foreign Service Institute, 1975. Karya pemerintah Amerika Serikat, domain publik. Diringkas, diterjemahkan, dan ditambah latihan |
+| Pemakaian zaman sekarang | Penelitian tentang logat Saudi tahun 2009 sampai 2026, Kementerian Pendidikan Saudi, dan Saudipedia. Daftarnya ada di halaman Zaman sekarang |
 | Suara percakapan lain, kampus, ungkapan kajian, dan Saudi Arabic Basic Course | Suara buatan komputer, dibuat dengan [Supertonic 3](https://github.com/supertone-inc/supertonic) dari Supertone. Tidak dipakai untuk ayat, zikir, atau hadis, dan tidak meniru siapa pun. Keterangannya di `suara/KETERANGAN.txt` |
 | Video kajian | Kanal YouTube resmi [Saudi Sunnah TV](https://www.youtube.com/@SaudiSunnahTv), lewat pemutar YouTube |
 | Waktu salat | [Adhan](https://github.com/batoulapps/adhan-js), lisensi MIT |

@@ -15,7 +15,7 @@ const asli = (id, n, judul, tempat, lawan, teks, berkas) => dialog(id, judul, te
 export const TOPIK = [
   {
     id: 'taksi', bulan: 1, nama: 'Taksi', bisa: 'menyebut tujuan, menanyakan ongkos, dan menawar',
-    catatan: 'Huruf ق di Hijaz sering dibaca g: gariib (dekat), dagiiga (menit).',
+    catatan: 'Huruf ق di Hijaz sering dibaca g: gariib (dekat), dagiiga (menit). Sopir dari negara lain sering memakai kata nafar (orang), dan memakai fii di mana-mana. Cukup dipahami, tidak perlu ditiru.',
     dialog: [
       asli('taksi-asli', '21', 'Naik taksi ke kedutaan', 'Anda menghentikan taksi di pinggir jalan.', { D: 'Sopir' }, `
 J|إِنْتَ فَاضِي؟|inta faadhi?|Anda kosong?|0.9-1.9
@@ -41,7 +41,16 @@ J|أَنَا قُدَّام الفُنْدُق، عِنْدَ البَاب ال�
 D|كَم نَفَر إِنْتُو؟|kam nafar intu?|Kalian berapa orang?
 J|إِحْنَا أَرْبَعَة، ومَعَانَا شَنْطَتِين.|ihna arba'a, wu ma'aana syanthateen.|Kami berempat, dan membawa dua koper.
 D|طَيِّب، دَقِيقَتِين وأَكُون عِنْدَك.|thayyib, dagiigateen wu akuun 'indak.|Baik, dua menit lagi saya sampai.
-J|شُكْراً، أَنَا فِي انْتِظَارَك.|syukran, ana fi ntizhaarak.|Terima kasih, saya tunggu.`)
+J|شُكْراً، أَنَا فِي انْتِظَارَك.|syukran, ana fi ntizhaarak.|Terima kasih, saya tunggu.`),
+      dialog('taksi-3', 'Sopir dari negara lain', 'Sopirnya pekerja asing. Bahasa Arabnya disederhanakan.', { D: 'Sopir' }, `
+D|السَّلَامُ عَلَيْكُم. فِين رُوح؟|assalaamu 'alaikum. feen ruuh?|Assalamu'alaikum. Mau ke mana?
+J|وَعَلَيْكُمُ السَّلَام. الحَرَم، لَو سَمَحْت.|wa 'alaikumus-salaam. al-haram, law samaht.|Wa'alaikumussalam. Ke Masjidil Haram, tolong.
+D|كَم نَفَر؟|kam nafar?|Berapa orang?
+J|أَرْبَعَة. بِكَم؟|arba'a. bikam?|Empat. Berapa ongkosnya?
+D|عِشْرِين رِيَال. الحَرَم فِي قَرِيب.|'isyriin riyaal. al-haram fii gariib.|Dua puluh riyal. Masjidil Haram dekat.
+J|الطَّرِيق زَحْمَة؟|ath-thariig zahma?|Jalannya macet?
+D|لَا، مَا فِي زَحْمَة.|laa, maa fii zahma.|Tidak, tidak macet.
+J|تَمَام، شُكْراً.|tamaam, syukran.|Baik, terima kasih.`)
     ]
   },
   {
@@ -222,7 +231,7 @@ D|حَاضِر، دَحِين نِرْسِل لَك الفَنِّي.|haadhir, d
   },
   {
     id: 'restoran', bulan: 2, nama: 'Restoran', bisa: 'memesan makanan, membayar di kasir, dan bicara dengan pelayan',
-    catatan: 'Kasir hampir selalu bertanya: mahalli walla safari? (makan di sini atau dibawa?).',
+    catatan: 'Kasir hampir selalu bertanya: mahalli walla safari? (makan di sini atau dibawa?). Rekaman penutur aslinya dari tahun 1975. Untuk memesan, sekarang lebih wajar abgha athlub daripada ahubb athlub.',
     dialog: [
       asli('restoran-asli', '38', 'Memesan makan siang', 'Pelayan datang ke meja Anda.', { D: 'Pelayan' }, `
 D|إِيش طَلَبَاتَكُم؟|eesy thalabaatakum?|Mau pesan apa?|1-2.2
@@ -278,10 +287,10 @@ J|شُكْراً، جَزَاكَ اللهُ خِير.|syukran, jazaak allaah kh
   },
   {
     id: 'raudhah', bulan: 3, nama: 'Masuk Raudhah', bisa: 'menunjukkan izin Nusuk dan memahami jam masuk',
-    catatan: 'Izin Raudhah gratis dan dipesan lewat aplikasi Nusuk. Aturannya bisa berubah, jadi cek lagi sebelum berangkat.',
+    catatan: 'Izin Raudhah gratis dan dipesan lewat aplikasi Nusuk. Aturannya bisa berubah, jadi cek lagi sebelum berangkat. Petugas dari Riyadh sering berkata ween, bukan feen. Artinya sama: di mana.',
     dialog: [
       dialog('raudhah-1', 'Memeriksa izin', 'Anda di antrean Raudhah.', { D: 'Petugas' }, `
-D|وِين التَّصْرِيح؟|ween at-tashriih?|Mana izinnya?
+D|فِين التَّصْرِيح؟|feen at-tashriih?|Mana izinnya?
 J|هَذَا هُوَّ، فِي تَطْبِيق نُسُك.|haadza huwwa, fi tathbiig nusuk.|Ini, di aplikasi Nusuk.
 D|مَوْعِدَك السَّاعَة كَم؟|maw'idak as-saa'a kam?|Jadwal Anda jam berapa?
 J|السَّاعَة عَشَرَة.|as-saa'a 'asyara.|Jam sepuluh.

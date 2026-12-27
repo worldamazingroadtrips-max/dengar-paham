@@ -1,9 +1,10 @@
-// Percakapan di kampus (bahasa Arab fusha). Disusun Claude, BELUM diperiksa penutur asli. Bunyinya memakai suara mesin.
+// Percakapan di kampus. Bahasa Arab fusha, dan tiga keadaan juga punya versi logat Hijaz (santai). Disusun Claude, BELUM diperiksa penutur asli. Bunyinya memakai suara mesin.
 const urai = t => t.trim().split('\n').map(b => {
   const [siapa, ar, latin, arti] = b.split('|').map(s => s.trim());
   return { siapa, ar, latin, arti, potong: null };
 });
-const dialog = (id, bulan, nama, bisa, tempat, lawan, teks) => ({ id, bulan, nama, bisa, dialog: [{ id: id + '-1', judul: nama, tempat, lawan: { D: lawan }, baris: urai(teks) }] });
+const dialog = (id, bulan, nama, bisa, tempat, lawan, teks, logat) => ({ id, bulan, nama, bisa, catatan: logat ? 'Fusha Anda akan dimengerti di mana saja. Di antara mereka sendiri, di kantin, dan di asrama, orang Saudi memakai logat daerahnya. Contoh di sini logat Jeddah.' : '',
+  dialog: [{ id: id + '-1', judul: logat ? nama + ', fusha' : nama, tempat, lawan: { D: lawan }, baris: urai(teks) }, ...(logat ? [{ id: id + '-2', judul: nama + ', logat', tempat: logat[0], lawan: { D: logat[1] }, santai: true, baris: urai(logat[2]) }] : [])] });
 export const KEGIATAN = [
   dialog('kampus-kenal', 1, 'Memperkenalkan diri', 'menyebut nama, asal, dan tujuan belajar', 'Hari pertama. Seorang teman duduk di samping Anda.', 'Teman baru', `
 D|السَّلَامُ عَلَيْكُم. مَا اسْمُك؟|assalaamu 'alaikum. masmuk?|Assalamu'alaikum. Siapa nama Anda?
@@ -36,7 +37,14 @@ D|أَهْلاً وَسَهْلاً. مَا رَقْمُ غُرْفَتِك؟|ah
 J|لَا أَعْرِف. مَتَى أَسْتَلِمُ المِفْتَاح؟|laa a'rif. mataa astalimul-miftaah?|Saya tidak tahu. Kapan saya menerima kunci?
 D|الآن. وَقِّعْ هُنَا مِنْ فَضْلِك.|al-aan. waqqi' hunaa min fadhlik.|Sekarang. Tolong tanda tangan di sini.
 J|هَلْ يُوجَدُ إِنْتَرْنِت فِي السَّكَن؟|hal yuujadu intarnit fis-sakan?|Apakah ada internet di asrama?
-D|نَعَم، كَلِمَةُ السِّرِّ عَلَى البَاب.|na'am, kalimatus-sirri 'alal-baab.|Ya, kata sandinya ada di pintu.`),
+D|نَعَم، كَلِمَةُ السِّرِّ عَلَى البَاب.|na'am, kalimatus-sirri 'alal-baab.|Ya, kata sandinya ada di pintu.`,
+    ['Penjaga asramanya orang Jeddah dan memakai logat.', 'Penjaga asrama', `
+J|السَّلَامُ عَلَيْكُم. أَنَا طَالِب جَدِيد.|assalaamu 'alaikum. ana thaalib jadiid.|Assalamu'alaikum. Saya mahasiswa baru.
+D|هَلَا والله. كَم رَقَم غُرْفَتَك؟|hala wallah. kam ragam ghurfatak?|Selamat datang. Nomor kamarmu berapa?
+J|مَا أَدْرِي. مِن فِين آخُذ المِفْتَاح؟|maa adri. min feen aakhudz al-miftaah?|Saya tidak tahu. Kuncinya diambil di mana?
+D|مِن هِنَا. وَقِّع، لَو سَمَحْت.|min hina. waggi', law samaht.|Di sini. Tanda tangan dulu, tolong.
+J|فِي نِت فِي السَّكَن؟|fii nit fis-sakan?|Ada internet di asrama?
+D|إِيوَه، الرَّقَم السِّرِّي عَلَى البَاب.|iiwa, ar-ragam as-sirri 'ala l-baab.|Ada, kata sandinya di pintu.`]),
   dialog('kampus-kelas', 3, 'Di kelas', 'memahami perintah dosen dan bertanya arti kata', 'Pelajaran baru dimulai.', 'Dosen', `
 D|افْتَحُوا الكِتَاب، صَفْحَةَ عِشْرِين.|iftahul-kitaab, shafhata 'isyriin.|Buka bukunya, halaman dua puluh.
 J|عَفْواً يَا أُسْتَاذ، أَيُّ صَفْحَة؟|'afwan yaa ustaadz, ayyu shafhah?|Maaf, Ustaz, halaman berapa?
@@ -50,18 +58,32 @@ J|مِنْ إِنْدُونِيسِيَا. وَأَنْت؟|min induuniisiyaa. w
 D|أَنَا مِنْ نَيْجِيرِيَا. فِي أَيِّ مُسْتَوًى أَنْت؟|ana min naijiiriyaa. fii ayyi mustawan anta?|Saya dari Nigeria. Kamu di tingkat berapa?
 J|فِي المُسْتَوَى الأَوَّل.|fil-mustawal-awwal.|Di tingkat satu.
 D|هَلْ نَذْهَبُ إِلَى المَطْعَمِ مَعاً؟|hal nadzhabu ilal-math'ami ma'an?|Kita pergi ke kantin bersama?
-J|نَعَم، هَيَّا بِنَا.|na'am, hayyaa binaa.|Ya, ayo.`),
+J|نَعَم، هَيَّا بِنَا.|na'am, hayyaa binaa.|Ya, ayo.`,
+    ['Teman Anda orang Jeddah. Di luar kelas ia memakai logat.', 'Teman sekelas', `
+D|إِنْتَ مِن فِين؟|inta min feen?|Kamu dari mana?
+J|مِن إِنْدُونِيسْيَا. وإِنْتَ؟|min induuniisya. w-inta?|Dari Indonesia. Kamu?
+D|أَنَا مِن جِدَّة. إِيش تِدْرُس؟|ana min jidda. eesy tidrus?|Saya dari Jeddah. Kamu belajar apa?
+J|قَاعِد أَتْعَلَّم عَرَبِي.|gaa'id at'allam 'arabi.|Saya sedang belajar bahasa Arab.
+D|كَلَامَك كْوَيِّس! نِرُوح المَطْعَم سَوَا؟|kalaamak kwayyis! niruuh al-math'am sawa?|Bahasamu bagus! Kita ke kantin bersama?
+J|يَلَّا، نِرُوح.|yalla, niruuh.|Ayo, kita pergi.`]),
   dialog('kampus-pustaka', 4, 'Perpustakaan', 'meminjam buku dan menanyakan masa pinjam', 'Anda membawa buku ke meja petugas.', 'Petugas perpustakaan', `
 J|أُرِيدُ أَنْ أَسْتَعِيرَ هَذَا الكِتَاب.|uriidu an asta'iira haadzal-kitaab.|Saya ingin meminjam buku ini.
 D|أَعْطِنِي البِطَاقَةَ الجَامِعِيَّة.|a'thinil-bithaaqatal-jaami'iyyah.|Berikan kartu mahasiswa Anda.
 J|تَفَضَّل. كَمْ مُدَّةُ الإِعَارَة؟|tafadhdhal. kam muddatul-i'aarah?|Silakan. Berapa lama masa pinjamnya?
 D|أُسْبُوعَانِ فَقَط.|usbuu'aani faqath.|Dua minggu saja.`),
-  dialog('kampus-kantin', 4, 'Kantin kampus', 'memesan makanan dalam bahasa fusha', 'Anda di depan penjual.', 'Penjual', `
+  dialog('kampus-kantin', 4, 'Kantin kampus', 'memesan makanan dan minuman', 'Anda di depan penjual.', 'Penjual', `
 D|مَاذَا تَطْلُب؟|maadzaa tathlub?|Mau pesan apa?
 J|أُرِيدُ خُبْزاً وَشَاياً بِالحَلِيب.|uriidu khubzan wa syaayan bil-haliib.|Saya mau roti dan teh susu.
 D|سَبْعَةُ رِيَالَات.|sab'atu riyaalaat.|Tujuh riyal.
 J|تَفَضَّل. هَلْ عِنْدَكُم مَاءٌ بَارِد؟|tafadhdhal. hal 'indakum maa-un baarid?|Silakan. Apakah ada air dingin?
-D|نَعَم، فِي الثَّلَّاجَة.|na'am, fits-tsallaajah.|Ada, di kulkas.`),
+D|نَعَم، فِي الثَّلَّاجَة.|na'am, fits-tsallaajah.|Ada, di kulkas.`,
+    ['Antreannya panjang. Penjualnya memakai logat.', 'Penjual', `
+D|هَلَا، إِيش تِبْغَى؟|hala, eesy tibgha?|Halo, mau apa?
+J|أَبْغَى خُبْز وشَاهِي بِحَلِيب.|abgha khubz wu syaahi bi-haliib.|Saya mau roti dan teh susu.
+D|سَبْعَة رِيَال. كَاش وَلَّا شَبَكَة؟|sab'a riyaal. kaasy walla syabaka?|Tujuh riyal. Tunai atau kartu?
+J|شَبَكَة. عِنْدَكُم مُويَة بَارْدَة؟|syabaka. 'indakum mooya baarda?|Kartu. Ada air dingin?
+D|إِيوَه، فِي الثَّلَّاجَة.|iiwa, fits-tsallaaja.|Ada, di kulkas.
+J|شُكْراً. اللهُ يِعْطِيك العَافِيَة.|syukran. allaah yi'thiik al-'aafya.|Terima kasih. Semoga Allah memberi Anda kesehatan.`]),
   dialog('kampus-iqamah', 5, 'Mengurus iqamah', 'menanyakan kapan dan di mana kartu izin tinggal diambil', 'Anda di kantor kemahasiswaan.', 'Petugas', `
 J|مَتَى تَصْدُرُ الإِقَامَة؟|mataa tashdurul-iqaamah?|Kapan iqamah saya terbit?
 D|بَعْدَ أُسْبُوعٍ تَقْرِيباً.|ba'da usbuu'in taqriiban.|Kira-kira seminggu lagi.

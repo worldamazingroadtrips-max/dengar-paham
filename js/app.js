@@ -4,7 +4,7 @@ import { petaKata, layarQuran, layarSurat, layarAyat, layarUlang, layarTes, laya
 import { layarPercakapan, layarKampus, layarTopik, layarDialog, layarPraktik, layarPengumuman } from './dialog.js';
 import { layarKajian, layarUngkapan, layarJadwal, layarTanya, layarVideo } from './kajian.js';
 import { layarBeranda, layarTarget, layarUjian, layarLangit, layarAtur, layarSumber, detakBeranda } from './beranda.js';
-import { layarKursus, layarPelajaran, layarPembuka, layarTelinga, layarLampiran, layarKamus } from './kursus.js';
+import { layarKursus, layarPelajaran, layarPembuka, layarTelinga, layarLampiran, layarKamus, layarSekarang } from './kursus.js';
 import { mulaiLangit, saatBerubah } from './langit.js';
 import { lukis } from './bingkai.js';
 import { berhenti, stopMikrofon, sedangMain, WADAH } from './suara.js';
@@ -26,9 +26,9 @@ function buka() {
   const L = {
     quran: () => (layarQuran(), 'quran'), surat: () => (layarSurat(s), 'quran'), ayat: () => (layarAyat(s, Math.min(Math.max(1, +b[0] || 1), SURAT.find(x => x.no === s).ayat.length)), 'quran'),
     simak: () => (layarSimak(s), 'quran'), tes: () => (layarTes(a === 'semua' ? 'semua' : s, b[0] === 'terlatih'), 'quran'), ulang: () => (layarUlang(), 'quran'), salat: () => (layarSalat(), 'quran'),
-    percakapan: () => (layarPercakapan(), 'percakapan'), topik: () => (layarTopik(sisa), 'percakapan'), dialog: () => (layarDialog(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'), praktik: () => (layarPraktik(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'),
+    percakapan: () => (layarPercakapan(), 'percakapan'), topik: () => (layarTopik(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'), dialog: () => (layarDialog(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'), praktik: () => (layarPraktik(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'),
     pengumuman: () => (layarPengumuman(a), a), kajian: () => (layarKajian(), 'kajian'), ungkapan: () => (layarUngkapan(a), 'kajian'), jadwal: () => (layarJadwal(), 'kajian'), tanya: () => (layarTanya(), 'kajian'), video: () => (layarVideo(location.hash.slice(7)), 'kajian'),
-    kursus: () => (layarKursus(), 'kursus'), pelajaran: () => (layarPelajaran(a, b), 'kursus'), pembuka: () => (layarPembuka(), 'kursus'), telinga: () => (layarTelinga(), 'kursus'), lampiran: () => (layarLampiran(a), 'kursus'), kamus: () => (layarKamus(), 'kursus'),
+    kursus: () => (layarKursus(), 'kursus'), pelajaran: () => (layarPelajaran(a, b), 'kursus'), pembuka: () => (layarPembuka(), 'kursus'), telinga: () => (layarTelinga(), 'kursus'), lampiran: () => (layarLampiran(a), 'kursus'), kamus: () => (layarKamus(), 'kursus'), sekarang: () => (layarSekarang(a), 'kursus'),
     kampus: () => (layarKampus(), 'kampus'), target: () => (layarTarget(), null), ujian: () => (layarUjian(a), 'quran'), langit: () => (layarLangit(), null), atur: () => (layarAtur(), null), sumber: () => (layarSumber(), null)
   };
   halaman = L[h] ? h : 'beranda'; fokus = L[h] ? L[h]() : (layarBeranda(), null);

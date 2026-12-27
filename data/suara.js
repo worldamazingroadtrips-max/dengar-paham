@@ -2,10 +2,10 @@
 // Kode suara: j = Anda, m n = laki-laki, p q = perempuan, t = bapak tua, a = anak, k = kajian, u = pengumuman
 export const VERSI_SUARA = 1;
 const PERAN = {
-  'taksi-1': { D: 'm' }, 'taksi-2': { D: 'n' }, 'toko-1': { D: 'p' }, 'pasar-1': { D: 't', E: 'n' }, 'kenalan-1': { D: 'n' }, 'sapaan-1': { D: 't' }, 'sapaan-2': { D: 'n', E: 'a' },
+  'taksi-1': { D: 'm' }, 'taksi-2': { D: 'n' }, 'taksi-3': { D: 'm' }, 'toko-1': { D: 'p' }, 'pasar-1': { D: 't', E: 'n' }, 'kenalan-1': { D: 'n' }, 'sapaan-1': { D: 't' }, 'sapaan-2': { D: 'n', E: 'a' },
   'bandara-1': { D: 'm' }, 'kereta-1': { D: 'q' }, 'hotel-1': { D: 'p' }, 'hotel-2': { D: 'n' }, 'restoran-1': { D: 'n', E: 'm' }, 'arah-1': { D: 'm' }, 'polisi-1': { D: 'm' }, 'raudhah-1': { D: 'n' },
   'tersesat-1': { D: 'm' }, 'apotek-1': { D: 'q' }, 'hilang-1': { D: 'n' },
-  'kampus-kenal-1': { D: 'n' }, 'kampus-wawancara-1': { D: 'm' }, 'kampus-daftar-1': { D: 'n' }, 'kampus-asrama-1': { D: 'm' }, 'kampus-kelas-1': { D: 'm' }, 'kampus-teman-1': { D: 'n' },
+  'kampus-kenal-1': { D: 'n' }, 'kampus-wawancara-1': { D: 'm' }, 'kampus-daftar-1': { D: 'n' }, 'kampus-asrama-1': { D: 'm' }, 'kampus-asrama-2': { D: 'm' }, 'kampus-teman-2': { D: 'n' }, 'kampus-kantin-2': { D: 'n' }, 'kampus-kelas-1': { D: 'm' }, 'kampus-teman-1': { D: 'n' },
   'kampus-pustaka-1': { D: 'm' }, 'kampus-kantin-1': { D: 'n' }, 'kampus-iqamah-1': { D: 'm' }, 'kampus-presentasi-1': { D: 'm' },
   // cadangan bila rekaman penutur asli tidak bisa dimuat
   'taksi-asli': { D: 'm' }, 'toko-asli': { D: 'n' }, 'pasar-asli': { J: 'p', D: 'm' }, 'kenalan-asli': { D: 'n' }, 'kenalan-asli-2': { D: 'm' }, 'sapaan-asli': { D: 'n' }, 'bandara-asli': { D: 'm' },

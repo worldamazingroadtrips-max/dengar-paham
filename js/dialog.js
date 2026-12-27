@@ -27,15 +27,15 @@ export function layarPercakapan() {
   <main class="wadah tumpuk"><p class="kabar"><b>${lulus}</b> dari ${TOPIK.length} keadaan sudah bisa Anda hadapi.</p>${bilahNilai(lulus / TOPIK.length)}
     <div class="aksi">${b ? `<a class="btn" href="${b.ke}">${b.t.nama}: ${b.d.judul}</a>` : ''}</div>
     ${[1, 2, 3].map(m => `<section class="rak"><h2>Bulan ${m}</h2><ul>${topikBulan('percakapan', m).map(barisTopik).join('')}</ul></section>`).join('')}
-    <section class="rak"><h2>Latihan telinga</h2><ul><li><a class="baris-ke" href="#pengumuman-percakapan"><span class="nama"><b>Pengumuman bandara dan kereta</b><small>Bahasa Arab resmi, bicara lebih cepat</small></span>${ik('lanjut', 20)}</a></li></ul></section>
+    <section class="rak"><h2>Latihan telinga</h2><ul><li><a class="baris-ke" href="#pengumuman-percakapan"><span class="nama"><b>Pengumuman bandara dan kereta</b><small>Bahasa Arab resmi, bicara lebih cepat</small></span>${ik('lanjut', 20)}</a></li><li><a class="baris-ke" href="#sekarang"><span class="nama"><b>Dulu dan sekarang, Jeddah dan Riyadh</b><small>Kata yang berubah sejak 1975, dan beda logat dua kota</small></span>${ik('lanjut', 20)}</a></li></ul></section>
     <p class="ingat">Dialog baru disusun Claude dalam logat Hijaz dan belum diperiksa penutur asli. Rekaman penutur asli berasal dari kursus FSI tahun 1975, jadi sebagian harga dan barangnya sudah kuno.</p></main>`;
   pasangAksi({});
 }
 export function layarKampus() {
   const b = berikutDialog('kampus'), lulus = KEGIATAN.filter(lulusTopik).length;
-  app.innerHTML = `${kepalaFokus('kampus', 'Kampus', 'Bahasa Arab fusha untuk mendaftar, belajar, dan berteman.')}
+  app.innerHTML = `${kepalaFokus('kampus', 'Kampus', 'Fusha untuk kuliah, dan logat untuk berteman.')}
   <main class="wadah tumpuk"><p class="kabar"><b>${lulus}</b> dari ${KEGIATAN.length} keadaan di kampus sudah bisa Anda hadapi.</p>${bilahNilai(lulus / KEGIATAN.length)}
-    <div class="aksi">${b ? `<a class="btn" href="${b.ke}">${b.t.nama}</a>` : ''}</div>
+    <div class="aksi">${b ? `<a class="btn" href="${b.ke}">${b.d.judul}</a>` : ''}</div><p class="tips">Kuliah, wawancara, dan pengumuman memakai fusha. Di kantin, di asrama, dan antar teman, orang Saudi memakai logat, jadi tiga keadaan itu punya dua versi.</p>
     ${[[1, 'Bulan 1'], [2, 'Bulan 2'], [3, 'Bulan 3'], [4, 'Bulan 4 sampai 6']].map(([m, j]) => `<section class="rak"><h2>${j}</h2><ul>${KEGIATAN.filter(t => m === 4 ? t.bulan >= 4 : t.bulan === m).map(t => barisTopik({ ...t, fokus: 'kampus' })).join('')}</ul></section>`).join('')}
     <section class="rak"><h2>Latihan telinga</h2><ul><li><a class="baris-ke" href="#pengumuman-kampus"><span class="nama"><b>Pengumuman dosen dan kampus</b><small>Ruang, jadwal ujian, dan tugas</small></span>${ik('lanjut', 20)}</a></li></ul></section>
     <section><h2>Sembilan kampus tujuan</h2><p>Ringkasan program bahasanya. Syarat dan jadwal bisa berubah, jadi baca lagi di situs resminya.</p><ul class="kampus-daftar">${KAMPUS.map(k => `<li><a href="${k.url}" target="_blank" rel="noopener"><b>${k.nama}</b><small>${k.program}</small>${ik('buka', 18)}</a></li>`).join('')}</ul></section></main>`;
@@ -45,7 +45,7 @@ export function layarTopik(id) {
   const t = cariTopik(id); if (!t) return layarPercakapan();
   app.innerHTML = `<header class="panggung f-${t.fokus}"><div class="wadah">${kepala(t.nama, { balik: rumah(t.fokus) })}<p class="capaian">Sesudah ini Anda bisa ${t.bisa}.</p></div></header>
   <main class="wadah tumpuk">${t.dialog.map(d => { const n = nilaiDialog(d.id); return `<section class="pilih-dialog"><h2>${d.judul}</h2><p>${d.tempat}</p>${asalSuara(d)}<div class="aksi"><a class="btn ${S.dialog[d.id]?.lihat ? 'kedua' : ''}" href="#dialog-${d.id}">Pelajari</a><a class="btn ${S.dialog[d.id]?.lihat ? '' : 'kedua'}" href="#praktik-${d.id}">Praktik</a></div>${n ? `<p class="hasil-dialog">${bilahNilai(n)}<span>Hasil terbaik ${Math.round(n * 100)}%</span></p>` : ''}</section>`; }).join('')}
-    <p class="tips">${t.catatan}</p></main>`;
+    ${t.catatan ? `<p class="tips">${t.catatan}</p>` : ''}</main>`;
   pasangAksi({});
 }
 
@@ -69,7 +69,8 @@ export function layarDialog(id, x = cariDialog(id)) {
 export function layarPraktik(id, x = cariDialog(id)) {
   if (!x) return layarPercakapan();
   const { t, d } = x, balik = x.balik || (t.dialog.length > 1 ? '#topik-' + t.id : rumah(t.fokus)), N = d.baris.length; let ke = 0, betul = 0, lisan = 0, opsi = [], beres = false, coba = 0;
-  const luar = x.luar || SEMUA.filter(y => y.fokus === t.fokus).flatMap(y => y.dialog.flatMap(z => z.baris)), dekat = x.dekat || t.dialog.flatMap(z => z.baris);
+  // pilihan jawaban diambil dari gaya bahasa yang sama: fusha dengan fusha, logat dengan logat
+  const segaya = z => !!z.santai === !!d.santai, luar = x.luar || SEMUA.filter(y => y.fokus === (d.santai ? 'percakapan' : t.fokus)).flatMap(y => y.dialog.filter(z => !z.santai).flatMap(z => z.baris)), dekat = x.dekat || t.dialog.filter(segaya).flatMap(z => z.baris);
   siapkanDialog(d);
   app.innerHTML = panggung(t.fokus, '', '<span class="kata-putar"></span>');
   const kini = () => d.baris[ke], maju = `<button type="button" class="btn lebar" data-aksi="lanjut">${'Lanjut'}</button>`;

@@ -47,7 +47,7 @@ export function layarQuran() {
     <section class="rak"><h2>Latihan lain</h2><ul>
       <li><a class="baris-ke" href="#tes-semua"><span class="nama"><b>Tes campuran</b><small>Ayat acak dari surat yang sudah dilatih, qari acak</small></span>${ik('lanjut', 20)}</a></li>
       <li><a class="baris-ke" href="#salat"><span class="nama"><b>Dengar di salat sungguhan</b><small>Siaran resmi dari Masjid Nabawi dan Masjidil Haram</small></span>${ik('lanjut', 20)}</a></li></ul></section>
-    <p class="ingat">Arti per kata disusun Claude dan belum diperiksa ustadz. Terjemah tiap ayat dari Kementerian Agama RI.</p>
+    <p class="ingat">Arti per kata disusun Claude dan belum diperiksa ustadz. Terjemah tiap ayat dari Kementerian Agama RI. Bahasa Al-Qur'an adalah fusha. Untuk mengobrol, orang Saudi memakai logat daerahnya, yang ada di menu Percakapan dan Saudi Arabic Basic Course.</p>
   </main>`;
   pasangAksi({});
 }
