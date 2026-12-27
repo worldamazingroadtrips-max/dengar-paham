@@ -6,6 +6,7 @@ import { layarKajian, layarUngkapan, layarJadwal, layarTanya, layarVideo } from 
 import { layarBeranda, layarTarget, layarUjian, layarLangit, layarAtur, layarSumber, detakBeranda } from './beranda.js';
 import { layarKursus, layarPelajaran, layarPembuka, layarTelinga, layarLampiran, layarKamus, layarSekarang } from './kursus.js';
 import { layarNahwu } from './nahwu.js';
+import { layarTentang, versiSiap } from './tentang.js';
 import { mulaiLangit, saatBerubah } from './langit.js';
 import { lukis } from './bingkai.js';
 import { berhenti, stopMikrofon, sedangMain, WADAH } from './suara.js';
@@ -30,7 +31,7 @@ function buka() {
     percakapan: () => (layarPercakapan(), 'percakapan'), topik: () => (layarTopik(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'), dialog: () => (layarDialog(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'), praktik: () => (layarPraktik(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'),
     pengumuman: () => (layarPengumuman(a), a), kajian: () => (layarKajian(), 'kajian'), ungkapan: () => (layarUngkapan(a), 'kajian'), jadwal: () => (layarJadwal(), 'kajian'), tanya: () => (layarTanya(), 'kajian'), video: () => (layarVideo(location.hash.slice(7)), 'kajian'),
     kursus: () => (layarKursus(), 'kursus'), pelajaran: () => (layarPelajaran(a, b), 'kursus'), pembuka: () => (layarPembuka(), 'kursus'), telinga: () => (layarTelinga(), 'kursus'), lampiran: () => (layarLampiran(a), 'kursus'), kamus: () => (layarKamus(), 'kursus'), sekarang: () => (layarSekarang(a), 'kursus'),
-    nahwu: () => (layarNahwu(a, b), 'nahwu'), kampus: () => (layarKampus(), 'kampus'), target: () => (layarTarget(), null), ujian: () => (layarUjian(a), 'quran'), langit: () => (layarLangit(), null), atur: () => (layarAtur(), null), sumber: () => (layarSumber(), null)
+    nahwu: () => (layarNahwu(a, b), 'nahwu'), kampus: () => (layarKampus(), 'kampus'), target: () => (layarTarget(), null), ujian: () => (layarUjian(a), 'quran'), langit: () => (layarLangit(), null), atur: () => (layarAtur(), null), tentang: () => (layarTentang(), null), sumber: () => (layarSumber(), null)
   };
   halaman = L[h] ? h : 'beranda'; fokus = L[h] ? L[h]() : (layarBeranda(), null);
   const utama = UTAMA.includes(halaman); nav.hidden = !utama; document.body.classList.toggle('ada-nav', utama);
@@ -56,6 +57,8 @@ setInterval(() => { const f = { kursus: 'percakapan', nahwu: 'kampus' }[fokus] |
 
 /* suara Al-Mu'aiqly yang dulu tersimpan dihapus: qari ini belum masuk daftar izin simpan */
 if (window.caches) caches.open(WADAH).then(async w => { for (const r of await w.keys()) if (r.url.includes('MaherAlMuaiqly')) await w.delete(r); }).catch(() => {});
+// simpanan aplikasi berganti selagi halaman lama terbuka = versi baru sudah siap dipakai. Pemasangan pertama tidak dihitung.
+if (navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListener('controllerchange', versiSiap);
 if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r => {
   const cek = () => document.visibilityState === 'visible' && r.update().catch(() => {}); // aplikasi yang lama terbuka tetap dapat versi baru
   cek(); document.addEventListener('visibilitychange', cek);

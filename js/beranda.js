@@ -15,6 +15,7 @@ import { rangkaian, bilahNilai } from './bingkai.js';
 import { NAMA_KURSUS, kartuKursus, suaraKursus, lembarKursus } from './kursus.js';
 import { UKURAN_KURSUS, JUMLAH_KURSUS } from '../data/kursus/suara.js';
 import { NAMA_NAHWU, kartuNahwu, nahwuLulus, lembarNahwu } from './nahwu.js';
+import { VERSI, kabarVersi, adaVersiBaru } from './tentang.js';
 
 /* ---------- target: bulan apa bisa apa ---------- */
 const suratBulan = b => SURAT.filter(x => x.minggu > (b - 1) * 4 && x.minggu <= b * 4), rata = a => a.length ? a.reduce((j, x) => j + x, 0) / a.length : 0;
@@ -85,6 +86,8 @@ export function layarUjian(b) {
 /* ---------- beranda ---------- */
 let pemasang = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); pemasang = e; if ($('.rumah')) layarBeranda(); });
+// kabar versi baru muncul tanpa menggambar ulang Beranda, supaya layar tidak melompat
+addEventListener('versi-baru', () => { const el = $('.tempat-versi'); if (el) el.innerHTML = kabarVersi(); $('.ke-tentang')?.classList.add('ada-baru'); });
 const menitHari = f => (hariKe(tanggal())[f] || 0) / 60, jatah = f => Math.max(3, Math.round(S.set.menit * FOKUS[f].porsi));
 function langkahFokus() {
   const q = berikutQuran(), u = kataUlang().length, p = berikutDialog('percakapan'), k = berikutKajian(), c = berikutDialog('kampus');
@@ -108,8 +111,9 @@ export function detakBeranda(detik) {
 export function layarBeranda() {
   const L = langkahFokus(), f1 = Object.keys(FOKUS).find(f => menitHari(f) < jatah(f)), utama = f1 || 'quran', baru = !adaKemajuan(), h = hariLatihan(), r = rutin(), bl = Math.min(12, bulanKe()), t = TARGET.find(x => capai(x) < .97) || TARGET[0], a = AYAT[Math.floor(Date.now() / 864e5) % AYAT.length], q = L.quran.q, b = berikutnya(), dekat = b && b.waktu - Date.now() < 10 * 6e4;
   const batang = q ? `<span class="pita-kecil">${ayatDi(q.s, q.n).kata.map((_, i) => `<i style="--d:${1 + (i * 7) % 5}"></i>`).join('')}</span>` : '';
-  app.innerHTML = `<header class="langit rumah"><div class="gambar" data-jenis="beranda"></div><div class="wadah isi-langit"><div class="baris-atas"><a class="tempat" href="#langit">${ik('pin', 18)}<span>${tempat() || 'Pilih lokasi'}</span></a><a class="ikon" href="#atur" aria-label="Pengaturan">${ik('atur', 24)}</a></div><h1 tabindex="-1" class="tersembunyi">Dengar Paham</h1><div class="kabar-langit"></div></div></header>
+  app.innerHTML = `<header class="langit rumah"><div class="gambar" data-jenis="beranda"></div><div class="wadah isi-langit"><div class="baris-atas"><a class="tempat" href="#langit">${ik('pin', 18)}<span>${tempat() || 'Pilih lokasi'}</span></a><a class="ke-tentang ${adaVersiBaru() ? 'ada-baru' : ''}" href="#tentang">Tentang</a><a class="ikon" href="#atur" aria-label="Pengaturan">${ik('atur', 24)}</a></div><h1 tabindex="-1" class="tersembunyi">Dengar Paham</h1><div class="kabar-langit"></div></div></header>
   <main class="wadah tumpuk ber"><div class="tempat-salat">${deretSalat()}</div>
+    <div class="tempat-versi">${kabarVersi()}</div>
     ${dekat ? `<p class="menjelang">Sebentar lagi ${b.nama}. Latihannya bisa dilanjutkan sesudah salat.</p>` : ''}
     <section class="hari-ini"><h2>${baru ? 'Mulai dari sini' : f1 ? 'Latihan hari ini' : 'Porsi hari ini sudah selesai'}</h2>
       ${baru ? `<p>Berapa lama Anda bisa berlatih setiap hari?</p><div class="ruas" role="group" aria-label="Waktu belajar per hari">${[30, 60, 90].map(m => `<button type="button" data-aksi="menit" data-m="${m}" aria-pressed="${S.set.menit === m}">${m} menit</button>`).join('')}</div>` : ''}
@@ -121,7 +125,7 @@ export function layarBeranda() {
     <a class="target-kini" href="#target">${bulan(capai(t), 58)}<span class="nama"><small>Target ${t.nama.toLowerCase()}</small><b>${t.singkat}</b><small>${t.isi.filter(x => x[2] && x[2]() >= .8).length} dari ${t.isi.length} sudah tercapai</small></span>${ik('lanjut', 20)}</a>
     ${pemasang ? '<div class="pasang"><p>Pasang di layar HP supaya terbuka seperti aplikasi.</p><button type="button" class="btn" data-aksi="pasang">Pasang</button></div>' : ''}
     <figure class="ayat-hari"><p class="ar" lang="ar" dir="rtl">${a.ar}</p><blockquote>${a.arti}</blockquote><figcaption>${a.dari}</figcaption></figure>
-    <p class="kaki"><a class="tautan" href="#sumber">Sumber, izin, dan lembar periksa</a></p></main>`;
+    <p class="kaki"><a class="tautan" href="#tentang">Tentang dan sejarah versi</a><br><a class="tautan" href="#sumber">Sumber, izin, dan lembar periksa</a></p></main>`;
   detakBeranda();
   pasangAksi({ lokasi: () => mintaLokasi(), menit(el) { S.set.menit = +el.dataset.m; simpan(); layarBeranda(); }, async pasang() { const p = pemasang; pemasang = null; await p.prompt(); layarBeranda(); } });
 }
@@ -157,6 +161,7 @@ export function layarLangit(segar) {
 const pilihan = (n, k, isi, kini) => `<div class="pilihan" role="radiogroup" aria-label="${n}">${isi.map(([v, t, s]) => `<label><input type="radio" name="${k}" value="${v}" ${String(v) === String(kini) ? 'checked' : ''}><span>${t}</span><small>${s || ''}</small></label>`).join('')}</div>`;
 export function layarAtur() {
   app.innerHTML = `<header class="panggung malam"><div class="wadah">${kepala('Pengaturan')}</div></header><main class="wadah tumpuk">
+    <section class="rak"><ul><li><a class="baris-ke" href="#tentang"><span class="nama"><b>Tentang</b><small>Versi ${VERSI}, sejarah versi, dan tombol Reset</small></span>${ik('lanjut', 20)}</a></li></ul></section>
     <section><h2>Waktu belajar per hari</h2>${pilihan('Waktu belajar per hari', 'menit', [[30, '30 menit', 'santai'], [60, '60 menit', 'sesuai target'], [90, '90 menit', 'lebih cepat']], S.set.menit)}</section>
     <section><h2>Tampilan</h2>${pilihan('Tampilan', 'tema', [['langit', 'Mengikuti langit', 'terang siang, teduh malam'], ['terang', 'Selalu terang'], ['gelap', 'Selalu teduh']], S.set.tema)}</section>
     <section><h2>Cara hitung waktu salat</h2>${pilihan('Cara hitung waktu salat', 'metode', Object.entries(METODE).map(([k, v]) => [k, v, k === 'auto' ? METODE[metode()] : '']), S.set.metode)}</section>

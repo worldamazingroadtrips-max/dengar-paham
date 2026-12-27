@@ -1,7 +1,7 @@
 // Menyimpan kerangka aplikasi supaya tetap terbuka tanpa internet.
 // Berkas suara tidak disimpan di sini. js/suara.js menyimpannya sesudah diputar atau saat pengguna menekan "Simpan" di Pengaturan.
-const AWALAN = 'dengar-paham-aplikasi-', VERSI = AWALAN + '4e800cafa7';
-const ISI = [ "./", "style.css", "manifest.webmanifest", "data/ayat.js", "data/daftar-suara.js", "data/kajian.js", "data/kampus.js", "data/kursus/bagian-1.js", "data/kursus/bagian-2.js", "data/kursus/bagian-3.js", "data/kursus/bagian-4.js", "data/kursus/bagian-5.js", "data/kursus/indeks.js", "data/kursus/lampiran.js", "data/kursus/pembuka.js", "data/kursus/sekarang.js", "data/kursus/suara.js", "data/nahwu/indeks.js", "data/nahwu/isi.js", "data/nahwu/lain.js", "data/percakapan.js", "data/quran.js", "data/suara.js", "fonts/amiri-quran.woff2", "fonts/el-messiri.woff2", "fonts/noto-naskh-arabic.woff2", "fonts/readex-pro-titik.woff2", "fonts/readex-pro.woff2", "icons/ikon-180.png", "icons/ikon-192.png", "icons/ikon-512.png", "js/adhan.js", "js/alat.js", "js/app.js", "js/beranda.js", "js/bingkai.js", "js/dialog.js", "js/kajian.js", "js/kursus.js", "js/langit.js", "js/latihan.js", "js/nahwu.js", "js/quran.js", "js/suara.js" ];
+const AWALAN = 'dengar-paham-aplikasi-', VERSI = AWALAN + '1641416162';
+const ISI = [ "./", "style.css", "manifest.webmanifest", "data/ayat.js", "data/daftar-suara.js", "data/kajian.js", "data/kampus.js", "data/kursus/bagian-1.js", "data/kursus/bagian-2.js", "data/kursus/bagian-3.js", "data/kursus/bagian-4.js", "data/kursus/bagian-5.js", "data/kursus/indeks.js", "data/kursus/lampiran.js", "data/kursus/pembuka.js", "data/kursus/sekarang.js", "data/kursus/suara.js", "data/nahwu/indeks.js", "data/nahwu/isi.js", "data/nahwu/lain.js", "data/percakapan.js", "data/quran.js", "data/suara.js", "data/versi.js", "fonts/amiri-quran.woff2", "fonts/el-messiri.woff2", "fonts/noto-naskh-arabic.woff2", "fonts/readex-pro-titik.woff2", "fonts/readex-pro.woff2", "icons/ikon-180.png", "icons/ikon-192.png", "icons/ikon-512.png", "js/adhan.js", "js/alat.js", "js/app.js", "js/beranda.js", "js/bingkai.js", "js/dialog.js", "js/kajian.js", "js/kursus.js", "js/langit.js", "js/latihan.js", "js/nahwu.js", "js/quran.js", "js/suara.js", "js/tentang.js" ];
 const AKAR = new URL('./', self.location).pathname, BERKAS = new Set(ISI.map(u => new URL(u, self.location).pathname));
 // Aplikasi lain di alamat yang sama bisa menghapus simpanan ini, jadi yang hilang diisi lagi saat ada internet.
 const lengkapi = async () => { const c = await caches.open(VERSI); for (const u of ISI) if (!await c.match(u)) await c.add(new Request(u, { cache: 'reload' })).catch(() => {}); };
@@ -11,6 +11,17 @@ self.addEventListener('install', e => e.waitUntil(
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(AWALAN) && k !== VERSI).map(k => caches.delete(k)))).then(() => self.clients.claim())
 ));
+// Tombol Reset di halaman Tentang: semua berkas diambil ulang dari server. Yang lama baru diganti sesudah semuanya terambil.
+self.addEventListener('message', e => {
+  if (e.data !== 'ambil-ulang') return;
+  e.waitUntil((async () => {
+    try {
+      const baru = await Promise.all(ISI.map(async u => { const r = await fetch(new Request(u, { cache: 'reload' })); if (!r.ok) throw new Error(u); return [u, r.headers.get('Content-Type') || '', await r.arrayBuffer()]; })), c = await caches.open(VERSI);
+      for (const [u, jenis, isi] of baru) await c.put(u, new Response(isi, { headers: { 'Content-Type': jenis } }));
+      e.ports[0].postMessage('beres');
+    } catch { e.ports[0].postMessage('gagal'); }
+  })());
+});
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url), halaman = u.pathname === AKAR || u.pathname === AKAR + 'index.html';
   if (e.request.method !== 'GET' || u.origin !== location.origin || !(halaman || BERKAS.has(u.pathname))) return;
