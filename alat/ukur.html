@@ -1,0 +1,20 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Ukur suara</title><p id="k">mulai</p><pre id="h"></pre>
+<script>
+const AYAT=["20:25", "20:26", "20:28", "23:118", "23:1", "96:4", "51:56", "55:60", "20:114", "10:62", "6:163", "36:20", "17:48", "72:3", "71:5", "74:2", "81:9", "18:108", "75:1", "15:94", "35:20", "89:27", "89:28", "84:9", "20:35", "20:34", "20:30", "20:32", "13:24", "75:40", "67:1", "82:19", "23:49", "29:35", "31:3", "49:8", "52:41", "15:49", "25:51", "37:112", "8:3", "26:156", "55:62", "90:14", "47:7", "43:67", "69:11", "26:108", "90:5", "26:217", "76:23", "56:70", "12:22", "54:50", "23:43", "16:50", "43:76", "55:20", "55:22", "43:78", "98:2", "77:43", "73:2", "10:82", "26:32", "17:43", "55:50", "78:8", "56:38", "20:11", "20:79", "75:21", "37:61", "54:54", "68:36", "90:6", "51:22", "26:220", "26:88", "26:89", "67:25", "20:122", "21:75", "54:44", "82:3", "53:13", "84:14", "67:6", "85:16", "36:68", "74:23", "83:21", "54:46", "84:24", "81:25", "2:56", "2:156", "23:96", "11:21", "22:24", "20:6", "3:42", "6:82", "2:190", "27:91"];
+const Q={husary:'Husary_Muallim_128kbps',maher:'MaherAlMuaiqly128kbps',sudais:'Abdurrahmaan_As-Sudais_192kbps',syuraim:'Saood_ash-Shuraym_128kbps',dosari:'Yasser_Ad-Dussary_128kbps',alafasy:'Alafasy_128kbps'};
+const tiga=n=>String(n).padStart(3,'0'),h=document.getElementById('h'),k=document.getElementById('k');
+const P=new URLSearchParams(location.search),q=P.get('q')||'husary';
+const alamat=(s,n)=>(q==='maher'?['https://everyayah.com/data/']:['https://mirrors.quranicaudio.com/everyayah/','https://everyayah.com/data/']).map(u=>u+Q[q]+'/'+tiga(s)+tiga(n)+'.mp3');
+async function ukur(a){
+  const [s,n]=a.split(':');let b=null,ke=0;
+  for(const u of alamat(s,n)){for(let c=0;c<2&&!b;c++){try{const r=await fetch(u);if(r.ok)b=await r.arrayBuffer();}catch(e){}}if(b)break;ke++;}
+  if(!b)return a+' GAGAL';
+  const kb=b.byteLength,C=new OfflineAudioContext(1,1,16000),x=(await C.decodeAudioData(b)).getChannelData(0),F=160,m=Math.floor(x.length/F),e=new Float32Array(m);
+  for(let i=0;i<m;i++){let j=0;for(let y=i*F;y<(i+1)*F;y++)j+=x[y]*x[y];e[i]=Math.sqrt(j/F);}
+  const u=[...e].sort((p,r)=>p-r),puncak=u[Math.floor(m*.95)],db=i=>20*Math.log10((e[i]+1e-7)/puncak);
+  let aw=0,ak=m-1;while(aw<m&&db(aw)<-36)aw++;while(ak>0&&db(ak)<-36)ak--;
+  const d=[];let mu=-1;for(let i=aw;i<=ak;i++){if(db(i)<-34){if(mu<0)mu=i;}else{if(mu>=0&&i-mu>=22)d.push(mu+'-'+i);mu=-1;}}
+  return `${a} ${ke?'c ':''}${kb} ${m} ${aw}>${ak+1}${d.length?'('+d.join(',')+')':''}`;
+}
+(async()=>{let i=0;const hasil=[];await Promise.all(Array.from({length:6},async()=>{while(i<AYAT.length){const j=i++;try{hasil[j]=await ukur(AYAT[j]);}catch(e){hasil[j]=AYAT[j]+' RUSAK '+e.message;}k.textContent=hasil.filter(Boolean).length+' dari '+AYAT.length;}}));h.textContent=hasil.join('|');k.textContent='selesai '+q;})();
+</script></html>
