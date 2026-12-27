@@ -206,7 +206,7 @@ i.u{white-space:nowrap}.f-nahwu section>p+.btn{margin-top:14px}.a0,.a1,.a2,.a3{-
 .suku .ar-biasa{font-size:clamp(27px,7.800vw,36px);line-height:1.75;white-space:nowrap}.panggung .suku .latin{margin:0;font-size:14px;line-height:1.35}
 .suku .ar-biasa::after{content:"";display:block;height:5px;margin:2px 0 6px;border-radius:3px;background:var(--w,rgba(255,255,255,.25))}
 .suku .peran{font-size:13px;line-height:1.35;color:var(--w,rgba(255,255,255,.72));font-weight:500}.suku .arti{font-size:14px;line-height:1.35;color:rgba(255,255,255,.88)}
-.utuh{font:600 21px/1.3 var(--judul)}.bedah.berbunyi .utuh{color:var(--madu-teks)}
+.utuh{font:600 21px/1.3 var(--judul)}.bedah.berbunyi .utuh{color:var(--madu-teks)}.bedah.berbunyi .ar-biasa{color:#fff}
 .peraga .bedah.baru .suku b{animation:tukar .5s ease-out}@keyframes tukar{0%{opacity:0;transform:translateY(-9px)}}.suku b{display:inline-block}
 .suku .ar-biasa b{display:inline}
 .bisik{margin-top:12px;font-size:15px;line-height:1.5;color:rgba(255,255,255,.82)}
