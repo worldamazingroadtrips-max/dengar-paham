@@ -59,6 +59,35 @@ const kerja = {
     const sidik = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode((s || '').replace(/[\u200e\u200f\u202a-\u202e\s]+/g, ''))))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
     for (let i = 0; i < ids.length; i += 1) { const r = await (await fetch(`https://hadeethenc.com/api/v1/hadeeths/one/?language=id&id=${ids[i]}`)).json(); for (const f of Object.keys(S[ids[i]])) (await sidik(r[f])) === S[ids[i]][f] ? sama++ : beda.push([ids[i], f, r[f]]); }
     tulis(`hadis ${ids.length}, sama ${sama}, beda ${beda.length}`); for (const b of beda) tulis(`#${b[0]} ${b[1]}: ${JSON.stringify(b[2])}`);
+  },
+  // memotong tiap hadis menjadi penggal, batasnya digeser ke jeda yang paling dekat di rekaman
+  async penggal() {
+    const q = P.get('q'), m = P.get('m') || 'onnx-community/whisper-base_timestamped', S = JSON.parse(localStorage.getItem(`alat-ucap-${q}-${m}`) || '{}'), T = await (await fetch('./teks.json?' + Date.now())).json();
+    const polos = s => s.normalize('NFC').replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[^\u0621-\u064a]/g, '');
+    const D = []; for (const k of Object.keys(S).map(Number).sort((a, b) => a - b)) for (const [s, x, y] of S[k][1]) { const p = polos(s); if (p) D.push([p, x, y, s, k]); }
+    const jarak = (a, b) => { const n = a.length, m = b.length; let r = Array.from({ length: m + 1 }, (_, i) => i); for (let i = 1; i <= n; i++) { const c = [i]; for (let j = 1; j <= m; j++) c[j] = Math.min(r[j] + 1, c[j - 1] + 1, r[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); r = c; } return r[m] / Math.max(n, m, 1); };
+    const B = await rekaman(SUARA[q]), { E, langkah: L } = await tenaga(B), hanya = (P.get('h') || '').split(',').filter(Boolean).map(Number), rinci = P.get('rinci'), keluar = [];
+    let dari = 0;
+    for (const [no, id, teks, PG] of T) { const A = teks.split(/\s+/).map(polos).filter(Boolean), n = A.length;
+      const M = Math.min(D.length, dari + n * 2 + 260), lebar = M - dari; let r = new Float32Array(lebar + 1), jejak = []; for (let i = 1; i <= n; i++) { const c = new Float32Array(lebar + 1), g = new Uint8Array(lebar + 1); c[0] = i; g[0] = 1; for (let j = 1; j <= lebar; j++) { const d = r[j - 1] + 1.6 * Math.min(1, jarak(A[i - 1], D[dari + j - 1][0]) * 1.25), u = r[j] + 1, l = c[j - 1] + 1; if (d <= u && d <= l) { c[j] = d; g[j] = 0; } else if (u <= l) { c[j] = u; g[j] = 1; } else { c[j] = l; g[j] = 2; } } r = c; jejak.push(g); }
+      let e = 0; for (let j = 1; j <= lebar; j++) if (r[j] < r[e]) e = j; let i = n, j = e; const K0 = Array(n).fill(null); while (i > 0) { const g = jejak[i - 1][j]; if (g === 0) { const b = jarak(A[i - 1], D[dari + j - 1][0]); if (b < .62) K0[i - 1] = dari + j - 1; i--; j--; } else if (g === 1) i--; else j--; }
+      const kena = K0.filter(x => x !== null); if (kena.length < n * .4) { keluar.push(`${no} GAGAL`); continue; }
+      const akhirD = kena[kena.length - 1]; const awalLama = dari; dari = akhirD + 1; if (!PG || (hanya.length && !hanya.includes(no))) continue;
+      // ambang sunyi setempat: antara lantai dan kerasnya suara di sekitar hadis ini
+      const f0 = Math.max(0, Math.floor((D[kena[0]][1] - 3) / L)), f1 = Math.min(E.length, Math.ceil((D[akhirD][2] + 3) / L)), U = [...E.slice(f0, f1)].sort((a, b) => a - b), lantai = U[Math.floor(U.length * .03)], keras = U[Math.floor(U.length * .6)], batas = lantai + (keras - lantai) * (+P.get('k') || .3);
+      const sunyi = (a, b) => { const J = []; let z = -1; const i0 = Math.max(0, Math.floor(a / L)), i1 = Math.min(E.length - 1, Math.ceil(b / L)); for (let i = i0; i <= i1; i++) { if (E[i] < batas) { if (z < 0) z = i; } else if (z >= 0) { J.push([z * L, i * L]); z = -1; } } if (z >= 0) J.push([z * L, (i1 + 1) * L]); return J; };
+      const lemah = (a, b) => { let k = Math.max(0, Math.floor(a / L)), x = k; for (; k <= Math.min(E.length - 1, Math.ceil(b / L)); k++) if (E[k] < E[x]) x = k; return x * L; };
+      const waktuAwal = k => { for (let d = 0; d < n; d++) { if (K0[k + d] !== null && K0[k + d] !== undefined) return D[K0[k + d]][1] - d * .45; } return D[akhirD][2]; }, waktuAkhir = k => { for (let d = 0; d <= k; d++) if (K0[k - d] !== null) return D[K0[k - d]][2] + d * .45; return D[kena[0]][1]; };
+      const cari = (akhirLalu, awalKini, tepi) => { const t = Math.min(awalKini, Math.max(akhirLalu, awalKini)); let J = sunyi(Math.min(akhirLalu, awalKini) - .9, Math.max(akhirLalu, awalKini) + .7).filter(([a, b]) => b - a >= .1); if (!J.length) { const x = lemah(awalKini - .3, awalKini + .3); return [x, x, 0]; } const nilai = ([a, b]) => { const c = (a + b) / 2, d = Math.min(Math.abs(c - akhirLalu), Math.abs(c - awalKini), Math.abs(b - awalKini)); return Math.min(b - a, 1.2) - d * 1.1; }; J.sort((x, y) => nilai(y) - nilai(x)); return [J[0][0], J[0][1], J[0][1] - J[0][0]]; };
+      const Q = PG.map((a, k) => [a, k + 1 < PG.length ? PG[k + 1] - 1 : n - 1]), X = []; let mulai;
+      { const aw = waktuAwal(0), J = sunyi(aw - 1.6, aw + .8).filter(([a, b]) => b - a >= .15); mulai = J.length ? J.sort((x, y) => Math.abs(x[1] - aw) - Math.abs(y[1] - aw))[0][1] : aw; }
+      let kini = mulai; const ragu = [];
+      for (let k = 0; k < Q.length; k++) { if (k + 1 < Q.length) { const [a, b, p] = cari(waktuAkhir(Q[k][1]), waktuAwal(Q[k + 1][0])); X.push([kini, a]); if (p < .12) ragu.push(k + 1); kini = b; } else { const ak = waktuAkhir(Q[k][1]), J = sunyi(ak - .8, ak + 1.6).filter(([a, b]) => b - a >= .15); const z = J.length ? J.sort((x, y) => Math.abs(x[0] - ak) - Math.abs(y[0] - ak))[0][0] : ak; X.push([kini, z]); } }
+      // periksa sendiri: kata yang terdengar di dalam tiap penggal harus sama dengan kata tulisannya
+      const salah = []; X.forEach(([a, b], k) => { const mau = A.slice(Q[k][0], Q[k][1] + 1), ada = D.filter(d => (d[1] + d[2]) / 2 > a - .15 && (d[1] + d[2]) / 2 < b + .15).map(d => d[0]); const n1 = mau.filter(w => ada.some(z => jarak(w, z) < .62)).length / mau.length; if (n1 < .6 || b - a < .35 || (b - a) / mau.length > 2.2) salah.push(`${k + 1}:${Math.round(n1 * 100)}%/${(b - a).toFixed(1)}s/${mau.length}k`); });
+      const o = X[0][0]; keluar.push(`${no}:${o.toFixed(2)}:${X.map(([a, b]) => `${Math.round((a - o) * 100)}-${Math.round((b - o) * 100)}`).join(',')}` + (rinci ? ` | batas ${batas.toFixed(0)} lantai ${lantai.toFixed(0)} keras ${keras.toFixed(0)} | tanpa jeda ${ragu.join(',')} | periksa ${salah.join(' ')}` : ''));
+    }
+    for (const k of keluar) tulis(k);
   }
 };
 const SUARA = { d: 'Duraihim', f: 'Failkawy', a: 'AlAnsaree' }; for (const k in SUARA) SUARA[k] = P.get('u') || `https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Almtoon_Al3lmeeh/AlArb3un_AlNuweh/ar_AlArb3un_AlNuweh_${SUARA[k]}.mp3`;
