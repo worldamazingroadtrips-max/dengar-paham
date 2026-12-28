@@ -29,8 +29,8 @@ export function berikutQuran() {
   const belum = SURAT.find(x => ayatPaham(x.no) < x.ayat.length);
   return belum ? { s: belum.no, n: 1, nama: belum.nama, ke: `#tes-${belum.no}`, kode: 'tes' } : null;
 }
-// surat yang semua ayatnya sudah dilatih, tetapi belum semuanya lulus tes tanpa teks
-export const suratSiapTes = () => SURAT.map(x => ({ x, sisa: x.ayat.filter(a => status(x.no, a.n).kode === 'kenal').length, siap: x.ayat.every(a => ['kenal', 'paham'].includes(status(x.no, a.n).kode)) })).find(y => y.siap && y.sisa);
+// surat yang waktunya dites tanpa teks: semua ayatnya sudah dilatih, atau sudah ada enam ayat terlatih yang belum dites
+export const suratSiapTes = () => SURAT.map(x => { const k = x.ayat.map(a => status(x.no, a.n).kode), sisa = k.filter(y => y === 'kenal').length; return { x, sisa, siap: sisa >= 6 || (sisa > 0 && k.every(y => y === 'kenal' || y === 'paham')) }; }).find(y => y.siap);
 const pilihQari = () => `<label class="qari" for="qari"><span>Qari</span><select id="qari">${QARI.map(q => `<option value="${q.id}" ${q.id === S.set.qari ? 'selected' : ''}>${q.pendek}</option>`).join('')}</select></label>`;
 const saatGantiQari = f => { const e = $('#qari'); if (e) e.onchange = () => { berhenti(); S.set.qari = e.value; simpan(); f(); }; };
 const tanpaCatatan = s => s.replace(/\[\d+\]/g, '');
@@ -131,12 +131,12 @@ function opsiKata(t, dekat) {
 }
 
 /* ---------- tes tanpa teks, qari acak ---------- */
-// mode: 'terlatih' hanya ayat yang sudah dilatih, 'sisa' hanya ayat yang belum lulus (ditambah sampai empat soal)
+// mode: 'terlatih' hanya ayat yang sudah dilatih, 'sisa' hanya yang sudah dilatih dan belum lulus (ditambah ayat yang sudah lulus sampai empat soal)
 export function layarTes(s, mode) {
   const campur = s === 'semua', judul = campur ? 'Tes campuran' : `Tes ${suratNo(s).nama}`, balik = campur ? '#quran' : `#surat-${s}`;
   const semua = campur ? semuaAyat : suratNo(s).ayat.map(a => ({ s: +s, n: a.n })), terlatihSaja = semua.filter(x => S.latih[kunci(x.s, x.n)] >= 5 || (S.paham[kunci(x.s, x.n)] || []).length);
-  const belum = semua.filter(x => status(x.s, x.n).kode !== 'paham');
-  const bahan = campur ? acak(terlatihSaja.length >= 3 ? terlatihSaja : semuaAyat.slice(0, 7)).slice(0, 10) : mode === 'terlatih' && terlatihSaja.length ? terlatihSaja : mode === 'sisa' && belum.length ? [...belum, ...acak(semua.filter(x => !belum.includes(x))).slice(0, Math.max(0, 4 - belum.length))] : semua;
+  const kode = x => status(x.s, x.n).kode, belum = semua.filter(x => kode(x) === 'kenal');
+  const bahan = campur ? acak(terlatihSaja.length >= 3 ? terlatihSaja : semuaAyat.slice(0, 7)).slice(0, 10) : mode === 'terlatih' && terlatihSaja.length ? terlatihSaja : mode === 'sisa' && belum.length ? [...belum, ...acak(semua.filter(x => kode(x) === 'paham')).slice(0, Math.max(0, 4 - belum.length))] : semua;
   const hasil = []; let ke = 0, soal = null, lalu = null;
   const rencana = acak(bahan).map(x => { const sudah = S.paham[kunci(x.s, x.n)] || [], semuaQari = qariSiap(), baru = semuaQari.filter(q => !sudah.includes(q.id)), dari = (baru.length ? baru : semuaQari).filter(q => q.id !== lalu); lalu = acak(dari.length ? dari : semuaQari)[0].id; return { ...x, id: lalu }; });
   app.innerHTML = panggung('quran', '', '<div class="qari"><span>Qari</span><b></b></div>');

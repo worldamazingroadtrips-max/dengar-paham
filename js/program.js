@@ -29,7 +29,8 @@ export const SASARAN = {
 const P = () => S.program, target = k => Math.max(SASARAN[P().lama][P().menit][k], P().awal[k] || 0), jepit = (x, a, b) => Math.min(b, Math.max(a, x));
 export const programAktif = () => !!P().lama;
 export const hariProgram = () => selisih(P().mulai, tanggal()) + 1;
-const seharusnya = (k, h) => { const a = P().awal[k] || 0; return a + (target(k) - a) * jepit(k === 'kata' ? (h - 1) / Math.max(1, P().lama - 1) : h / P().lama, 0, 1); };
+// hasil baru terlihat sesudah diulang atau dites, jadi rencananya mulai naik dari hari kedua, dan untuk ayat dari hari keempat
+const seharusnya = (k, h) => { const a = P().awal[k] || 0, m = k === 'ayat' ? 3 : 1; return a + (target(k) - a) * jepit((h - m) / (P().lama - m), 0, 1); };
 
 /* ---------- rencana hari ini: jatahnya menyesuaikan, naik bila tertinggal dan turun bila sudah di depan ---------- */
 function rencana() {
@@ -57,7 +58,7 @@ export function daftarHari() {
     nahwu: () => ({ nama: 'Nahwu dasar', ket: n.nama, menit: 10, ke: n.ke, beres: (h.nh || 0) >= 1, f: 'nahwu', ikon: 'nahwu' })
   };
   const L = r.isi.map(x => ({ id: x, ...D[x]() }));
-  // surat yang semua ayatnya sudah dilatih langsung dites tanpa teks. Hanya hasil tes ini yang menambah hitungan ayat dipahami.
+  // ayat yang sudah dilatih langsung dites tanpa teks. Hanya hasil tes ini yang menambah hitungan ayat dipahami.
   if (T && !(h.ts > 0)) L.splice(L.findIndex(x => x.id === 'ayat') + 1, 0, { id: 'tesSurat', nama: `Tes ${T.x.nama} tanpa teks`, ket: `${T.sisa} ayat, qari acak`, menit: Math.max(2, Math.ceil(T.sisa * .35)), ke: `#tes-${T.x.no}-sisa`, beres: false, f: 'quran', ikon: 'bintang' });
   if (waktunyaTes() || beresTes) L.unshift({ id: 'tes', nama: 'Tes pekanan', ket: beresTes ? `Hasilnya ${Math.round(tes[tes.length - 1].n * 100)}%` : 'Sekitar 10 menit, tanpa teks', menit: 10, ke: '#tes-pekan', beres: beresTes, f: 'quran', ikon: 'bintang' });
   return L;
@@ -82,8 +83,8 @@ function layarPilih() {
     <div class="ruas" role="group" aria-label="Waktu per hari">${[30, 60, 90].map(x => `<button type="button" data-aksi="menit" data-x="${x}" aria-pressed="${pilih.menit === x}">${x} menit</button>`).join('')}</div>
     <h2 class="judul-target">Sesudah ${pilih.lama} hari</h2><ul class="target-angka">${Object.keys(T).filter(k => T[k]).map(k => `<li>${angka(k, T[k])}</li>`).join('')}</ul>
     <div class="aksi"><button type="button" class="btn" data-aksi="mulai">Mulai hari ini</button></div></div></header>
-  <main class="wadah tumpuk"><section><h2>Isi satu hari</h2><p>Ulangan pintar, beberapa kata baru, satu atau dua ayat, latihan telinga lima menit, lalu percakapan atau kajian. Setiap surat yang selesai dilatih langsung dites tanpa teks. Jumlahnya menyesuaikan sendiri: naik sedikit bila Anda tertinggal, turun bila sudah di depan.</p></section>
-    <section><h2>Bagaimana hasilnya diukur</h2><p>Sebuah kata baru dihitung dikenal kalau Anda masih ingat di hari lain. Setiap pekan ada tes sepuluh menit dengan qari acak dan tanpa teks. Kalau hasilnya di bawah 80%, kata baru ditahan dua hari supaya yang lama melekat dulu.</p></section>
+  <main class="wadah tumpuk"><section><h2>Isi satu hari</h2><p>Ulangan pintar, beberapa kata baru, beberapa ayat, latihan telinga lima menit, lalu percakapan atau kajian. Ayat yang sudah dilatih dites lagi tanpa teks. Jumlahnya menyesuaikan sendiri: naik sedikit bila Anda tertinggal, turun bila sudah di depan.</p></section>
+    <section><h2>Bagaimana hasilnya diukur</h2><p>Sebuah kata baru dihitung dikenal kalau Anda masih ingat di hari lain. Setiap pekan ada tes sepuluh menit dengan qari acak dan tanpa teks. Kalau hasil katanya di bawah 80%, kata baru ditahan dua hari supaya yang lama melekat dulu.</p></section>
     <section><h2>Yang perlu Anda tahu</h2><p>Tidak ada cara ilmiah untuk lancar bahasa Arab dalam 30 hari. Yang bisa dicapai adalah dasar yang jelas angkanya: kata yang paling sering, surat pendek yang dibaca di salat, dan kalimat yang dipakai saat umrah.</p><p>Targetnya perkiraan. Target kata sudah dicoba lewat simulasi: biasanya tercapai kalau Anda bolong paling banyak satu hari dalam sepekan.</p></section></main>`;
   pasangAksi({ lama(el) { pilih.lama = +el.dataset.x; layarPilih(); }, menit(el) { pilih.menit = +el.dataset.x; layarPilih(); }, mulai() { S.set.menit = pilih.menit; const awal = {}; for (const k in UKUR) awal[k] = UKUR[k].n(); S.program = { lama: pilih.lama, menit: pilih.menit, mulai: tanggal(), awal, catat: {}, tes: [] }; simpan(); layarBerjalan(); scrollTo(0, 0); } });
 }
