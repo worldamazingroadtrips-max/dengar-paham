@@ -52,6 +52,13 @@ const kerja = {
       const lihat = P.get('rinci'), pra = D.slice(Math.max(0, k0[1] - 5), k0[1]).map(x => x[3]).join(' '), usai = D.slice(k1[1] + 1, k1[1] + 7).map(x => x[3]).join(' ');
       tulis(`${no}|${id}|${Math.round(w * 100)}%|kata ${k0[0] + 1}..${k1[0] + 1}/${n}|${D[k0[1]][1].toFixed(2)}..${D[k1[1]][2].toFixed(2)}` + (lihat ? `|${pra} [${D[k0[1]][3]} … ${D[k1[1]][3]}] ${usai}` : ''));
       if (w > .5) dari = k1[1] + 1; }
+  },
+  // membandingkan teks yang sudah disimpan (sidik.json) dengan jawaban resmi HadeethEnc
+  async periksa() {
+    const S = await (await fetch('./sidik.json?' + Date.now())).json(), ids = Object.keys(S); let sama = 0, beda = [];
+    const sidik = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode((s || '').replace(/[\u200e\u200f\u202a-\u202e\s]+/g, ''))))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
+    for (let i = 0; i < ids.length; i += 1) { const r = await (await fetch(`https://hadeethenc.com/api/v1/hadeeths/one/?language=id&id=${ids[i]}`)).json(); for (const f of Object.keys(S[ids[i]])) (await sidik(r[f])) === S[ids[i]][f] ? sama++ : beda.push([ids[i], f, r[f]]); }
+    tulis(`hadis ${ids.length}, sama ${sama}, beda ${beda.length}`); for (const b of beda) tulis(`#${b[0]} ${b[1]}: ${JSON.stringify(b[2])}`);
   }
 };
 const SUARA = { d: 'Duraihim', f: 'Failkawy', a: 'AlAnsaree' }; for (const k in SUARA) SUARA[k] = P.get('u') || `https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Almtoon_Al3lmeeh/AlArb3un_AlNuweh/ar_AlArb3un_AlNuweh_${SUARA[k]}.mp3`;
