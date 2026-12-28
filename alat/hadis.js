@@ -79,18 +79,15 @@ const kerja = {
   },
   // mencocokkan bunyi kedua pembaca satu sama lain (DTW), lalu membandingkan batas penggalnya. Batas yang benar pada satu pembaca bisa dipindahkan ke pembaca lain.
   async padan() {
-    const Hd = await susunPenggal('d', true), Hf = await susunPenggal('f', true), hanya = (P.get('h') || '').split(',').filter(Boolean).map(Number), min = +P.get('min') || .35, Sd = JSON.parse(localStorage.getItem('alat-uji-d-1') || '{}'), Sf = JSON.parse(localStorage.getItem('alat-uji-f-1') || '{}'), simpan = {};
+    const Hd = await susunPenggal('d', true), Hf = await susunPenggal('f', true), hanya = (P.get('h') || '').split(',').filter(Boolean).map(Number), min = +P.get('min') || .6, simpan = {}; let total = 0, beda = 0;
+    for (const H of [Hd, Hf]) for (const h of H) if (!h.gagal) Object.assign(h, { lama: h.X }, susunJeda(h, H.E, H.L));
     for (let x = 0; x < Hd.length; x++) { const D = Hd[x], F = Hf[x]; if (D.gagal || F.gagal) { tulis(`${D.no} gagal`); continue; } if (hanya.length && !hanya.includes(D.no)) continue;
-      const rent = (H, h) => { const l = H[x - 1], n = H[x + 1], ujung = h.X[h.X.length - 1][1]; return [Math.max(0, l && !l.gagal && h.X[0][0] - l.X[l.X.length - 1][1] < 60 ? l.X[l.X.length - 1][1] - .3 : h.X[0][0] - 6), n && !n.gagal && n.X[0][0] - ujung < 60 ? n.X[0][0] + .3 : ujung + 6]; };
-      const [da, db] = rent(Hd, D), [fa, fb] = rent(Hf, F), hop = Math.max(db - da, fb - fa) > 170 ? .04 : .02, V = ciri(await potong(Hd.B, da, db - da, 8000), 8000, hop), W = ciri(await potong(Hf.B, fa, fb - fa, 8000), 8000, hop), { keF, keD, biaya } = dtw(V, W);
-      const df = t => fa + keF[Math.max(0, Math.min(keF.length - 1, Math.round((t - da) / hop)))] * hop, fd = t => da + keD[Math.max(0, Math.min(keD.length - 1, Math.round((t - fa) / hop)))] * hop, n = D.X.length, baris = [];
-      const cari = (h, a, b) => { const J = h.sunyi(Math.min(a, b) - .45, Math.max(a, b) + .45).filter(([p, q]) => q - p >= .08), m = (a + b) / 2, nilai = ([p, q]) => Math.min(q - p, 1) - Math.max(0, p - m, m - q) * 1.6; J.sort((p, q) => nilai(q) - nilai(p)); if (J.length && nilai(J[0]) > -.3) return J[0]; const l = h.lemah(m, .22); return [l, l]; };
-      const PD = [], PF = []; // jeda pembaca d menurut f, dan jeda pembaca f menurut d
-      for (let k = 0; k <= n; k++) { const jd = [k ? D.X[k - 1][1] : D.X[0][0] - .3, k < n ? D.X[k][0] : D.X[n - 1][1] + .3], jf = [k ? F.X[k - 1][1] : F.X[0][0] - .3, k < n ? F.X[k][0] : F.X[n - 1][1] + .3]; PF.push(cari(F, df(jd[0]), df(jd[1]))); PD.push(cari(D, fd(jf[0]), fd(jf[1])));
-        const bd = k === 0 ? PD[k][1] - jd[1] : k === n ? PD[k][0] - jd[0] : (PD[k][0] + PD[k][1] - jd[0] - jd[1]) / 2, bf = k === 0 ? PF[k][1] - jf[1] : k === n ? PF[k][0] - jf[0] : (PF[k][0] + PF[k][1] - jf[0] - jf[1]) / 2;
-        if (Math.abs(bd) > min || Math.abs(bf) > min) baris.push(`  ${k}: d ${jd.map(dtk).join('-')} menurut f ${PD[k].map(dtk).join('-')} (${bd.toFixed(1)}) | f ${jf.map(dtk).join('-')} menurut d ${PF[k].map(dtk).join('-')} (${bf.toFixed(1)}) | skor d ${Sd[D.no]?.[k - 1]?.[0] ?? '-'},${Sd[D.no]?.[k]?.[0] ?? '-'} f ${Sf[D.no]?.[k - 1]?.[0] ?? '-'},${Sf[D.no]?.[k]?.[0] ?? '-'}`); }
-      simpan[D.no] = { PD, PF, XD: D.X, XF: F.X }; tulis(`${D.no} | ${n} penggal, biaya ${biaya.toFixed(2)}, beda ${baris.length}` + (baris.length && !P.get('ringkas') ? '\n' + baris.join('\n') : '')); await new Promise(y => setTimeout(y)); }
-    localStorage.setItem('alat-padan', JSON.stringify(simpan));
+      const n = D.X.length, rent = h => [Math.max(0, h.X[0][0] - 1.5), h.X[n - 1][1] + 1.5], [da, db] = rent(D), [fa, fb] = rent(F), hop = Math.max(db - da, fb - fa) > 170 ? .04 : .02, V = ciri(await potong(Hd.B, da, db - da, 8000), 8000, hop), W = ciri(await potong(Hf.B, fa, fb - fa, 8000), 8000, hop), { keF, keD, biaya } = dtw(V, W);
+      const df = t => fa + keF[Math.max(0, Math.min(keF.length - 1, Math.round((t - da) / hop)))] * hop, fd = t => da + keD[Math.max(0, Math.min(keD.length - 1, Math.round((t - fa) / hop)))] * hop, baris = [];
+      for (let k = 1; k < n; k++) { const d = (D.X[k - 1][1] + D.X[k][0]) / 2, f = (F.X[k - 1][1] + F.X[k][0]) / 2, a = df(d) - f, b = fd(f) - d; total++; if (Math.min(Math.abs(a), Math.abs(b)) > min) { beda++; baris.push(`${k}:d${d.toFixed(1)}${b > 0 ? '+' : ''}${b.toFixed(1)},f${f.toFixed(1)}${a > 0 ? '+' : ''}${a.toFixed(1)}`); } }
+      const aneh = h => h.z.map((z, k) => Math.abs(z) > .55 ? `${k + 1}(${z.toFixed(1)})` : '').filter(Boolean).join(' '); simpan[D.no] = { d: D.X, f: F.X };
+      tulis(`${D.no}|${n}|${biaya.toFixed(2)}|beda ${baris.join(' ') || '-'}|aneh d ${aneh(D) || '-'} f ${aneh(F) || '-'}|tanpa jeda d ${D.tanpa.join(',') || '-'} f ${F.tanpa.join(',') || '-'}|laju ${D.laju.toFixed(3)} ${F.laju.toFixed(3)}`); await new Promise(y => setTimeout(y)); }
+    tulis(`batas ${total}, beda ${beda}`); localStorage.setItem('alat-padan', JSON.stringify(simpan));
   },
   async penggal() {
     const H = await susunPenggal(P.get('q')), rinci = P.get('rinci');
@@ -110,6 +107,21 @@ const kerja = {
 const MODEL = P.get('m') || 'onnx-community/whisper-base_timestamped', muatUcap = q => JSON.parse(localStorage.getItem(`alat-ucap-${q}-${MODEL}`) || '{}');
 const polos = s => s.normalize('NFC').replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[^\u0621-\u064a]/g, '');
 const jarak = (a, b) => { const n = a.length, m = b.length; let r = Array.from({ length: m + 1 }, (_, i) => i); for (let i = 1; i <= n; i++) { const c = [i]; for (let j = 1; j <= m; j++) c[j] = Math.min(r[j] + 1, c[j - 1] + 1, r[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); r = c; } return r[m] / Math.max(n, m, 1); };
+// Batas penggal dari jeda napas: dipilih rangkaian jeda yang paling cocok dengan panjang tulisannya dan perkiraan pengenal suara.
+function susunJeda(h, E, L) {
+  const n = h.Q.length, huruf = h.Q.map(([a, b]) => h.A.slice(a, b + 1).join('').length + 1.5), kira = k => k === 0 ? h.aw[0] : k === n ? h.ak[n - 1] : (h.ak[k - 1] + h.aw[k]) / 2, t0 = Math.max(0, h.aw[0] - 9), t1 = h.ak[n - 1] + 9;
+  const J = h.sunyi(t0, t1).filter(([a, b]) => b - a >= .1), i0 = Math.floor(t0 / L), N = Math.ceil((t1 - t0) / L) + 2, S = new Float32Array(N + 1).fill(1); for (const [a, b] of J) for (let i = Math.round(a / L) - i0; i < Math.round(b / L) - i0; i++) if (i >= 0 && i < N) S[i] = 0; let s = 0; for (let i = 0; i <= N; i++) { const v = S[i]; S[i] = s; s += v * L; }
+  const ucap = (x, y) => S[Math.max(0, Math.min(N, Math.round(y / L) - i0))] - S[Math.max(0, Math.min(N, Math.round(x / L) - i0))]; let laju = Math.max(.03, ucap(h.aw[0], h.ak[n - 1])) / huruf.reduce((a, b) => a + b), hasil;
+  for (let putar = 0; putar < 3; putar++) {
+    const C = []; for (let k = 0; k <= n; k++) { const e = kira(k), g = h.g?.[k === n ? 'z' : k]; if (g !== undefined) { const [a, b] = [].concat(g, g); C.push([{ a, b: Array.isArray(g) ? g[1] : b, c: 0 }]); continue; }
+      const c = J.filter(([a, b]) => Math.abs((a + b) / 2 - e) < 6).map(([a, b]) => { const d = k === 0 ? b - e : k === n ? a - e : (a + b) / 2 - e, x = Math.max(0, d - .9, -.25 - d) / .6; return { a, b, c: Math.min(6, x * x) * .8 - 2.2 * Math.min(b - a, .7) / .7 }; });
+      if (k && k < n || !c.length) for (const d of [.1, .5, .9]) { const x = h.lemah(e + d, .2); c.push({ a: x, b: x, c: 1 + d * .3, tanpa: 1 }); } C.push(c); }
+    let r = C[0].map(x => ({ c: x.c, dari: null, x })), jejak = [r];
+    for (let k = 0; k < n; k++) { const mau = laju * huruf[k]; r = C[k + 1].map(y => { let best = null; for (const p of jejak[k]) { const D = ucap(p.x.b, y.a); if (D < .2 || y.a <= p.x.b) continue; const z = Math.log(D / mau) / .32, c = p.c + Math.min(9, z * z) * .9 + y.c; if (!best || c < best.c) best = { c, dari: p, x: y, z: z * .32 }; } return best || { c: 1e6 + (y.a - kira(k + 1)) ** 2, dari: jejak[k].reduce((a, b) => a.c < b.c ? a : b), x: y, z: 9 }; }); jejak.push(r); }
+    let t = r.reduce((a, b) => a.c < b.c ? a : b); const T = []; while (t) { T.push(t); t = t.dari; } T.reverse(); hasil = { X: h.Q.map((_, k) => [T[k].x.b, T[k + 1].x.a]), z: T.slice(1).map(x => x.z), tanpa: T.map((x, k) => x.x.tanpa ? k : -1).filter(k => k >= 0), J };
+    const R = hasil.X.map(([a, b], k) => ucap(a, b) / huruf[k]).sort((a, b) => a - b); laju = R[R.length >> 1]; }
+  return { ...hasil, laju };
+}
 async function buatDengar(kata) { const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5'); env.allowLocalModels = false; const X = await pipeline('automatic-speech-recognition', MODEL, { dtype: 'q8', device: 'wasm' }); return async pcm => { const r = await X(pcm, { language: 'arabic', task: 'transcribe', return_timestamps: kata || false }); return kata ? r.chunks.map(c => [c.text, c.timestamp[0], c.timestamp[1]]) : [[r.text, 0, 0]]; }; }
 // mencocokkan teks dengan kata yang terdengar, lalu mencari batas tiap penggal di jeda terdekat
 async function susunPenggal(q, semua) {
@@ -135,7 +147,7 @@ async function susunPenggal(q, semua) {
       else { const ak = waktuAkhir(Q[k][1]), J = sunyi(ak - .8, ak + 1.6).filter(([a, b]) => b - a >= .15); X.push([kini, g.z ?? (J.length ? J.sort((x, y) => Math.abs(x[0] - ak) - Math.abs(y[0] - ak))[0][0] : ak)]); }
     }
     X.forEach(([a, b], k) => { const m = Q[k][1] - Q[k][0] + 1; if (b - a < .35 || (b - a) / m > 2.2) salah.push(`${k + 1}:${(b - a).toFixed(1)}s/${m}k`); });
-    H.push({ no, A, Q, X, ragu, salah, sunyi, lemah });
+    H.push({ no, A, Q, X, ragu, salah, sunyi, lemah, aw: Q.map(z => waktuAwal(z[0])), ak: Q.map(z => waktuAkhir(z[1])), g });
   }
   return H;
 }
@@ -156,8 +168,8 @@ function ciri(c, sr, hopD) {
   return S.map((v, k) => { const w = new Float32Array(2 * (KO + 1)), a = S[Math.max(0, k - 2)], b = S[Math.min(n - 1, k + 2)]; for (let q = 0; q <= KO; q++) { w[q] = v[q]; w[KO + 1 + q] = (b[q] - a[q]) * .45; } return w; });
 }
 function dtw(V, W) {
-  const n = V.length, m = W.length, dim = V[0].length, jej = new Uint8Array(n * m); let r = new Float32Array(m + 1), c = new Float32Array(m + 1); for (let j = 1; j <= m; j++) r[j] = j * .45; const hukum = .12;
-  for (let i = 1; i <= n; i++) { c[0] = i * .45; const v = V[i - 1], tengah = i / n * m, l0 = Math.max(1, Math.floor(tengah - m * .3 - 200)), l1 = Math.min(m, Math.ceil(tengah + m * .3 + 200)); for (let j = 1; j <= m; j++) { if (j < l0 || j > l1) { c[j] = 1e9; jej[(i - 1) * m + j - 1] = 0; continue; } const w = W[j - 1]; let s = 0; for (let q = 0; q < dim; q++) { const x = v[q] - w[q]; s += x * x; } s = Math.sqrt(s / dim); const a = r[j - 1] + s * 1.3, b = r[j] + s + hukum, d = c[j - 1] + s + hukum; if (a <= b && a <= d) { c[j] = a; jej[(i - 1) * m + j - 1] = 0; } else if (b <= d) { c[j] = b; jej[(i - 1) * m + j - 1] = 1; } else { c[j] = d; jej[(i - 1) * m + j - 1] = 2; } } [r, c] = [c, r]; }
+  const n = V.length, m = W.length, dim = V[0].length, jej = new Uint8Array(n * m); let r = new Float32Array(m + 1), c = new Float32Array(m + 1); for (let j = 1; j <= m; j++) r[j] = j * .8; const hukum = .12;
+  for (let i = 1; i <= n; i++) { c[0] = i * .8; const v = V[i - 1], tengah = i / n * m, l0 = Math.max(1, Math.floor(tengah - m * .3 - 200)), l1 = Math.min(m, Math.ceil(tengah + m * .3 + 200)); for (let j = 1; j <= m; j++) { if (j < l0 || j > l1) { c[j] = 1e9; jej[(i - 1) * m + j - 1] = 0; continue; } const w = W[j - 1]; let s = 0; for (let q = 0; q < dim; q++) { const x = v[q] - w[q]; s += x * x; } s = Math.sqrt(s / dim); const a = r[j - 1] + s * 1.3, b = r[j] + s + hukum, d = c[j - 1] + s + hukum; if (a <= b && a <= d) { c[j] = a; jej[(i - 1) * m + j - 1] = 0; } else if (b <= d) { c[j] = b; jej[(i - 1) * m + j - 1] = 1; } else { c[j] = d; jej[(i - 1) * m + j - 1] = 2; } } [r, c] = [c, r]; }
   const A = new Float32Array(n), An = new Uint16Array(n), B = new Float32Array(m), Bn = new Uint16Array(m); let i = n, j = m; const biaya = r[m] / (n + m); while (i > 0 && j > 0) { A[i - 1] += j - 1; An[i - 1]++; B[j - 1] += i - 1; Bn[j - 1]++; const g = jej[(i - 1) * m + j - 1]; if (g === 0) { i--; j--; } else if (g === 1) i--; else j--; }
   for (let k = 0; k < n; k++) A[k] = An[k] ? A[k] / An[k] : 0; for (let k = 0; k < m; k++) B[k] = Bn[k] ? B[k] / Bn[k] : 0; return { keF: A, keD: B, biaya };
 }
