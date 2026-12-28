@@ -74,7 +74,7 @@ const kerja = {
   // pohon tema HadeethEnc dalam bahasa Indonesia: nomor.induk judul (jumlah)
   async kategori() {
     const D = await (await fetch('https://hadeethenc.com/api/v1/categories/list/?language=id')).json(), anak = {}; for (const k of D) (anak[k.parent_id || 0] = anak[k.parent_id || 0] || []).push(k);
-    tulis(`${D.length} tema`); const sampai = +P.get('d') || 3, min = +P.get('n') || 1, jalan = (i, d) => (anak[i] || []).map(k => (+k.hadeeths_count >= min ? `${d}.${k.id} ${k.title} (${k.hadeeths_count})` : '') + (d < sampai ? ' ' + jalan(k.id, d + 1) : '')).filter(x => x.trim()).join(' ');
+    tulis(`${D.length} tema`); if (P.get('induk')) { const k3 = new Set(); const catat = (i, d) => (anak[i] || []).forEach(k => { if (d >= 4) k3.add(k.id); catat(k.id, d + 1); }); catat(0, 1); const G = {}; for (const k of D) if (k3.has(k.id)) (G[k.parent_id] = G[k.parent_id] || []).push(k.id); tulis(Object.entries(G).map(([a, b]) => `${a}>${b.join(',')}`).join(' ')); return; } const sampai = +P.get('d') || 3, min = +P.get('n') || 1, jalan = (i, d) => (anak[i] || []).map(k => (+k.hadeeths_count >= min ? `${d}.${k.id} ${k.title} (${k.hadeeths_count})` : '') + (d < sampai ? ' ' + jalan(k.id, d + 1) : '')).filter(x => x.trim()).join(' ');
     for (const k of anak[0]) tulis(`# ${k.id} ${k.title} ` + jalan(k.id, 2));
   },
   async penggal() {
