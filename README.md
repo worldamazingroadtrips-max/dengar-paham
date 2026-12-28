@@ -6,7 +6,7 @@ Aplikasi belajar bahasa Arab dengan mendengar dan menjawab. Gratis, tanpa akun, 
 
 Isinya enam bagian:
 
-1. **Al-Qur'an**: memahami bacaan dengan mendengar, 22 surat, enam qari.
+1. **Al-Qur'an**: memahami bacaan dengan mendengar. Al-Fatihah dan Juz 30 lengkap, 38 surat, enam qari.
 2. **Percakapan**: keadaan sehari-hari saat umrah dan haji di Arab Saudi.
 3. **Kajian**: ungkapan, pertanyaan, dan jadwal di halaqah.
 4. **Kampus**: percakapan di kampus Arab Saudi, dalam fusha. Asrama, kantin, dan teman sekelas juga punya versi logat.

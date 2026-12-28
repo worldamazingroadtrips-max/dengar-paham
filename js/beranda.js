@@ -6,7 +6,7 @@ import { AYAT } from '../data/ayat.js';
 import { TOPIK, PENGUMUMAN } from '../data/percakapan.js';
 import { KEGIATAN, PENGUMUMAN_KAMPUS } from '../data/kampus.js';
 import { KELOMPOK, TANYA, JADWAL } from '../data/kajian.js';
-import { berikutQuran, ayatPaham } from './quran.js';
+import { berikutQuran, ayatPaham, suratAwal, suratLanjut } from './quran.js';
 import { ADA, UKURAN } from '../data/daftar-suara.js';
 import { berikutDialog, topikBulan, lulusTopik, nilaiDialog } from './dialog.js';
 import { berikutKajian, kenalUngkapan, soalUngkapan } from './kajian.js';
@@ -45,14 +45,14 @@ export const TARGET = [
     ['kampus', 'menjawab wawancara masuk dan mendaftar ulang', () => bagianTopik(topikBulan('kampus', 2)), '#kampus'],
     ['kampus', 'menyusun kalimat fusha sederhana tanpa kata “adalah” (Nahwu dasar 1 sampai 5)', () => nahwuLulus(1, 5) / 5, '#nahwu']] },
   { id: 3, nama: 'Bulan 3', singkat: 'Semua keadaan umrah, dan bertanya di halaqah', isi: [
-    ['quran', 'mengenali 22 surat dari suara dua qari berbeda', () => rata(SURAT.map(x => qariBeda(x.no, 2))), '#tes-semua'],
+    ['quran', 'mengenali 22 surat dari suara dua qari berbeda', () => rata(suratAwal.map(x => qariBeda(x.no, 2))), '#tes-semua'],
     ['percakapan', 'menghadapi askar, masuk Raudhah, tersesat, sakit, dan kehilangan barang', () => bagianTopik(topikBulan('percakapan', 3)), '#percakapan'],
     ['kajian', 'mengenali 100 ungkapan kajian', () => kenalUngkapan(3) / 100, '#kajian'],
     ['kajian', 'menyusun dan mengucapkan 15 pertanyaan sopan', () => Math.min(1, (S.dengar.tanya?.n || 0) / 15), '#tanya'],
     ['kampus', 'mengikuti kelas, mengurus asrama, dan mengobrol dengan teman', () => bagianTopik(topikBulan('kampus', 3)), '#kampus'],
     ['kampus', 'mendengar siapa pelakunya dari bunyi akhir kata (Nahwu dasar 6 sampai 10)', () => nahwuLulus(6, 10) / 5, '#nahwu']] },
-  { id: 4, nama: 'Bulan 4 sampai 6', singkat: 'Kajian pelan dan urusan kampus', isi: [
-    ['quran', 'memahami sisa surat Juz 30. Isinya akan ditambahkan', null, ''],
+  { id: 4, nama: 'Bulan 4 sampai 6', singkat: 'Juz 30 lengkap, kajian pelan, dan urusan kampus', isi: [
+    ['quran', 'memahami 16 surat lagi, sehingga Juz 30 lengkap', () => bagianSurat(suratLanjut), '#surat-104'],
     ['percakapan', 'menjawab semua keadaan dengan suara sendiri, tanpa pilihan jawaban', () => Math.min(1, Object.values(S.dialog).filter(d => d.lisan >= 3).length / 15), '#percakapan'],
     ['kajian', 'menyimak tujuh video kajian dan menulis topiknya', () => Math.min(1, Object.keys(S.video).length / 7), '#kajian'],
     ['kampus', 'meminjam buku, mengurus iqamah, dan presentasi singkat', () => bagianTopik(KEGIATAN.filter(t => t.bulan >= 4)), '#kampus'],
@@ -177,14 +177,14 @@ export function layarAtur() {
     <section><h2>Cara hitung waktu salat</h2>${pilihan('Cara hitung waktu salat', 'metode', Object.entries(METODE).map(([k, v]) => [k, v, k === 'auto' ? METODE[metode()] : '']), S.set.metode)}</section>
     <section><h2>Qari untuk latihan</h2><p>Di tes, qari diacak supaya telinga Anda tidak terikat satu suara.</p>${pilihan('Qari untuk latihan', 'qari', QARI.map(q => [q.id, q.nama]), S.set.qari)}</section>
     <section><h2>Kecepatan suara</h2>${pilihan('Kecepatan suara', 'laju', [[.75, 'Pelan', '0,75×'], [1, 'Asli', '1×'], [1.25, 'Cepat', '1,25×']], S.set.laju)}</section>
-    <section><h2>Dipakai tanpa internet</h2><p>Simpan suara di HP ini. Suara Al-Mu'aiqly tidak bisa disimpan, karena belum masuk daftar izin simpan dari Quran Foundation.</p><ul class="simpanan">${QARI.filter(q => q.simpan).map(q => `<li><span class="nama"><b>${q.pendek}</b><small>${SURAT.length} surat dan 105 ayat contoh, sekitar ${Math.round(q.kb / 1024)} MB</small></span><button type="button" class="btn kedua" data-aksi="unduh" data-id="${q.id}">${S.set.simpan.includes(q.id) ? 'Hapus' : 'Simpan'}</button></li>`).join('')}<li><span class="nama"><b>Percakapan, kampus, kajian, dan nahwu</b><small>${ADA.size} kalimat, suara buatan komputer, sekitar ${Math.ceil(UKURAN / 1048576)} MB</small></span><button type="button" class="btn kedua" data-aksi="unduhBuatan">${S.set.simpan.includes('buatan') ? 'Hapus' : 'Simpan'}</button></li><li><span class="nama"><b>${NAMA_KURSUS}</b><small>50 pelajaran, ${JUMLAH_KURSUS.toLocaleString('id-ID')} suara buatan komputer, sekitar ${Math.ceil(UKURAN_KURSUS / 1048576)} MB</small></span><button type="button" class="btn kedua" data-aksi="unduhKursus">${S.set.simpan.includes('kursus') ? 'Hapus' : 'Simpan'}</button></li></ul><p class="kabar-simpan" aria-live="polite"></p></section>
+    <section><h2>Dipakai tanpa internet</h2><p>Simpan suara di HP ini. Suara Al-Mu'aiqly tidak bisa disimpan, karena belum masuk daftar izin simpan dari Quran Foundation.</p><ul class="simpanan">${QARI.filter(q => q.simpan).map(q => `<li><span class="nama"><b>${q.pendek}</b><small>Al-Fatihah, Juz 30, dan ayat contoh, sekitar ${Math.round(q.kb / 1024)} MB</small></span><button type="button" class="btn kedua" data-aksi="unduh" data-id="${q.id}">${S.set.simpan.includes(q.id) ? 'Hapus' : 'Simpan'}</button></li>`).join('')}<li><span class="nama"><b>Percakapan, kampus, kajian, dan nahwu</b><small>${ADA.size} kalimat, suara buatan komputer, sekitar ${Math.ceil(UKURAN / 1048576)} MB</small></span><button type="button" class="btn kedua" data-aksi="unduhBuatan">${S.set.simpan.includes('buatan') ? 'Hapus' : 'Simpan'}</button></li><li><span class="nama"><b>${NAMA_KURSUS}</b><small>50 pelajaran, ${JUMLAH_KURSUS.toLocaleString('id-ID')} suara buatan komputer, sekitar ${Math.ceil(UKURAN_KURSUS / 1048576)} MB</small></span><button type="button" class="btn kedua" data-aksi="unduhKursus">${S.set.simpan.includes('kursus') ? 'Hapus' : 'Simpan'}</button></li></ul><p class="kabar-simpan" aria-live="polite"></p></section>
     <section><h2>Pindah HP atau pindah alamat</h2><p>Kemajuan Anda tersimpan di HP dan alamat ini saja. Simpan cadangannya sebelum pindah, lalu pulihkan di tempat baru. Memulihkan akan mengganti kemajuan yang ada di sini.</p><div class="aksi"><button type="button" class="btn" data-aksi="cadang">Simpan cadangan</button><button type="button" class="btn kedua" data-aksi="pulih">Pulihkan</button><input type="file" id="berkas" accept=".txt,.json,text/plain,application/json" hidden></div><p class="kabar-cadang" aria-live="polite"></p></section>
     <section><h2>Mulai dari awal</h2><p>Menghapus semua hasil latihan, tes, dan kebun kurma di HP ini.</p><div class="aksi"><button type="button" class="btn kedua" data-aksi="hapus">Hapus kemajuan</button></div></section></main>`;
   for (const k of ['menit', 'tema', 'perkata', 'metode', 'qari', 'laju']) $$(`input[name=${k}]`).forEach(r => r.onchange = () => { S.set[k] = ['menit', 'laju'].includes(k) ? +r.value : k === 'perkata' ? r.value === 'ya' : r.value; if (k === 'perkata') pasangKata(); if (k === 'menit' && S.program.lama) { S.program.menit = S.set.menit; delete S.program.rencana; } simpan(); if (k === 'tema') pasangTema(); });
   $('#berkas').onchange = async e => { const f = e.target.files[0], k = $('.kabar-cadang'); if (!f) return; if (pulihkan(await f.text())) { if (!qariId(S.set.qari)) S.set.qari = 'husary'; if (!METODE[S.set.metode]) S.set.metode = 'auto'; simpan(); pasangTema(); pergi('#beranda'); } else k.textContent = 'Berkas ini bukan cadangan Dengar Paham. Pilih berkas yang namanya diawali cadangan-dengar-paham.'; e.target.value = ''; };
   const kabar = t => { $('.kabar-simpan').textContent = t; };
   const wadahSuara = id => ({ buatan: WADAH_BUATAN, kursus: WADAH_KURSUS })[id] || WADAH, tombolSuara = id => $(({ buatan: '[data-aksi=unduhBuatan]', kursus: '[data-aksi=unduhKursus]' })[id] || `[data-aksi=unduh][data-id=${id}]`);
-  const daftarSuara = id => id === 'kursus' ? suaraKursus() : id === 'buatan' ? [...ADA].map(alamatSuara) : bukaKerap().then(D => [...SURAT.flatMap(x => x.ayat.map(a => [x.no, a.n])), ...Object.keys(D.AYAT_KERAP).map(k => k.split(':').map(Number))].map(([s, n]) => alamatAyat(qariId(id), s, n)[0]));
+  const daftarSuara = id => id === 'kursus' ? suaraKursus() : id === 'buatan' ? [...ADA].map(alamatSuara) : bukaKerap().then(D => [...new Set([...SURAT.flatMap(x => x.ayat.map(a => `${x.no}:${a.n}`)), ...Object.keys(D.AYAT_KERAP)])].map(k => alamatAyat(qariId(id), ...k.split(':'))[0]));
   (async () => { for (const id of [...S.set.simpan]) try { const w = await caches.open(wadahSuara(id)), ada = new Set((await w.keys()).map(r => r.url)); if ((await daftarSuara(id)).some(u => !ada.has(new URL(u).href))) { S.set.simpan = S.set.simpan.filter(x => x !== id); simpan(); const b = tombolSuara(id); if (b && !b.disabled) b.textContent = 'Simpan lagi'; } } catch {} })();
   async function unduh(el, id, daftar, wadah, nama) {
     if (S.set.simpan.includes(id)) { try { const w = await caches.open(wadah); for (const u of daftar) await w.delete(u); } catch {} S.set.simpan = S.set.simpan.filter(x => x !== id); simpan(); el.textContent = 'Simpan'; kabar(`${nama} dihapus dari HP ini.`); return; }
@@ -206,7 +206,7 @@ export function layarAtur() {
 
 /* ---------- sumber dan lembar periksa ---------- */
 const lembar = {
-  'Arti per kata, 22 surat': () => SURAT.map(x => `${x.nama}\n` + x.ayat.map(a => `${a.n}. ` + a.kata.map(k => `${k[0]} = ${k[1]}`).join(' | ')).join('\n')).join('\n\n'),
+  'Arti per kata, Al-Fatihah dan Juz 30': () => [SURAT[0], ...SURAT.slice(1).sort((p, q) => p.no - q.no)].map(x => `${x.nama}\n` + x.ayat.map(a => `${a.n}. ` + a.kata.map(k => `${k[0]} = ${k[1]}`).join(' | ')).join('\n')).join('\n\n'),
   'Arti per kata, semua kalimat': async () => lembarKata([...[...TOPIK, ...KEGIATAN].flatMap(t => t.dialog).flatMap(d => d.baris), ...PENGUMUMAN, ...PENGUMUMAN_KAMPUS, ...KELOMPOK.flatMap(k => k.isi), ...JADWAL, ...TANYA.map(q => ({ ar: q.kata.join(' '), arti: q.arti }))].map(x => [x.ar, x.arti]).concat(await kalimatNahwu(), await kalimatKursus())),
   '300 kata tersering dan ayat contohnya': lembarKerap,
   'Percakapan harian': () => TOPIK.map(t => `${t.nama.toUpperCase()}\n` + t.dialog.map(d => `${d.judul}\n` + d.baris.map(b => `${b.siapa === 'J' ? 'Anda' : d.lawan[b.siapa]}: ${b.ar}\n${b.latin}\n${b.arti}`).join('\n')).join('\n\n')).join('\n\n'),
