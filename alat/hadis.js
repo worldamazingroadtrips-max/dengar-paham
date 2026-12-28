@@ -110,6 +110,14 @@ const kerja = {
       z.asah = 1; const terbaru = JSON.parse(localStorage.getItem(kunci)); terbaru[no] = z; localStorage.setItem(kunci, JSON.stringify(terbaru)); }
     garis.textContent += ' selesai';
   },
+  // batas tanpa jeda yang jatuh tepat di samping jeda napas dipindahkan ke jeda itu
+  async rapikan() {
+    const q = P.get('q'), kunci = `alat-akhir2-${q}`, Z = JSON.parse(localStorage.getItem(kunci) || '{}'), T = await (await fetch('./teks.json?' + Date.now())).json(), G = (await (await fetch('./geser.json?' + Date.now())).json())[q] || {}, B = await rekaman(SUARA[q]), { E, langkah: L } = await tenaga(B), dekat = +P.get('dekat') || .45; let n = 0, tanpa = 0, semua = 0;
+    for (const [no, , , PG] of T) { const z = Z[no]; if (!PG || !z) continue; const X = z.X, N = X.length, U = [...E.slice(Math.max(0, Math.floor((X[0][0] - 3) / L)), Math.ceil((X[N - 1][1] + 3) / L))].sort((a, b) => a - b), lantai = U[Math.floor(U.length * .03)], batas = lantai + (U[Math.floor(U.length * .6)] - lantai) * .42;
+      const sunyi = (a, b) => { const J = []; let s = -1; for (let i = Math.max(0, Math.floor(a / L)); i <= Math.min(E.length - 1, Math.ceil(b / L)); i++) { if (E[i] < batas) { if (s < 0) s = i; } else if (s >= 0) { J.push([s * L, i * L]); s = -1; } } if (s >= 0) J.push([s * L, b]); return J.filter(([x, y]) => y - x >= .2); };
+      for (let k = 1; k < N; k++) { semua++; const [a, b] = [X[k - 1][1], X[k][0]]; if (b - a >= .06 || G[no]?.[k] !== undefined) continue; const c = sunyi(a - 3, a + 3).map(j => [Math.max(0, j[0] - a, a - j[1]), j]).filter(([d, j]) => d <= dekat && j[0] > X[k - 1][0] + .3 && j[1] < X[k][1] - .3).sort((x, y) => x[0] - y[0])[0]; if (!c) { tanpa++; continue; } n++; tulis(`${no}.${k}|${k + 1} ${dtk(a)} jadi ${c[1].map(dtk).join('-')} (${z.asal[k] || '-'} ${z.skor[k - 1][0]},${z.skor[k][0]})`); X[k - 1][1] = +c[1][0].toFixed(2); X[k][0] = +c[1][1].toFixed(2); } }
+    tulis(`batas ${semua}, dipindah ke jeda ${n}, tetap tanpa jeda ${tanpa}`); if (!P.get('coba')) localStorage.setItem(kunci, JSON.stringify(Z));
+  },
   // melihat satu jendela rekaman: jeda napas dan kata yang terdengar beserta waktunya
   async lihat() {
     const q = P.get('q'), B = await rekaman(SUARA[q]), dengar = (await buatDengar(false)).kata; for (const x of P.get('w').split(',')) { const [a, n] = x.split('+').map(Number), pcm = await potong(B, a, n, 16000), L = .02, w = 320, E = []; for (let k = 0; k + w <= pcm.length; k += w) { let s = 0; for (let i = k; i < k + w; i++) s += pcm[i] * pcm[i]; E.push(10 * Math.log10(s / w + 1e-10)); }
