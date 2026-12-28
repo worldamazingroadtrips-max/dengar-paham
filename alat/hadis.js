@@ -77,17 +77,26 @@ const kerja = {
     tulis(`${D.length} tema`); if (P.get('induk')) { const k3 = new Set(); const catat = (i, d) => (anak[i] || []).forEach(k => { if (d >= 4) k3.add(k.id); catat(k.id, d + 1); }); catat(0, 1); const G = {}; for (const k of D) if (k3.has(k.id)) (G[k.parent_id] = G[k.parent_id] || []).push(k.id); tulis(Object.entries(G).map(([a, b]) => `${a}>${b.join(',')}`).join(' ')); return; } const sampai = +P.get('d') || 3, min = +P.get('n') || 1, jalan = (i, d) => (anak[i] || []).map(k => (+k.hadeeths_count >= min ? `${d}.${k.id} ${k.title} (${k.hadeeths_count})` : '') + (d < sampai ? ' ' + jalan(k.id, d + 1) : '')).filter(x => x.trim()).join(' ');
     for (const k of anak[0]) tulis(`# ${k.id} ${k.title} ` + jalan(k.id, 2));
   },
-  // mencocokkan bunyi kedua pembaca satu sama lain (DTW), lalu membandingkan batas penggalnya. Batas yang benar pada satu pembaca bisa dipindahkan ke pembaca lain.
-  async padan() {
-    const Hd = await susunPenggal('d', true), Hf = await susunPenggal('f', true), hanya = (P.get('h') || '').split(',').filter(Boolean).map(Number), min = +P.get('min') || .6, simpan = {}; let total = 0, beda = 0;
-    for (const H of [Hd, Hf]) for (const h of H) if (!h.gagal) Object.assign(h, { lama: h.X }, susunJeda(h, H.E, H.L));
-    for (let x = 0; x < Hd.length; x++) { const D = Hd[x], F = Hf[x]; if (D.gagal || F.gagal) { tulis(`${D.no} gagal`); continue; } if (hanya.length && !hanya.includes(D.no)) continue;
-      const n = D.X.length, rent = h => [Math.max(0, h.X[0][0] - 1.5), h.X[n - 1][1] + 1.5], [da, db] = rent(D), [fa, fb] = rent(F), hop = Math.max(db - da, fb - fa) > 170 ? .04 : .02, V = ciri(await potong(Hd.B, da, db - da, 8000), 8000, hop), W = ciri(await potong(Hf.B, fa, fb - fa, 8000), 8000, hop), { keF, keD, biaya } = dtw(V, W);
-      const df = t => fa + keF[Math.max(0, Math.min(keF.length - 1, Math.round((t - da) / hop)))] * hop, fd = t => da + keD[Math.max(0, Math.min(keD.length - 1, Math.round((t - fa) / hop)))] * hop, baris = [];
-      for (let k = 1; k < n; k++) { const d = (D.X[k - 1][1] + D.X[k][0]) / 2, f = (F.X[k - 1][1] + F.X[k][0]) / 2, a = df(d) - f, b = fd(f) - d; total++; if (Math.min(Math.abs(a), Math.abs(b)) > min) { beda++; baris.push(`${k}:d${d.toFixed(1)}${b > 0 ? '+' : ''}${b.toFixed(1)},f${f.toFixed(1)}${a > 0 ? '+' : ''}${a.toFixed(1)}`); } }
-      const aneh = h => h.z.map((z, k) => Math.abs(z) > .55 ? `${k + 1}(${z.toFixed(1)})` : '').filter(Boolean).join(' '); simpan[D.no] = { d: D.X, f: F.X };
-      tulis(`${D.no}|${n}|${biaya.toFixed(2)}|beda ${baris.join(' ') || '-'}|aneh d ${aneh(D) || '-'} f ${aneh(F) || '-'}|tanpa jeda d ${D.tanpa.join(',') || '-'} f ${F.tanpa.join(',') || '-'}|laju ${D.laju.toFixed(3)} ${F.laju.toFixed(3)}`); await new Promise(y => setTimeout(y)); }
-    tulis(`batas ${total}, beda ${beda}`); localStorage.setItem('alat-padan', JSON.stringify(simpan));
+  // batas menurut pembaca itu sendiri (A) dan menurut pembaca satunya (B); yang berbeda didengarkan ulang dan dipilih yang paling cocok dengan tulisannya
+  async nilai() {
+    const q = P.get('q'), l = q === 'd' ? 'f' : 'd', H = await susunPenggal(q, true), G = await susunPenggal(l, true), kunci = `alat-akhir-${q}`, hanya = (P.get('h') || '').split(',').filter(Boolean).map(Number), simpan = P.get('ulang') && !hanya.length ? {} : JSON.parse(localStorage.getItem(kunci) || '{}'), dengar = await buatDengar(false), T0 = performance.now(), garis = document.createElement('div'); K.append(garis); let n = 0;
+    const cocok = async (h, k, [a, b]) => { n++; garis.textContent = `hadis ${h.no}, penggal ${k + 1}, dengar ${n}, ${Math.round((performance.now() - T0) / 1000)} detik`; if (b - a < .2 || b - a > 29) return [0, '']; const mau = h.A.slice(h.Q[k][0], h.Q[k][1] + 1).join(''), r = polos((await dengar(await potong(H.B, Math.max(0, a - .06), b - a + .2, 16000))).map(x => x[0]).join('')); return [+(1 - jarak(mau, r)).toFixed(2), r.slice(0, 90)]; };
+    for (let x = 0; x < H.length; x++) { const h = H[x], g = G[x]; if (h.gagal || g.gagal || simpan[h.no] && !hanya.includes(h.no) || hanya.length && !hanya.includes(h.no)) continue;
+      Object.assign(h, susunJeda(h, H.E, H.L)); Object.assign(g, susunJeda(g, G.E, G.L)); const m = await petakan(h, g, H.B, G.B), B = susunJeda({ ...h }, H.E, H.L, batasDari(g.X).map(([a, b]) => [m.fd(a), m.fd(b)])), N = h.X.length, A = h.X, akhir = A.map(y => [...y]), skor = [], asal = Array(N + 1).fill('');
+      for (let k = 0; k < N; k++) skor.push(await cocok(h, k, A[k]));
+      // kelompok batas berurutan yang berbeda
+      const beda = k => (k === 0 ? Math.abs(A[0][0] - B.X[0][0]) : k === N ? Math.abs(A[N - 1][1] - B.X[N - 1][1]) : Math.max(Math.abs(A[k - 1][1] - B.X[k - 1][1]), Math.abs(A[k][0] - B.X[k][0]))) > .3; let k = 0;
+      while (k <= N) { if (!beda(k)) { k++; continue; } let e = k; while (e < N && beda(e + 1)) e++; const p0 = Math.max(0, k - 1), p1 = Math.min(N - 1, e), Y = []; let sa = 0, sb = 0, w = 0; for (let p = p0; p <= p1; p++) { const y = [p >= k ? B.X[p][0] : A[p][0], p + 1 <= e ? B.X[p][1] : A[p][1]], s = await cocok(h, p, y), b = h.Q[p][1] - h.Q[p][0] + 1; Y.push([p, y, s]); sa += skor[p][0] * b; sb += s[0] * b; w += b; }
+        const menang = sb / w > sa / w + .02; for (let c = k; c <= e; c++) asal[c] = `${menang ? 'B' : 'A'}${(sa / w).toFixed(2)}/${(sb / w).toFixed(2)}`; if (menang) for (const [p, y, s] of Y) { akhir[p] = y; skor[p] = s; } k = e + 1; }
+      simpan[h.no] = { X: akhir.map(y => y.map(z => +z.toFixed(2))), skor, asal }; localStorage.setItem(kunci, JSON.stringify(simpan)); }
+    garis.textContent += ' selesai';
+  },
+  // hasil akhir: yang masih meragukan (skor rendah, atau kedua pembaca tidak sepakat)
+  async akhir() {
+    const T = await (await fetch('./teks.json?' + Date.now())).json(), Z = { d: JSON.parse(localStorage.getItem('alat-akhir-d') || '{}'), f: JSON.parse(localStorage.getItem('alat-akhir-f') || '{}') }, q = P.get('q'), min = +P.get('min') || .6;
+    if (P.get('waktu')) { for (const [no, , , PG] of T) if (PG && Z[q][no]) { const o = Z[q][no].X[0][0]; tulis(`${no}:${o.toFixed(2)}:${Z[q][no].X.map(([a, b]) => `${Math.round((a - o) * 100)}-${Math.round((b - o) * 100)}`).join(',')}`); } return; }
+    if (P.get('sepakat')) { const BD = await rekaman(SUARA.d), BF = await rekaman(SUARA.f); let total = 0, beda = 0; for (const [no, , , PG] of T) { if (!PG || !Z.d[no] || !Z.f[no]) continue; const D = Z.d[no], F = Z.f[no], m = await petakan(D, F, BD, BF), a = batasDari(D.X), b = batasDari(F.X), L = []; a.forEach(([x, y], k) => { const [u, v] = b[k], t1 = m.fd((u + v) / 2) - (x + y) / 2, t2 = m.df((x + y) / 2) - (u + v) / 2; total++; if (Math.min(Math.abs(t1), Math.abs(t2)) > (+P.get('b') || .5)) { beda++; L.push(`${k}(d${((x + y) / 2).toFixed(1)}${t1 > 0 ? '+' : ''}${t1.toFixed(1)} f${((u + v) / 2).toFixed(1)}${t2 > 0 ? '+' : ''}${t2.toFixed(1)}; ${[D, F].map(z => (z.skor[k - 1]?.[0] ?? '-') + ',' + (z.skor[k]?.[0] ?? '-')).join(' ; ')})`); } }); if (L.length) tulis(`${no}: ${L.join(' ')}`); } tulis(`batas ${total}, beda ${beda}`); return; }
+    let n = 0, b = 0, jum = 0; for (const [no, , teks, PG] of T) { const z = Z[q][no]; if (!PG) continue; if (!z) { tulis(`${no} belum`); continue; } const A = teks.split(/\s+/).map(polos).filter(Boolean); z.skor.forEach(([s, r], k) => { n++; jum += s; if (s < min) { b++; tulis(`${no}.${k + 1} ${s} [${(z.X[k][1] - z.X[k][0]).toFixed(1)}s ${z.X[k].join('-')}] ${z.asal[k]}|${z.asal[k + 1]} mau ${A.slice(PG[k], PG[k + 1] ?? A.length).join(' ')} | ${r.slice(0, 60)}`); } }); } tulis(`penggal ${n}, rata-rata ${(jum / n).toFixed(3)}, di bawah ${min}: ${b}`);
   },
   async penggal() {
     const H = await susunPenggal(P.get('q')), rinci = P.get('rinci');
@@ -107,21 +116,31 @@ const kerja = {
 const MODEL = P.get('m') || 'onnx-community/whisper-base_timestamped', muatUcap = q => JSON.parse(localStorage.getItem(`alat-ucap-${q}-${MODEL}`) || '{}');
 const polos = s => s.normalize('NFC').replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[^\u0621-\u064a]/g, '');
 const jarak = (a, b) => { const n = a.length, m = b.length; let r = Array.from({ length: m + 1 }, (_, i) => i); for (let i = 1; i <= n; i++) { const c = [i]; for (let j = 1; j <= m; j++) c[j] = Math.min(r[j] + 1, c[j - 1] + 1, r[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); r = c; } return r[m] / Math.max(n, m, 1); };
-// Batas penggal dari jeda napas: dipilih rangkaian jeda yang paling cocok dengan panjang tulisannya dan perkiraan pengenal suara.
-function susunJeda(h, E, L) {
-  const n = h.Q.length, huruf = h.Q.map(([a, b]) => h.A.slice(a, b + 1).join('').length + 1.5), kira = k => k === 0 ? h.aw[0] : k === n ? h.ak[n - 1] : (h.ak[k - 1] + h.aw[k]) / 2, t0 = Math.max(0, h.aw[0] - 9), t1 = h.ak[n - 1] + 9;
+// Batas penggal dari jeda napas: dipilih rangkaian jeda yang paling cocok dengan panjang tulisannya dan perkiraannya.
+// jangkar: perkiraan [akhir penggal sebelumnya, awal penggal berikutnya] tiap batas. Bawaannya dari pengenal suara, yang cenderung terlalu awal.
+const CELAH = { 5: [4], 19: [12], 27: [5] }; // di sini ada sebutan perawi ("rawahu ...") di antara dua penggal
+function susunJeda(h, E, L, jangkar) {
+  const n = h.Q.length, huruf = h.Q.map(([a, b]) => h.A.slice(a, b + 1).join('').length + 1.5), K = jangkar || Array.from({ length: n + 1 }, (_, k) => [k ? h.ak[k - 1] : h.aw[0], k < n ? h.aw[k] : h.ak[n - 1]]), lo = jangkar ? -.4 : -.25, hi = jangkar ? .4 : .9, geser0 = jangkar ? [-.12, 0, .12] : [.1, .5, .9];
+  const jauh = d => { const x = Math.max(0, d - hi, lo - d) / .6; return Math.min(6, x * x) * .8; }, t0 = Math.max(0, K[0][1] - 9), t1 = K[n][0] + 9;
   const J = h.sunyi(t0, t1).filter(([a, b]) => b - a >= .1), i0 = Math.floor(t0 / L), N = Math.ceil((t1 - t0) / L) + 2, S = new Float32Array(N + 1).fill(1); for (const [a, b] of J) for (let i = Math.round(a / L) - i0; i < Math.round(b / L) - i0; i++) if (i >= 0 && i < N) S[i] = 0; let s = 0; for (let i = 0; i <= N; i++) { const v = S[i]; S[i] = s; s += v * L; }
-  const ucap = (x, y) => S[Math.max(0, Math.min(N, Math.round(y / L) - i0))] - S[Math.max(0, Math.min(N, Math.round(x / L) - i0))]; let laju = Math.max(.03, ucap(h.aw[0], h.ak[n - 1])) / huruf.reduce((a, b) => a + b), hasil;
+  const ucap = (x, y) => S[Math.max(0, Math.min(N, Math.round(y / L) - i0))] - S[Math.max(0, Math.min(N, Math.round(x / L) - i0))], hadiah = ([a, b]) => 2.2 * Math.min(b - a, .7) / .7; let laju = Math.max(.03, ucap(K[0][1], K[n][0])) / huruf.reduce((a, b) => a + b), hasil;
   for (let putar = 0; putar < 3; putar++) {
-    const C = []; for (let k = 0; k <= n; k++) { const e = kira(k), g = h.g?.[k === n ? 'z' : k]; if (g !== undefined) { const [a, b] = [].concat(g, g); C.push([{ a, b: Array.isArray(g) ? g[1] : b, c: 0 }]); continue; }
-      const c = J.filter(([a, b]) => Math.abs((a + b) / 2 - e) < 6).map(([a, b]) => { const d = k === 0 ? b - e : k === n ? a - e : (a + b) / 2 - e, x = Math.max(0, d - .9, -.25 - d) / .6; return { a, b, c: Math.min(6, x * x) * .8 - 2.2 * Math.min(b - a, .7) / .7 }; });
-      if (k && k < n || !c.length) for (const d of [.1, .5, .9]) { const x = h.lemah(e + d, .2); c.push({ a: x, b: x, c: 1 + d * .3, tanpa: 1 }); } C.push(c); }
+    const C = []; for (let k = 0; k <= n; k++) { const g = h.g?.[k === n ? 'z' : k]; if (g !== undefined) { const v = Array.isArray(g) ? g : [g, g]; C.push([{ a: v[0], b: v[1], c: 0 }]); continue; }
+      const [ka, kb] = K[k], e = (ka + kb) / 2, celah = CELAH[h.no]?.includes(k), c = J.filter(([a, b]) => Math.abs((a + b) / 2 - e) < 6).map(j => ({ a: j[0], b: j[1], c: jauh(k === 0 ? j[1] - kb : k === n ? j[0] - ka : (j[0] + j[1]) / 2 - e) - hadiah(j) + (celah ? 3 : 0) }));
+      if (k && k < n && (celah || kb - ka > 1.3)) for (let x = 0; x < J.length; x++) for (let y = x + 1; y < J.length; y++) { const u = ucap(J[x][1], J[y][0]); if (u > 9) break; if (u < .4 || Math.abs(J[x][0] - ka) > 5 || Math.abs(J[y][1] - kb) > 5) continue; c.push({ a: J[x][0], b: J[y][1], c: jauh(J[x][0] - ka) + jauh(J[y][1] - kb) - (hadiah(J[x]) + hadiah(J[y])) / 2 + (celah ? 0 : 1.4), celah: 1 }); }
+      if (k && k < n || !c.length) for (const d of geser0) { const x = h.lemah(e + d, jangkar ? .1 : .2); c.push({ a: x, b: x, c: 1 + Math.abs(d) * .3 + (celah ? 3 : 0), tanpa: 1 }); } C.push(c); }
     let r = C[0].map(x => ({ c: x.c, dari: null, x })), jejak = [r];
-    for (let k = 0; k < n; k++) { const mau = laju * huruf[k]; r = C[k + 1].map(y => { let best = null; for (const p of jejak[k]) { const D = ucap(p.x.b, y.a); if (D < .2 || y.a <= p.x.b) continue; const z = Math.log(D / mau) / .32, c = p.c + Math.min(9, z * z) * .9 + y.c; if (!best || c < best.c) best = { c, dari: p, x: y, z: z * .32 }; } return best || { c: 1e6 + (y.a - kira(k + 1)) ** 2, dari: jejak[k].reduce((a, b) => a.c < b.c ? a : b), x: y, z: 9 }; }); jejak.push(r); }
-    let t = r.reduce((a, b) => a.c < b.c ? a : b); const T = []; while (t) { T.push(t); t = t.dari; } T.reverse(); hasil = { X: h.Q.map((_, k) => [T[k].x.b, T[k + 1].x.a]), z: T.slice(1).map(x => x.z), tanpa: T.map((x, k) => x.x.tanpa ? k : -1).filter(k => k >= 0), J };
+    for (let k = 0; k < n; k++) { const mau = laju * huruf[k]; r = C[k + 1].map(y => { let best = null; for (const p of jejak[k]) { const D = ucap(p.x.b, y.a); if (D < .2 || y.a <= p.x.b) continue; const z = Math.log(D / mau) / .32, c = p.c + Math.min(9, z * z) * .9 + y.c; if (!best || c < best.c) best = { c, dari: p, x: y, z: z * .32 }; } return best || { c: 1e6 + (y.a - K[k + 1][0]) ** 2, dari: jejak[k].reduce((a, b) => a.c < b.c ? a : b), x: y, z: 9 }; }); jejak.push(r); }
+    let t = r.reduce((a, b) => a.c < b.c ? a : b); const T = []; while (t) { T.push(t); t = t.dari; } T.reverse(); hasil = { X: h.Q.map((_, k) => [T[k].x.b, T[k + 1].x.a]), z: T.slice(1).map(x => x.z), tanpa: T.map((x, k) => x.x.tanpa ? k : -1).filter(k => k >= 0), celah: T.map((x, k) => x.x.celah ? k : -1).filter(k => k >= 0) };
     const R = hasil.X.map(([a, b], k) => ucap(a, b) / huruf[k]).sort((a, b) => a - b); laju = R[R.length >> 1]; }
   return { ...hasil, laju };
 }
+// peta waktu antara dua pembaca untuk satu hadis, dari kemiripan bunyinya
+async function petakan(D, F, BD, BF) {
+  const rent = h => [Math.max(0, h.X[0][0] - 1.5), h.X[h.X.length - 1][1] + 1.5], [da, db] = rent(D), [fa, fb] = rent(F), hop = Math.max(db - da, fb - fa) > 170 ? .04 : .02, { keF, keD, biaya } = dtw(ciri(await potong(BD, da, db - da, 8000), 8000, hop), ciri(await potong(BF, fa, fb - fa, 8000), 8000, hop));
+  const jep = (M, i) => M[Math.max(0, Math.min(M.length - 1, Math.round(i)))]; return { biaya, df: t => fa + jep(keF, (t - da) / hop) * hop, fd: t => da + jep(keD, (t - fa) / hop) * hop };
+}
+const batasDari = X => Array.from({ length: X.length + 1 }, (_, k) => [k ? X[k - 1][1] : X[0][0], k < X.length ? X[k][0] : X[X.length - 1][1]]);
 async function buatDengar(kata) { const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5'); env.allowLocalModels = false; const X = await pipeline('automatic-speech-recognition', MODEL, { dtype: 'q8', device: 'wasm' }); return async pcm => { const r = await X(pcm, { language: 'arabic', task: 'transcribe', return_timestamps: kata || false }); return kata ? r.chunks.map(c => [c.text, c.timestamp[0], c.timestamp[1]]) : [[r.text, 0, 0]]; }; }
 // mencocokkan teks dengan kata yang terdengar, lalu mencari batas tiap penggal di jeda terdekat
 async function susunPenggal(q, semua) {
