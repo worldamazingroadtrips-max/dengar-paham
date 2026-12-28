@@ -34,6 +34,24 @@ const kerja = {
       w.onmessage = e => { if (e.data.siap) return lanjut(); if (e.data.galat) { tulis('galat ' + e.data.i + ' ' + e.data.galat); if (e.data.i === undefined) { w.terminate(); return selesai(); } } else { S[kini[0]] = [kini[1], e.data.r.map(([s, x, y]) => [s.trim(), +(kini[0] + x).toFixed(2), +(kini[0] + (y ?? kini[1] - kini[0])).toFixed(2)])]; try { localStorage.setItem(kunci, JSON.stringify(S)); } catch {} } lapor(); lanjut(); }; w.onerror = e => { tulis('pekerja galat ' + e.message); w.terminate(); selesai(); };
     })));
     lapor('selesai'); if (P.get('lihat')) for (const w of W) if (S[w[0]]) tulis(`[${w[0]}] ` + S[w[0]][1].map(x => `${x[0]}@${x[1].toFixed(1)}`).join(' '));
+  },
+  // mencocokkan teks hadis (alat/teks.json) dengan kata yang terdengar, lalu mencetak awal dan akhir tiap hadis
+  async pasang() {
+    const q = P.get('q'), m = P.get('m') || 'onnx-community/whisper-base_timestamped', S = JSON.parse(localStorage.getItem(`alat-ucap-${q}-${m}`) || '{}'), T = await (await fetch('./teks.json?' + Date.now())).json();
+    const polos = s => s.normalize('NFC').replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[^\u0621-\u064a]/g, '');
+    const D = []; for (const k of Object.keys(S).map(Number).sort((a, b) => a - b)) for (const [s, x, y] of S[k][1]) { const p = polos(s); if (p) D.push([p, x, y, s]); }
+    tulis(`kata terdengar ${D.length}, jendela ${Object.keys(S).length}, sampai ${D.length ? D[D.length - 1][2] : 0}`);
+    const jarak = (a, b) => { const n = a.length, m = b.length; let r = Array.from({ length: m + 1 }, (_, i) => i); for (let i = 1; i <= n; i++) { const c = [i]; for (let j = 1; j <= m; j++) c[j] = Math.min(r[j] + 1, c[j - 1] + 1, r[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); r = c; } return r[m] / Math.max(n, m, 1); };
+    let dari = 0;
+    for (const [no, id, teks] of T) { const A = teks.split(/\s+/).map(polos).filter(Boolean), n = A.length;
+      // selaraskan seluruh kata hadis dengan sepotong rekaman (tepi rekaman bebas)
+      const M = Math.min(D.length, dari + n * 2 + 260), lebar = M - dari; let r = new Float32Array(lebar + 1), jejak = []; for (let i = 1; i <= n; i++) { const c = new Float32Array(lebar + 1), g = new Uint8Array(lebar + 1); c[0] = i; g[0] = 1; for (let j = 1; j <= lebar; j++) { const d = r[j - 1] + 1.6 * Math.min(1, jarak(A[i - 1], D[dari + j - 1][0]) * 1.25), u = r[j] + 1, l = c[j - 1] + 1; if (d <= u && d <= l) { c[j] = d; g[j] = 0; } else if (u <= l) { c[j] = u; g[j] = 1; } else { c[j] = l; g[j] = 2; } } r = c; jejak.push(g); }
+      let e = 0; for (let j = 1; j <= lebar; j++) if (r[j] < r[e]) e = j; let i = n, j = e; const kena = []; while (i > 0) { const g = jejak[i - 1][j]; if (g === 0) { kena.push([i - 1, dari + j - 1, jarak(A[i - 1], D[dari + j - 1][0])]); i--; j--; } else if (g === 1) i--; else j--; } kena.reverse();
+      const bagus = kena.filter(x => x[2] < .5), w = bagus.length / n, k0 = bagus[0], k1 = bagus[bagus.length - 1];
+      if (!k0) { tulis(`${no} TIDAK KETEMU`); continue; }
+      const lihat = P.get('rinci'), pra = D.slice(Math.max(0, k0[1] - 5), k0[1]).map(x => x[3]).join(' '), usai = D.slice(k1[1] + 1, k1[1] + 7).map(x => x[3]).join(' ');
+      tulis(`${no}|${id}|${Math.round(w * 100)}%|kata ${k0[0] + 1}..${k1[0] + 1}/${n}|${D[k0[1]][1].toFixed(2)}..${D[k1[1]][2].toFixed(2)}` + (lihat ? `|${pra} [${D[k0[1]][3]} … ${D[k1[1]][3]}] ${usai}` : ''));
+      if (w > .5) dari = k1[1] + 1; }
   }
 };
 const SUARA = { d: 'Duraihim', f: 'Failkawy', a: 'AlAnsaree' }; for (const k in SUARA) SUARA[k] = P.get('u') || `https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Almtoon_Al3lmeeh/AlArb3un_AlNuweh/ar_AlArb3un_AlNuweh_${SUARA[k]}.mp3`;
