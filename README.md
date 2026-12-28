@@ -13,6 +13,15 @@ Isinya enam bagian:
 5. **Saudi Arabic Basic Course**: 50 pelajaran logat Hijaz dari buku Foreign Service Institute (1975), ditulis ulang dalam bahasa Indonesia, dengan percakapan, kata baru, latihan ganti kata, penjelasan, praktik, uji, kamus, dan lampiran. Halaman **Zaman sekarang** berisi kata yang berubah sejak 1975 dan beda Jeddah dengan Riyadh.
 6. **Nahwu dasar**: tata bahasa fusha dalam 15 pelajaran pendek, dengan contoh ayat yang dibacakan qari, kekeliruan yang sering terjadi, dan latihan. Ada juga halaman angka, beda fusha dengan logat, standar dan ejaan bahasa Arab, serta ujian Hamzah. Dibuka dari Beranda, Al-Qur'an, Kajian, atau Kampus.
 
+Empat alat memakai bahan dari semua bagian itu:
+
+- **Program 30 dan 90 hari**: target angka, daftar latihan tiap hari yang menyesuaikan diri, posisi terhadap rencana, dan tes setiap pekan. Dibuka dari Beranda.
+- **300 kata tersering di Al-Qur'an**: kata dasar yang membentuk sekitar 75% kata di Al-Qur'an, dengan contoh ayat yang dibacakan enam qari dan peta tujuh surat yang makin terang.
+- **Ulangan pintar**: satu antrean harian untuk kata, ungkapan, dan kalimat. Yang sulit lebih sering ditanyakan, yang mudah makin jarang.
+- **Latihan telinga**: delapan pasang bunyi mirip. Dua qari dan sebagian kata disimpan khusus untuk tes, supaya yang diukur telinga, bukan hafalan.
+
+Targetnya perkiraan. Tidak ada cara yang terbukti untuk lancar bahasa Arab dalam 30 hari.
+
 Di semua bagian, tiap kata Arab punya artinya tepat di bawahnya. Arti per kata ini harfiah, dan bisa dimatikan di halamannya atau di Pengaturan. Di latihan, artinya baru muncul sesudah menjawab.
 
 Beranda menampilkan hitung mundur ke waktu salat berikutnya dan perkiraan cuaca di lokasi pengguna. Halaman **Tentang**, di kanan atas Beranda, berisi sejarah versi dan tombol **Reset** untuk memasang versi terbaru. Reset tidak menghapus kemajuan belajar.
@@ -26,7 +35,7 @@ Kemajuan belajar tersimpan di HP dan alamat ini saja. Sebelum pindah HP atau pin
 
 ## Yang belum diperiksa manusia
 
-Teks ayat dan terjemahnya berasal dari Kementerian Agama RI dan tidak diubah. Arti per kata, percakapan, ungkapan kajian, percakapan kampus, pelajaran Nahwu dasar, serta tulisan Arab dan terjemahan di Saudi Arabic Basic Course disusun oleh AI (Claude) dan **belum diperiksa ustadz atau penutur asli**. Daftarnya bisa dikirim dari halaman "Sumber dan lembar periksa" di aplikasi.
+Teks ayat dan terjemahnya berasal dari Kementerian Agama RI dan tidak diubah. Arti per kata, arti 300 kata tersering, percakapan, ungkapan kajian, percakapan kampus, pelajaran Nahwu dasar, serta tulisan Arab dan terjemahan di Saudi Arabic Basic Course disusun oleh AI (Claude) dan **belum diperiksa ustadz atau penutur asli**. Daftarnya bisa dikirim dari halaman "Sumber dan lembar periksa" di aplikasi.
 
 Aplikasi ini melatih telinga dan bahasa. Pertanyaan hukum agama tanyakan kepada ustadz.
 
@@ -36,7 +45,9 @@ Aplikasi ini melatih telinga dan bahasa. Pertanyaan hukum agama tanyakan kepada 
 | --- | --- |
 | Teks ayat dan terjemah | Kementerian Agama RI lewat [QuranEnc.com](https://quranenc.com/), versi 1.0.1 |
 | Bacaan qari | Diputar langsung dari [Quran Foundation](https://quran.foundation/) dan EveryAyah.com, tidak diunggah ulang di sini |
-| Waktu tiap kata | [quran-word-timings](https://github.com/muslimappuz/quran-word-timings), CC BY 4.0, disesuaikan |
+| Waktu tiap kata | [quran-word-timings](https://github.com/muslimappuz/quran-word-timings), CC BY 4.0, disesuaikan dengan awal dan ujung bunyi tiap rekaman |
+| Jumlah dan bentuk 300 kata tersering | Dihitung dari [Quranic Arabic Corpus](http://corpus.quran.com/) versi 0.4 karya Kais Dukes, lisensi GNU |
+| Jarak Ulangan pintar | Rumus FSRS-6 dan angka bawaannya dari [Open Spaced Repetition](https://github.com/open-spaced-repetition), lisensi MIT |
 | Rekaman penutur asli | Saudi Arabic Basic Course, Urban Hijazi Dialect (Foreign Service Institute, 1975), diputar dari archive.org |
 | Isi menu Saudi Arabic Basic Course | Buku [Saudi Arabic Basic Course: Urban Hijazi Dialect](https://archive.org/details/Fsi-SaudiArabicBasicCourse-UrbanHijaziDialect-StudentText) karya Margaret K. Omar, Foreign Service Institute, 1975. Karya pemerintah Amerika Serikat, domain publik. Diringkas, diterjemahkan, dan ditambah latihan |
 | Pemakaian zaman sekarang | Penelitian tentang logat Saudi tahun 2009 sampai 2026, Kementerian Pendidikan Saudi, dan Saudipedia. Daftarnya ada di halaman Zaman sekarang |
@@ -50,7 +61,7 @@ Aplikasi ini melatih telinga dan bahasa. Pertanyaan hukum agama tanyakan kepada 
 
 ## Untuk yang mengubah berkas
 
-Aplikasi ini berkas statis biasa, tidak perlu proses build. Isi Saudi Arabic Basic Course ada di `data/kursus/`, suaranya di `suara/kursus/`. Isi Nahwu dasar ada di `data/nahwu/`. Arti per kata ada di `data/kata/`, dan kuncinya dihitung `js/kunci-kata.js` dari kalimat Arabnya. Kalimat yang diubah perlu arti per kata yang baru, kalau tidak, ia tampil tanpa arti per kata. Setiap kali ada berkas yang berubah:
+Aplikasi ini berkas statis biasa, tidak perlu proses build. Isi Saudi Arabic Basic Course ada di `data/kursus/`, suaranya di `suara/kursus/`. Isi Nahwu dasar ada di `data/nahwu/`. Data 300 kata tersering ada di `data/kerap.js`, penghitung jarak ulangannya di `js/ingat.js`, dan target programnya di `js/program.js`. Arti per kata ada di `data/kata/`, dan kuncinya dihitung `js/kunci-kata.js` dari kalimat Arabnya. Kalimat yang diubah perlu arti per kata yang baru, kalau tidak, ia tampil tanpa arti per kata. Setiap kali ada berkas yang berubah:
 
 1. Tambahkan nomor dan catatan versi baru di baris paling atas `data/versi.js`.
 2. Salin isi yang sama ke `versi.json`. Berkas inilah yang dibaca aplikasi di HP untuk mengetahui ada versi baru.

@@ -1,8 +1,8 @@
 // Modul "Nahwu dasar": tata bahasa fusha yang sama di semua negara Arab. 15 pelajaran, angka, beda fusha dan logat, standar resmi, dan ujian Hamzah.
-import { app, $, $$, S, simpan, ik, acak, kepala, pasangAksi, tanggal } from './alat.js';
+import { app, $, $$, S, simpan, ik, acak, kepala, pasangAksi, tanggal, hitungHari } from './alat.js';
 import { DAFTAR } from '../data/nahwu/indeks.js';
 import { ucapkan, qariId, suratNo, ayatDi, waktu, siapkanAyat, mainkan, berhenti, sedangMain } from './suara.js';
-import { gantiLaju, bilahNilai, labelBuatan } from './bingkai.js';
+import { bilahNilai, labelBuatan } from './bingkai.js';
 import { ar, polos, beda, kepingKalimat, berkas, denganIsi, pemutar, siapkan, ujian, penggung } from './latihan.js';
 import { arab, sakelarKata, siapkanKata } from './perkata.js';
 
@@ -96,7 +96,7 @@ function soalContoh(L, nDengar, nSusun) {
 function layarUji(n) {
   denganIsi(F, 'Latihan', `#nahwu-${n}`, isi(), ({ NAHWU }) => {
     const l = NAHWU[n - 1], buat = () => { const c = soalContoh([l], 2, 1); return acak([...acak(l.soal).slice(0, 10 - c.length).map(jadiSoal), ...c]); };
-    ujian({ fokus: F, hitung: 'kampus', judul: l.judul, balik: `#nahwu-${n}`, soal: buat(), buat, usai({ betul, dari }) {
+    ujian({ fokus: F, hitung: 'kampus', judul: l.judul, balik: `#nahwu-${n}`, soal: buat(), buat, usai({ betul, dari }) { hitungHari('nh');
       const h = betul / dari; catat(n, h); const ya = h >= LULUS, y = kini();
       return { besar: ya ? `Pelajaran ${n} lulus` : `${betul} dari ${dari} jawaban tepat`, teks: ya ? `${betul} dari ${dari} tepat. Anda sudah bisa ${l.bisa}.` : 'Batas lulus 70%. Baca lagi aturannya, dengarkan contohnya, lalu ulangi.',
         tombol: ya ? [y ? { t: `Pelajaran ${y}: ${DAFTAR[y - 1][0]}`, ke: `#nahwu-${y}` } : { t: 'Uji semua pelajaran', ke: '#nahwu-uji' }, { t: 'Latihan lagi', aksi: 'lagi' }] : [{ t: 'Latihan lagi', aksi: 'lagi' }, { t: 'Baca lagi', ke: `#nahwu-${n}` }] }; } });

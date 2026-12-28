@@ -2,7 +2,7 @@
  "id": "/dengar-paham/",
  "name": "Dengar Paham",
  "short_name": "Dengar Paham",
- "description": "Belajar bahasa Arab dengan mendengar dan menjawab: Al-Qur'an, percakapan umrah, kajian, kampus, nahwu dasar, dan Saudi Arabic Basic Course.",
+ "description": "Belajar bahasa Arab dengan mendengar dan menjawab: Al-Qur'an, percakapan umrah, kajian, kampus, nahwu dasar, dan Saudi Arabic Basic Course. Ada program 30 dan 90 hari dengan target angka.",
  "lang": "id",
  "dir": "ltr",
  "start_url": "./",
@@ -42,8 +42,8 @@
  ],
  "shortcuts": [
   {
-   "name": "Al-Qur'an",
-   "url": "./#quran",
+   "name": "Program hari ini",
+   "url": "./#program",
    "icons": [
     {
      "src": "icons/ikon-192.png",
@@ -53,8 +53,8 @@
    ]
   },
   {
-   "name": "Percakapan",
-   "url": "./#percakapan",
+   "name": "Ulangan pintar",
+   "url": "./#ulangan",
    "icons": [
     {
      "src": "icons/ikon-192.png",

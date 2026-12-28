@@ -1,5 +1,5 @@
 // Fokus 2 dan 4: percakapan sehari-hari dan percakapan kampus. Pelajari dulu, lalu praktik mendengar dan menjawab.
-import { app, $, $$, S, simpan, ik, acak, esc, kepala, tandaiOpsi, pujian, tuntas, pasangAksi, tanggal } from './alat.js';
+import { app, $, $$, S, simpan, ik, acak, esc, kepala, tandaiOpsi, pujian, tuntas, pasangAksi, nilaiKotak, tanggal } from './alat.js';
 import { TOPIK, PENGUMUMAN } from '../data/percakapan.js';
 import { KEGIATAN, PENGUMUMAN_KAMPUS, KAMPUS } from '../data/kampus.js';
 import { bunyikanBaris as bunyikan, siapkanDialog, siapkanUcapan, ucapkan, berhenti, sedangMain, adaMikrofon, dengarkan, stopMikrofon, periksaLisan } from './suara.js';
@@ -8,7 +8,7 @@ import { kepalaFokus, panggung, gantiLaju, layarUsai, ombak, rangkaian, bilahNil
 import { arab, sakelarKata } from './perkata.js';
 
 export const SEMUA = [...TOPIK.map(t => ({ ...t, fokus: 'percakapan' })), ...KEGIATAN.map(t => ({ ...t, fokus: 'kampus' }))];
-const cariTopik = id => SEMUA.find(t => t.id === id), cariDialog = id => { for (const t of SEMUA) for (const d of t.dialog) if (d.id === id) return { t, d }; return null; };
+const cariTopik = id => SEMUA.find(t => t.id === id); export const cariDialog = id => { for (const t of SEMUA) for (const d of t.dialog) if (d.id === id) return { t, d }; return null; };
 export const LULUS = .7;
 export const nilaiDialog = id => S.dialog[id]?.n || 0;
 export const lulusTopik = t => t.dialog.some(d => nilaiDialog(d.id) >= LULUS);
@@ -98,7 +98,7 @@ export function layarPraktik(id, x = cariDialog(id)) {
         : `<h2 class="kecil">Kalimat mana yang tepat?</h2><div class="opsi">${opsi.map((o, i) => `<button type="button" class="opsi-arab" data-aksi="pilih" data-x="${i}"><span lang="ar" dir="rtl" class="ar-biasa">${o.ar}</span><small>${o.latin}</small></button>`).join('')}</div>`}<div class="balasan" aria-live="polite"></div>`;
   }
   function selesaiBaris(tepat, pesan) {
-    if (beres) return; beres = true; if (tepat) betul++; const b = kini(); $$('.isi .bicara, .isi .ruas').forEach(e => e.remove());
+    if (beres) return; beres = true; if (tepat) betul++; const b = kini(); if (!x.nilai && b.siapa !== 'J' && b.arti.length > 5) nilaiKotak(S.kalimat, `${id}:${ke}`, tepat); $$('.isi .bicara, .isi .ruas').forEach(e => e.remove());
     $('.kendali').hidden = false; $('.kata-putar').textContent = b.siapa === 'J' ? 'Dengar contoh jawaban' : 'Dengar lagi'; $('.pentas').innerHTML = buka(b);
     $('.balasan').innerHTML = `<p class="umpan ${tepat ? 'ya' : 'tidak'}">${pesan} <span>${b.arti}</span></p>${maju}`; scrollTo({ top: 0, behavior: 'smooth' });
     if (b.siapa === 'J' || !tepat) bunyikan(d, b);

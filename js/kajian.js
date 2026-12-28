@@ -1,6 +1,6 @@
 // Fokus 3: mengenali ungkapan kajian, menangkap jadwal, membuat pertanyaan, lalu menyimak kajian asli
 import { app, $, $$, S, simpan, ik, acak, esc, kepala, pujian, tuntas, pasangAksi, nilaiKotak, waktunyaUlang, tanggal } from './alat.js';
-import { KELOMPOK, JADWAL, TANYA, VIDEO, SIARAN, GURU } from '../data/kajian.js';
+import { KELOMPOK, JADWAL, TANYA, VIDEO, GURU } from '../data/kajian.js';
 import { ucapkan, siapkanUcapan, berhenti, sedangMain, putarPenggal, semuaKata, adaMikrofon, dengarkan, stopMikrofon, periksaLisan } from './suara.js';
 import { kepalaFokus, panggung, gantiLaju, layarUsai, rangkaian, bilahNilai, labelBuatan, KET_SUARA } from './bingkai.js';
 import { bukaVideo } from './quran.js';
@@ -17,8 +17,8 @@ export function berikutKajian() {
   return k ? { nama: `Ungkapan ${k.nama.toLowerCase()}`, ke: `#ungkapan-${k.id}` } : { nama: `Menyimak: ${(VIDEO.find(v => !S.video[v.id]) || VIDEO[0]).judul}`, ke: `#video-${(VIDEO.find(v => !S.video[v.id]) || VIDEO[0]).id}` };
 }
 // Zikir tidak memakai suara buatan komputer. Basmalah dan hamdalah memakai bacaan qari dari Al-Fatihah.
-const bunyiUngkapan = u => u.qari ? () => putarPenggal(S.set.qari, 1, u.qari, semuaKata(1, u.qari)) : u.zikir ? null : () => ucapkan(u.ar, { suara: 'k' });
-const siapkanUngkapan = isi => { for (const u of isi) if (!u.qari && !u.zikir) siapkanUcapan(u.ar, 'k')?.catch(() => {}); };
+export const bunyiUngkapan = u => u.qari ? () => putarPenggal(S.set.qari, 1, u.qari, semuaKata(1, u.qari)) : u.zikir ? null : () => ucapkan(u.ar, { suara: 'k' });
+export const siapkanUngkapan = isi => { for (const u of isi) if (!u.qari && !u.zikir) siapkanUcapan(u.ar, 'k')?.catch(() => {}); };
 
 export function layarKajian() {
   const n = kenalUngkapan(), total = jumlahUngkapan(), b = berikutKajian();
@@ -38,6 +38,7 @@ export function layarUngkapan(id) {
   <main class="wadah tumpuk">${sakelarKata()}${labelBuatan}<ol class="ungkapan">${k.isi.map((u, i) => { const ada = bunyiUngkapan(u); return `<li class="${(S.ungkapan[kode(k, i)]?.k || 0) > 0 ? 'kenal' : ''}"><button type="button" data-aksi="${ada ? 'dengar' : ''}" data-i="${i}" ${ada ? '' : 'disabled'}>${arab(u.ar)}<span class="latin">${u.latin}</span><span class="maksud">${u.arti}</span>${ada ? ik('suara', 20) : '<span class="tanpa-suara">Belum ada rekaman</span>'}</button></li>`; }).join('')}</ol><p class="ingat">Zikir tidak dibacakan suara komputer. Dengarkan dari ustadz atau saat menyimak kajian. Arti ungkapan belum diperiksa ustadz.</p></main>`;
   pasangAksi({ dengar(el) { const f = bunyiUngkapan(k.isi[el.dataset.i]); if (f) { f(); setTimeout(() => el.classList.add('berbunyi'), 0); } }, uji: () => ujiUngkapan(k) }); siapkanUngkapan(k.isi);
 }
+export const cariUngkapan = id => { const [k, i] = id.split(':'); return kelompok(k)?.isi[+i]; };
 export function soalUngkapan(k, i) {
   const u = k.isi[i], lain = acak([...k.isi, ...KELOMPOK.filter(x => x.bulan <= k.bulan).flatMap(x => x.isi)]).filter((x, j, a) => x.arti !== u.arti && a.findIndex(y => y.arti === x.arti) === j).slice(0, 2);
   return { bunyi: bunyiUngkapan(u), tanya: 'Apa artinya?', opsi: [u.arti, ...lain.map(x => x.arti)], benar: u.arti, arab: u.ar, latin: u.latin, id: kode(k, i), fokus: 'kajian' };

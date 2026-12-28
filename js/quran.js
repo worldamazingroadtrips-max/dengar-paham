@@ -1,9 +1,10 @@
 // Fokus 1: memahami bacaan Al-Qur'an dengan mendengar
-import { app, $, $$, S, simpan, ik, acak, koma, kepala, tandaiOpsi, pujian, tuntas, pasangAksi, nilaiKotak, waktunyaUlang, pergi } from './alat.js';
+import { app, $, $$, S, simpan, ik, acak, koma, kepala, tandaiOpsi, pujian, tuntas, pasangAksi, nilaiKotak, hitungHari, hariKe, tanggal, waktunyaUlang } from './alat.js';
 import { SURAT, QARI } from '../data/quran.js';
 import { SIARAN } from '../data/kajian.js';
-import { qariId, suratNo, ayatDi, waktu, pita, nyala, putarPenggal, semuaKata, siapkanAyat, mainkan, berhenti, sedangMain } from './suara.js';
+import { qariId, qariSiap, suratNo, ayatDi, waktu, pita, nyala, putarPenggal, semuaKata, siapkanAyat, mainkan, berhenti, sedangMain } from './suara.js';
 import { kepalaFokus, panggung, gantiLaju, layarUsai, bilahNilai } from './bingkai.js';
+import { PASANGAN, bunyiLulus } from './bunyi.js';
 
 const kunci = (s, n) => `${s}:${n}`;
 export const semuaAyat = SURAT.flatMap(x => x.ayat.map(a => ({ s: x.no, n: a.n })));
@@ -12,21 +13,24 @@ export const petaKata = Object.fromEntries(semuaKataData.map(k => [k.arti, k.gru
 
 export function status(s, n) {
   const k = kunci(s, n), p = (S.paham[k] || []).length;
-  if (S.ulang[k]) return { kode: 'ulang', teks: 'Perlu diulang' };
+  if (S.ulang[k] === 1) return { kode: 'ulang', teks: 'Perlu diulang' };
+  if (S.ulang[k]) return { kode: 'kenal', teks: 'Sudah diulang, tinggal dites lagi' };
   if (p) return { kode: 'paham', teks: `Paham dari ${p} qari` };
   if (S.latih[k] >= 5) return { kode: 'kenal', teks: 'Sudah dilatih, belum dites' };
   if (S.latih[k] > 1) return { kode: 'mulai', teks: 'Baru sebagian dilatih' };
   return { kode: 'baru', teks: 'Belum dilatih' };
 }
 export const ayatPaham = s => suratNo(s).ayat.filter(a => status(s, a.n).kode === 'paham').length;
-export const jumlahAyat = s => suratNo(s).ayat.length;
-export const kataKenal = () => semuaKataData.filter(k => (S.kata[k.grup]?.k || 0) > 0).length;
+// dikenali lewat latihan ayat, atau lewat 300 kata tersering
+const dikenali = () => { const G = new Set(S.ringkas.grup || []); return k => (S.kata[k.grup]?.k || 0) > 0 || G.has(k.grup); };
 export const kataUlang = () => [...new Set(semuaKataData.map(k => k.grup))].filter(g => S.kata[g] && waktunyaUlang(S.kata[g]));
 export function berikutQuran() {
   for (const x of SURAT) for (const a of x.ayat) if (['ulang', 'mulai', 'baru'].includes(status(x.no, a.n).kode)) return { s: x.no, n: a.n, nama: x.nama, ke: `#ayat-${x.no}-${a.n}`, kode: status(x.no, a.n).kode };
   const belum = SURAT.find(x => ayatPaham(x.no) < x.ayat.length);
   return belum ? { s: belum.no, n: 1, nama: belum.nama, ke: `#tes-${belum.no}`, kode: 'tes' } : null;
 }
+// surat yang semua ayatnya sudah dilatih, tetapi belum semuanya lulus tes tanpa teks
+export const suratSiapTes = () => SURAT.map(x => ({ x, sisa: x.ayat.filter(a => status(x.no, a.n).kode === 'kenal').length, siap: x.ayat.every(a => ['kenal', 'paham'].includes(status(x.no, a.n).kode)) })).find(y => y.siap && y.sisa);
 const pilihQari = () => `<label class="qari" for="qari"><span>Qari</span><select id="qari">${QARI.map(q => `<option value="${q.id}" ${q.id === S.set.qari ? 'selected' : ''}>${q.pendek}</option>`).join('')}</select></label>`;
 const saatGantiQari = f => { const e = $('#qari'); if (e) e.onchange = () => { berhenti(); S.set.qari = e.value; simpan(); f(); }; };
 const tanpaCatatan = s => s.replace(/\[\d+\]/g, '');
@@ -36,13 +40,14 @@ const minggu = { 1: 'Minggu 1', 2: 'Minggu 2', 3: 'Minggu 3', 4: 'Minggu 4', 5: 
 /* ---------- daftar surat ---------- */
 export function layarQuran() {
   const bl = [1, 2].find(m => SURAT.some(x => Math.ceil(x.minggu / 4) === m && ayatPaham(x.no) < x.ayat.length)) || 2, ini = SURAT.filter(x => Math.ceil(x.minggu / 4) === bl), no = new Set(ini.map(x => x.no));
-  const kata = semuaKataData.filter(k => no.has(k.s)), total = kata.length, kenal = kata.filter(k => (S.kata[k.grup]?.k || 0) > 0).length, ulang = kataUlang().length, paham = ini.reduce((j, x) => j + ayatPaham(x.no), 0), ayat = ini.reduce((j, x) => j + x.ayat.length, 0), b = berikutQuran();
-  const m = [...new Set(SURAT.map(x => x.minggu))];
+  const kata = semuaKataData.filter(k => no.has(k.s)), total = kata.length, kenal = kata.filter(dikenali()).length, ulang = kataUlang().length, paham = ini.reduce((j, x) => j + ayatPaham(x.no), 0), ayat = ini.reduce((j, x) => j + x.ayat.length, 0), b = berikutQuran();
+  const m = [...new Set(SURAT.map(x => x.minggu))], telinga = bunyiLulus();
   app.innerHTML = `${kepalaFokus('quran', 'Al-Qur\'an', 'Paham artinya langsung saat mendengar bacaan.')}
   <main class="wadah tumpuk">
     <p class="kabar">Surat bulan ${bl}: <b>${kenal}</b> dari ${total} kata sudah dikenali, <b>${paham}</b> dari ${ayat} ayat sudah dipahami tanpa teks.</p>
     ${bilahNilai(kenal / total)}
-    <div class="aksi">${b ? `<a class="btn" href="${b.ke}">${{ baru: 'Latih', mulai: 'Lanjutkan', ulang: 'Ulangi', tes: 'Tes' }[b.kode]} ${b.nama}${b.kode === 'tes' ? '' : ` ayat ${b.n}`}</a>` : ''}${ulang ? `<a class="btn kedua" href="#ulang">Ulang ${Math.min(ulang, 10)} kata</a>` : ''}</div>
+    <div class="aksi">${b ? `<a class="btn" href="${b.ke}">${{ baru: 'Latih', mulai: 'Lanjutkan', ulang: 'Ulangi', tes: 'Tes' }[b.kode]} ${b.nama}${b.kode === 'tes' ? '' : ` ayat ${b.n}`}</a>` : ''}${ulang || Object.keys(S.kerap).length ? `<a class="btn kedua" href="#ulangan">Ulangan pintar</a>` : ''}</div>
+    <ul class="dua-jalan"><li><a href="#kerap"><b>300 kata tersering</b><small>${S.ringkas.kenal ? `${koma(S.ringkas.persen)}% kata sudah Anda kenal` : 'Membuka 75% dari semua kata'}</small>${bilahNilai((S.ringkas.persen || 0) / 100)}</a></li><li><a href="#bunyi"><b>Latihan telinga</b><small>${telinga ? `${telinga} dari ${PASANGAN.length} pasang bunyi mirip sudah lulus` : 'Membedakan delapan pasang bunyi yang mirip'}</small>${bilahNilai(telinga / PASANGAN.length)}</a></li></ul>
     ${m.map(w => `<section class="rak"><h2>${minggu[w]}</h2><ul>${SURAT.filter(x => x.minggu === w).map(x => { const p = ayatPaham(x.no), n = x.ayat.length; return `<li><a href="#surat-${x.no}"><span class="nama-arab" lang="ar" dir="rtl">${x.arab}</span><span class="nama"><b>${x.nama}</b><small>${p === n ? 'Semua ayat sudah paham' : p ? `${p} dari ${n} ayat sudah paham` : `${n} ayat, ${x.ayat.reduce((j, a) => j + a.kata.length, 0)} kata`}</small></span>${bilahNilai(p / n, 'pendek')}</a></li>`; }).join('')}</ul></section>`).join('')}
     <section class="rak"><h2>Latihan lain</h2><ul>
       <li><a class="baris-ke" href="#tes-semua"><span class="nama"><b>Tes campuran</b><small>Ayat acak dari surat yang sudah dilatih, qari acak</small></span>${ik('lanjut', 20)}</a></li>
@@ -105,8 +110,8 @@ export function layarAyat(s, n) {
   function l4() { langkah = 4; catat(4); atas(4); pentas(); bawah('<h2>Sebutkan artinya dengan suara Anda</h2><p>Dengarkan ayatnya tanpa teks, ucapkan artinya, lalu cocokkan.</p><button type="button" class="btn lebar" data-aksi="cocokkan">Cocokkan artinya</button>'); putarSemua(); }
   function cocokkan() { berhenti(); pentas({ teks: true }); bawah(`<p class="soal-ke">Terjemah Kementerian Agama</p>${terjemah(a)}<div class="aksi"><button type="button" class="btn" data-aksi="beres">Sudah sesuai</button><button type="button" class="btn kedua" data-aksi="l4">Belum, ulangi</button></div>`); }
   function beres() {
-    berhenti(); catat(5); const pohon = tuntas('quran'), l = x.ayat.find(y => y.n > n && ['baru', 'mulai'].includes(status(s, y.n).kode)) || x.ayat.find(y => ['baru', 'mulai'].includes(status(s, y.n).kode));
-    app.innerHTML = layarUsai({ fokus: 'quran', judul: `${x.nama} ayat ${n}`, balik: `#surat-${s}`, pohon, besar: 'Ayat ini sudah Anda latih', teks: l ? 'Teruskan ke ayat berikutnya, atau uji telinga Anda dengan suara qari lain.' : 'Semua ayat surat ini sudah dilatih. Saatnya tes tanpa teks.', tombol: l ? [{ t: `Latih ayat ${l.n}`, ke: `#ayat-${s}-${l.n}` }, { t: 'Tes yang sudah dilatih', ke: `#tes-${s}-terlatih` }] : [{ t: 'Tes tanpa teks', ke: `#tes-${s}` }] });
+    berhenti(); catat(5); if (S.ulang[k0]) S.ulang[k0] = 2; hitungHari('ay'); const pohon = tuntas('quran'), l = x.ayat.find(y => y.n > n && ['baru', 'mulai'].includes(status(s, y.n).kode)) || x.ayat.find(y => ['baru', 'mulai'].includes(status(s, y.n).kode));
+    app.innerHTML = layarUsai({ fokus: 'quran', judul: `${x.nama} ayat ${n}`, balik: `#surat-${s}`, pohon, besar: 'Ayat ini sudah Anda latih', teks: l ? 'Teruskan ke ayat berikutnya, atau uji telinga Anda dengan suara qari lain.' : 'Semua ayat surat ini sudah dilatih. Saatnya tes tanpa teks.', tombol: !l ? [{ t: 'Tes tanpa teks', ke: `#tes-${s}-sisa` }] : S.program.lama && (hariKe(tanggal()).ay || 0) >= (S.program.rencana?.jatah.ayat || 1) ? [{ t: 'Kembali ke program', ke: '#program' }, { t: `Latih ayat ${l.n}`, ke: `#ayat-${s}-${l.n}` }] : [{ t: `Latih ayat ${l.n}`, ke: `#ayat-${s}-${l.n}` }, { t: 'Tes yang sudah dilatih', ke: `#tes-${s}-terlatih` }] });
     pasangAksi({}); scrollTo(0, 0);
   }
   pasangAksi({
@@ -125,39 +130,15 @@ function opsiKata(t, dekat) {
   return acak([t, ...lain]);
 }
 
-/* ---------- ulang kata yang mulai terlupa ---------- */
-export function layarUlang() {
-  const antre = acak(kataUlang()).slice(0, 10).map(g => { const c = acak(semuaKataData.filter(k => k.grup === g))[0]; return { ...c, id: acak(QARI)[0].id }; });
-  if (!antre.length) { app.innerHTML = layarUsai({ fokus: 'quran', judul: 'Ulang kata', balik: '#quran', pohon: false, besar: 'Tidak ada yang perlu diulang', teks: 'Kata yang Anda kuasai akan muncul lagi di sini sesudah 1, 3, 7, 14, lalu 30 hari.', tombol: [{ t: 'Kembali ke daftar surat', ke: '#quran' }] }); pasangAksi({}); return; }
-  let ke = 0, soal = null, betul = 0;
-  app.innerHTML = panggung('quran', '', '<div class="qari"><span>Qari</span><b></b></div>');
-  function tanya() {
-    const q = antre[ke], a = ayatDi(q.s, q.n), t = a.kata[q.i], baris = a.baris.findIndex(b => b.includes(q.i)); soal = { q, a, t, baris, terjawab: false, opsi: opsiKata(t, a.kata) };
-    $('.kepala').innerHTML = kepala('Ulang kata', { balik: '#quran', ke: `${ke + 1} dari ${antre.length}`, langkah: ke, dari: antre.length }); $('.qari b').textContent = qariId(q.id).pendek;
-    $('.pentas').innerHTML = pita(q.s, q.n, { id: q.id, sorot: q.i, baris });
-    $('.isi').innerHTML = `<h2>Kata yang menyala artinya apa?</h2><div class="opsi dua">${soal.opsi.map((o, y) => `<button type="button" data-aksi="jawab" data-x="${y}"><span>${o[1]}</span></button>`).join('')}</div><div class="balasan" aria-live="polite"></div><button type="button" class="tautan" data-aksi="ulangKata">Dengar kata ini saja</button>`;
-    if (antre[ke + 1]) siapkanAyat(antre[ke + 1].id, antre[ke + 1].s, antre[ke + 1].n).catch(() => {}); dengar();
-  }
-  const dengar = () => putarPenggal(soal.q.id, soal.q.s, soal.q.n, soal.a.baris[soal.baris]);
-  pasangAksi({
-    laju: gantiLaju, putar() { sedangMain() ? berhenti() : dengar(); }, ulangKata: () => putarPenggal(soal.q.id, soal.q.s, soal.q.n, [soal.q.i], null, soal.q.i), kata(el) { putarPenggal(soal.q.id, soal.q.s, soal.q.n, [+el.dataset.i], null, +el.dataset.i); },
-    jawab(el) {
-      if (soal.terjawab) return; soal.terjawab = true; const benar = soal.opsi[el.dataset.x] === soal.t; if (benar) betul++; nilaiKotak(S.kata, soal.t[4], benar); tandaiOpsi(soal.opsi.indexOf(soal.t), +el.dataset.x);
-      $('.pentas').innerHTML = pita(soal.q.s, soal.q.n, { id: soal.q.id, teks: true, sorot: soal.q.i, baris: soal.baris });
-      $('.balasan').innerHTML = `<p class="umpan ${benar ? 'ya' : 'tidak'}">${benar ? pujian() : 'Belum tepat.'} <span>Dari ${suratNo(soal.q.s).nama} ayat ${soal.q.n}.</span></p><button type="button" class="btn lebar" data-aksi="lanjut">${ke + 1 < antre.length ? 'Kata berikutnya' : 'Lihat hasil'}</button>`;
-    },
-    lanjut() { ke++; if (ke < antre.length) { tanya(); scrollTo(0, 0); } else { berhenti(); app.innerHTML = layarUsai({ fokus: 'quran', judul: 'Ulang kata', balik: '#quran', pohon: tuntas('quran'), besar: `${betul} dari ${antre.length} kata masih Anda ingat`, teks: 'Yang benar akan muncul lagi beberapa hari ke depan. Yang belum, muncul lagi hari ini.', tombol: [{ t: 'Lanjut latihan', ke: '#quran' }] }); pasangAksi({}); } }
-  });
-  tanya();
-}
-
 /* ---------- tes tanpa teks, qari acak ---------- */
-export function layarTes(s, terlatih) {
+// mode: 'terlatih' hanya ayat yang sudah dilatih, 'sisa' hanya ayat yang belum lulus (ditambah sampai empat soal)
+export function layarTes(s, mode) {
   const campur = s === 'semua', judul = campur ? 'Tes campuran' : `Tes ${suratNo(s).nama}`, balik = campur ? '#quran' : `#surat-${s}`;
   const semua = campur ? semuaAyat : suratNo(s).ayat.map(a => ({ s: +s, n: a.n })), terlatihSaja = semua.filter(x => S.latih[kunci(x.s, x.n)] >= 5 || (S.paham[kunci(x.s, x.n)] || []).length);
-  const bahan = campur ? acak(terlatihSaja.length >= 3 ? terlatihSaja : semuaAyat.slice(0, 7)).slice(0, 10) : terlatih && terlatihSaja.length ? terlatihSaja : semua;
+  const belum = semua.filter(x => status(x.s, x.n).kode !== 'paham');
+  const bahan = campur ? acak(terlatihSaja.length >= 3 ? terlatihSaja : semuaAyat.slice(0, 7)).slice(0, 10) : mode === 'terlatih' && terlatihSaja.length ? terlatihSaja : mode === 'sisa' && belum.length ? [...belum, ...acak(semua.filter(x => !belum.includes(x))).slice(0, Math.max(0, 4 - belum.length))] : semua;
   const hasil = []; let ke = 0, soal = null, lalu = null;
-  const rencana = acak(bahan).map(x => { const sudah = S.paham[kunci(x.s, x.n)] || [], baru = QARI.filter(q => !sudah.includes(q.id)), dari = (baru.length ? baru : QARI).filter(q => q.id !== lalu); lalu = acak(dari.length ? dari : QARI)[0].id; return { ...x, id: lalu }; });
+  const rencana = acak(bahan).map(x => { const sudah = S.paham[kunci(x.s, x.n)] || [], semuaQari = qariSiap(), baru = semuaQari.filter(q => !sudah.includes(q.id)), dari = (baru.length ? baru : semuaQari).filter(q => q.id !== lalu); lalu = acak(dari.length ? dari : semuaQari)[0].id; return { ...x, id: lalu }; });
   app.innerHTML = panggung('quran', '', '<div class="qari"><span>Qari</span><b></b></div>');
   function tanya() {
     const { s, n, id } = rencana[ke], a = ayatDi(s, n), dekat = suratNo(s).ayat.filter(y => y.n !== n && y.arti !== a.arti), jauh = SURAT.flatMap(y => y.ayat).filter(y => y.arti !== a.arti && y !== a && !dekat.includes(y));
@@ -178,11 +159,11 @@ export function layarTes(s, terlatih) {
     scrollTo({ top: 0, behavior: 'smooth' }); if (!benar) putarPenggal(id, s, n, semuaKata(s, n));
   }
   function akhir() {
-    berhenti(); const b = hasil.filter(h => h.benar), rata = b.length ? b.reduce((j, h) => j + h.detik, 0) / b.length : 0, salah = hasil.filter(h => !h.benar), urut = [...hasil].sort((p, q) => p.s - q.s || p.n - q.n);
+    berhenti(); hitungHari('ts'); const b = hasil.filter(h => h.benar), rata = b.length ? b.reduce((j, h) => j + h.detik, 0) / b.length : 0, salah = hasil.filter(h => !h.benar), urut = [...hasil].sort((p, q) => p.s - q.s || p.n - q.n);
     app.innerHTML = layarUsai({ fokus: 'quran', judul, balik, pohon: tuntas('quran'), besar: `${b.length} dari ${hasil.length} ayat Anda pahami tanpa teks`, teks: !b.length ? 'Latih ayatnya satu per satu, lalu tes lagi.' : rata < .05 ? 'Semuanya Anda jawab sebelum ayatnya selesai dibaca.' : `Rata-rata Anda menjawab ${koma(rata)} detik setelah ayat selesai.`,
       tombol: salah.length ? [{ t: `Latih ${campur ? suratNo(salah[0].s).nama + ' ' : ''}ayat ${salah[0].n}`, ke: `#ayat-${salah[0].s}-${salah[0].n}` }, { t: 'Tes lagi', aksi: 'lagi' }] : [{ t: 'Tes lagi, qari lain', aksi: 'lagi' }, { t: 'Kembali', ke: balik }],
       isi: `<ul class="hasil">${urut.map(h => `<li class="${h.benar ? 'benar' : 'keliru'}">${ik(h.benar ? 'benar' : 'keliru', 22)}<span class="nama">${campur ? suratNo(h.s).nama + ' ' : ''}ayat ${h.n}, ${h.benar ? 'paham' : 'perlu diulang'}<small>${qariId(h.id).nama}</small></span>${h.benar ? '' : `<a class="tautan" href="#ayat-${h.s}-${h.n}">Latih</a>`}</li>`).join('')}</ul>` });
-    pasangAksi({ lagi: () => layarTes(s, terlatih) }); scrollTo(0, 0);
+    pasangAksi({ lagi: () => layarTes(s, mode) }); scrollTo(0, 0);
   }
   pasangAksi({ laju: gantiLaju, putar() { sedangMain() ? berhenti() : dengar(); }, kata(el) { putarPenggal(soal.id, soal.s, soal.n, [+el.dataset.i], null, +el.dataset.i); }, jawab, lanjut() { ke++; if (ke < rencana.length) { tanya(); scrollTo(0, 0); } else akhir(); } });
   tanya();

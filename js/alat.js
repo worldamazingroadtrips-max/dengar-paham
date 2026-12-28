@@ -1,4 +1,5 @@
 // Alat bersama: ikon, penyimpanan kemajuan, dan pembantu tampilan
+import { catat, dikenal } from './ingat.js';
 export const app = document.getElementById('app');
 export const $ = (s, el = app) => el.querySelector(s);
 export const $$ = (s, el = app) => [...el.querySelectorAll(s)];
@@ -53,7 +54,12 @@ const bawaan = () => ({
   dialog: {}, ungkapan: {}, dengar: {}, // dialog: nilai terbaik; ungkapan: kotak; dengar: latihan pendek yang lulus
   video: {}, hari: {}, ujian: {},
   kursus: {},                           // Saudi Arabic Basic Course, per nomor pelajaran: langkah yang dibuka dan nilai terbaik
-  nahwu: {}                             // Nahwu dasar, per nomor pelajaran: nilai latihan terbaik
+  nahwu: {},                            // Nahwu dasar, per nomor pelajaran: nilai latihan terbaik
+  kerap: {},                            // 300 kata tersering, per nomor kata: catatan ulangan pintar
+  kalimat: {},                          // kalimat percakapan yang sudah dipraktikkan, kunci "dialog:baris"
+  bunyi: {},                            // latihan telinga, per pasangan bunyi: nilai awal, latihan, dan nilai akhir
+  ringkas: {},                          // hitungan terakhir 300 kata, supaya Beranda tidak perlu membuka datanya
+  program: {}                           // program 30 atau 90 hari: mulai, lama, tes pekanan, dan catatan harian
 });
 const gabung = (a, j) => { for (const k in a) if (j && j[k] !== undefined && j[k] !== null) a[k] = k === 'set' ? { ...a.set, ...j.set } : j[k]; return a; };
 export let S = bawaan();
@@ -102,13 +108,13 @@ export function tuntas(fokus) {
   h.n = (h.n || 0) + 1; h.tumbuh = 1; h['x' + fokus] = (h['x' + fokus] || 0) + 1; if (!S.mulai) S.mulai = t; simpan();
   return baru;
 }
-// Ulangan berjarak: 1, 3, 7, 14, 30 hari
-const JARAK = [0, 1, 3, 7, 14, 30];
+// Ulangan berjarak: jaraknya dihitung dari ingatan tiap kata (ingat.js). benar: true, false, atau 1 lupa, 2 ragu, 3 ingat
 export function nilaiKotak(wadah, id, benar) {
-  const r = wadah[id] = wadah[id] || { b: 0, s: 0, k: 0 };
-  benar ? r.b++ : r.s++; r.k = benar ? Math.min(5, (r.k || 0) + 1) : 0;
-  const d = new Date(); d.setDate(d.getDate() + JARAK[r.k]); r.t = tanggal(d); simpan();
+  const r = wadah[id] = wadah[id] || { b: 0, s: 0, k: 0 }, dulu = dikenal(r);
+  catat(r, benar === true ? 3 : benar === false ? 1 : benar, tanggal()); simpan(); return !dulu && dikenal(r);
 }
+// hitungan kecil per hari, dipakai daftar latihan hari ini di Program
+export function hitungHari(apa, n = 1) { const t = tanggal(), h = S.hari[t] = S.hari[t] || {}; h[apa] = (h[apa] || 0) + n; simpan(); }
 export const waktunyaUlang = r => !!r && (r.t || '') <= tanggal();
 
 /* ---------- bulan sabit sampai purnama: bagian terang = bagian target yang tercapai ---------- */

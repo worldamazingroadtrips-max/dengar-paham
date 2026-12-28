@@ -6,11 +6,17 @@ import { ADA } from '../data/daftar-suara.js';
 
 export const qariId = id => QARI.find(q => q.id === id);
 export const suratNo = s => SURAT.find(x => x.no === +s);
-export const ayatDi = (s, n) => suratNo(s).ayat[n - 1];
+// tanpa internet, latihan yang mengacak qari hanya memakai qari yang suaranya tersimpan di HP
+export const qariSiap = (l = QARI) => { if (navigator.onLine !== false) return l; const s = l.filter(q => S.set.simpan.includes(q.id || q)); return s.length ? s : l; };
+// ayat contoh di luar 22 surat berasal dari data/kerap.js, dipasang oleh kerap.js
+let contoh = null;
+export const pasangContoh = d => { contoh = d; };
+export const ayatDi = (s, n) => contoh?.AYAT_KERAP[`${s}:${n}`] || suratNo(s).ayat[n - 1];
+export const namaSurat = s => suratNo(s)?.nama || contoh?.NAMA_SURAT[s] || '';
 const tiga = n => String(n).padStart(3, '0');
 export const alamatAyat = (q, s, n) => [q.url, q.cadangan].filter(Boolean).map(u => `${u}${tiga(s)}${tiga(n)}.mp3`);
 // waktu tiap kata dalam milidetik
-export function waktu(id, s, n) { const w = WAKTU[id][s][n - 1], h = []; for (let i = 0; i < w.length; i += 2) h.push([w[i] * 10, w[i + 1] * 10]); return h; }
+export function waktu(id, s, n) { const w = WAKTU[id][s]?.[n - 1] || contoh.WAKTU_KERAP[id][`${s}:${n}`], h = []; for (let i = 0; i < w.length; i += 2) h.push([w[i] * 10, w[i + 1] * 10]); return h; }
 
 export const WADAH = 'suara-dengar-paham', WADAH_ASLI = 'suara-penutur-asli', WADAH_BUATAN = 'suara-buatan', WADAH_KURSUS = 'suara-kursus';
 const audio = new Audio(); audio.preload = 'auto';

@@ -1,6 +1,6 @@
 // Lokasi, waktu salat, cuaca Open-Meteo, dan langit yang mengikuti keadaan di tempat pengguna
 import * as A from './adhan.js';
-import { S, simpan, app, $, ik, esc, koma, tanggal, hariLatihan, hariKe } from './alat.js';
+import { S, simpan, $, tanggal, hariLatihan } from './alat.js';
 
 export const SALAT = ['subuh', 'zuhur', 'asar', 'magrib', 'isya'];
 const NAMA = { subuh: 'Subuh', terbit: 'Terbit', zuhur: 'Zuhur', asar: 'Asar', magrib: 'Magrib', isya: 'Isya' };

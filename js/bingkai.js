@@ -1,5 +1,5 @@
 // Kerangka halaman: kepala bergambar langit, panggung latihan, dan pemutar soal pendek
-import { app, $, $$, S, simpan, ik, acak, esc, kepala, tandaiOpsi, pujian, tuntas, pohonBaru, pasangAksi, FOKUS } from './alat.js';
+import { app, $, S, simpan, ik, acak, esc, kepala, tandaiOpsi, pujian, tuntas, pohonBaru, pasangAksi } from './alat.js';
 import { berikutnya, sisa, pemandangan, jamDi } from './langit.js';
 import { sedangMain, berhenti, aturLaju } from './suara.js';
 import { arab } from './perkata.js';
@@ -55,5 +55,7 @@ export function rangkaian({ fokus, judul, balik, soal, nilai, usai, catatan = ''
   pasangAksi({ laju: gantiLaju, putar() { sedangMain() ? berhenti() : kini.bunyi && kini.bunyi(); }, jawab, lanjut() { ke++; ke < soal.length ? (tampil(), scrollTo(0, 0)) : akhir(); } });
   tampil();
 }
-export const layarUsai = ({ fokus, judul, balik, pohon, besar, teks, tombol = [], isi = '' }) => `<header class="panggung usai f-${fokus}"><div class="wadah"><div class="kepala">${kepala(judul, { balik })}</div><p class="hasil-besar">${besar}</p><p class="hasil-teks">${teks}</p>${pohonBaru(pohon)}<div class="aksi">${tombol.map((t, i) => t.aksi ? `<button type="button" class="btn ${i ? 'kedua' : ''}" data-aksi="${t.aksi}">${t.t}</button>` : `<a class="btn ${i ? 'kedua' : ''}" href="${t.ke}">${t.t}</a>`).join('')}</div></div></header><main class="wadah isi">${isi}</main>`;
+// selama program berjalan, setiap layar hasil punya jalan kembali ke daftar latihan hari ini
+const keProgram = (balik, l) => S.program.lama && balik !== '#program' && !l.some(t => t.ke === '#program') ? [...l, { t: 'Kembali ke program', ke: '#program' }] : l;
+export const layarUsai = ({ fokus, judul, balik, pohon, besar, teks, tombol = [], isi = '' }) => `<header class="panggung usai f-${fokus}"><div class="wadah"><div class="kepala">${kepala(judul, { balik })}</div><p class="hasil-besar">${besar}</p><p class="hasil-teks">${teks}</p>${pohonBaru(pohon)}<div class="aksi">${keProgram(balik, tombol).map((t, i) => t.aksi ? `<button type="button" class="btn ${i ? 'kedua' : ''}" data-aksi="${t.aksi}">${t.t}</button>` : `<a class="btn ${i ? 'kedua' : ''}" href="${t.ke}">${t.t}</a>`).join('')}</div></div></header><main class="wadah isi">${isi}</main>`;
 export const bilahNilai = (f, k = '') => `<span class="nilai ${k}"><i style="width:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%"></i></span>`;
