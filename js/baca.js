@@ -1,7 +1,7 @@
-// Semua 114 surat: daftar dan pencarian, halaman surat panjang, dan halaman baca sambil mendengar dengan arti tiap kata
-import { app, $, $$, S, simpan, ik, kepala, tuntas, pasangAksi, pergi, bagikanTeks } from './alat.js';
+// Semua 114 surat: daftarnya, halaman surat panjang, dan halaman baca sambil mendengar dengan arti tiap kata
+import { app, $, $$, S, simpan, ik, kepala, tuntas, pasangAksi, pergi, bagikanTeks, asal } from './alat.js';
 import { suratNo, qariId, waktu, ujungkan, nyala, turun, kataPada, putarPenggal, siapkanAyat, mainkan, berhenti, sedangMain, alamatAyat, WADAH } from './suara.js';
-import { SEMUA_SURAT, infoSurat, bagianSurat, bagianDari, juzDari, akhirJuz, awalJuz, isiJuz, cariSurat, waktuMentah } from './mushaf.js';
+import { SEMUA_SURAT, infoSurat, bagianSurat, bagianDari, juzDari, akhirJuz, awalJuz, isiJuz, waktuMentah } from './mushaf.js';
 import { kendali, gantiLaju } from './bingkai.js';
 import { lipat, pasangKata } from './perkata.js';
 import { status, pahamPerSurat, pilihQari, saatGantiQari } from './quran.js';
@@ -18,8 +18,7 @@ const dibacaPer = () => Object.fromEntries(Object.entries(S.baca).map(([s, l]) =
 export function daftarSemua() {
   const n = Object.values(dibacaPer()).reduce((j, x) => j + x, 0);
   return `<p class="ket-daftar">Lengkap 114 surat, ${ribuan(JUMLAH_AYAT)} ayat, dibagi menjadi ${JUMLAH_BAGIAN} bagian pendek. ${n ? `<b>${n}</b> bagian sudah Anda selesaikan.` : `Satu bagian sehari selesai dalam sekitar ${Math.round(JUMLAH_BAGIAN / 30.44)} bulan.`}</p>
-    <div class="cari-surat"><label><span class="tersembunyi">Cari surat atau ayat</span><input type="search" id="cari-surat" placeholder="Surat atau ayat" autocomplete="off" enterkeyhint="search"></label><label class="pilih-juz"><span class="tersembunyi">Pilih juz</span><select id="pilih-juz"><option value="">Semua juz</option>${Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}">Juz ${i + 1}</option>`).join('')}</select></label></div>
-    <ul class="sering">${SERING.map(([t, h]) => `<li><a href="${h}">${t}</a></li>`).join('')}</ul>
+    <div class="sering geser"><label><span class="tersembunyi">Pilih juz</span><select id="pilih-juz"><option value="">Semua juz</option>${Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}">Juz ${i + 1}</option>`).join('')}</select></label>${SERING.map(([t, h]) => `<a href="${h}">${t}</a>`).join('')}</div>
     <div class="hasil-surat" aria-live="polite"></div>`;
 }
 // sesudah Al-Fatihah dan Juz 30 selesai: Juz 29, Juz 28, surat yang sering dibaca, lalu sisanya menurut mushaf
@@ -28,21 +27,18 @@ export function berikutBaca() {
   for (const s of LANJUTAN) { const x = infoSurat(s), sudah = S.baca[s] || []; for (let b = 1; b <= x.bagian; b++) if (!sudah.includes(b)) return { nama: `Baca ${x.nama}${x.bagian > 1 ? `, bagian ${b}` : ''}`, ke: `#baca-${s}-${b}` }; }
   return null;
 }
-export function pasangCari() {
-  const cari = $('#cari-surat'), juz = $('#pilih-juz'), paham = pahamPerSurat(), baca = dibacaPer();
+export function pasangJuz() {
+  const juz = $('#pilih-juz'), paham = pahamPerSurat(), baca = dibacaPer();
   const baris = (s, dari) => {
     const x = infoSurat(s), p = paham[s] || 0, b = baca[s] || 0, ket = dari ? `${rentangAyat(dari)}${dari[0] === 1 && dari[1] === x.ayat ? ', surat penuh' : ''}` : p ? `${p} dari ${x.ayat} ayat sudah paham` : b ? `${b} dari ${x.bagian} bagian sudah dibaca` : `${x.ayat} ayat, ${juzSurat(s)}`;
     return `<li><a href="${dari && dari[0] > 1 ? `#baca-${s}-a${dari[0]}` : `#surat-${s}`}"><span class="no-surat">${s}</span><span class="nama"><b>${x.nama}</b><small>${ket}</small></span><span class="nama-arab" lang="ar" dir="rtl">${x.arab}</span></a></li>`;
   };
   const tampil = () => {
-    const q = cari.value, h = cariSurat(q), j = h.juz || (!q.trim() && +juz.value) || 0; let isi;
-    if (j) { const [a, b] = [awalJuz(j), akhirJuz(j)]; isi = `<h2>Juz ${j}</h2><p class="ket-daftar">${infoSurat(a[0]).nama} ayat ${a[1]} sampai ${infoSurat(b[0]).nama} ayat ${b[1]}, menurut mushaf Madinah.</p><ul>${isiJuz(j).map(([s, p, r]) => baris(s, [p, r])).join('')}</ul>`; }
-    else if (!h.surat.length) isi = `<p class="ket-daftar">Tidak ada surat yang cocok. Coba nama suratnya saja, nomornya, atau tulis seperti 2:255.</p>`;
-    else isi = `<ul>${h.ayat ? `<li><a href="#baca-${h.ayat[0]}-a${h.ayat[1]}"><span class="no-surat">${ik('buku', 20)}</span><span class="nama"><b>${infoSurat(h.ayat[0]).nama} ayat ${h.ayat[1]}</b><small>Langsung ke ayat ini</small></span>${ik('lanjut', 20)}</a></li>` : ''}${h.surat.map(s => baris(s)).join('')}</ul>`;
-    $('.hasil-surat').innerHTML = `<section class="rak">${isi}</section>`; $('.sering').hidden = !!(q.trim() || j);
+    const j = +juz.value; let isi = SEMUA_SURAT.map(x => baris(x.no)).join('');
+    if (j) { const [a, b] = [awalJuz(j), akhirJuz(j)]; isi = isiJuz(j).map(([s, p, r]) => baris(s, [p, r])).join(''); isi = `<h2>Juz ${j}</h2><p class="ket-daftar">${infoSurat(a[0]).nama} ayat ${a[1]} sampai ${infoSurat(b[0]).nama} ayat ${b[1]}, menurut mushaf Madinah.</p><ul>${isi}</ul>`; } else isi = `<ul>${isi}</ul>`;
+    $('.hasil-surat').innerHTML = `<section class="rak">${isi}</section>`;
   };
-  cari.oninput = () => { juz.value = ''; tampil(); }; juz.onchange = () => { cari.value = ''; tampil(); };
-  cari.onkeydown = e => { if (e.key === 'Enter') { const a = $('.hasil-surat a'); if (cari.value.trim() && a) pergi(a.getAttribute('href')); } };
+  juz.onchange = tampil;
   tampil();
 }
 
@@ -88,7 +84,7 @@ export function layarBaca(s, alamat = '') {
   const b = tuju ? bagianDari(s, tuju) : Math.min(Math.max(1, +alamat || 1), B.length), [aw, ak] = B[b - 1], id = () => S.set.qari, basmalah = aw === 1 && s !== 1 && s !== 9 ? suratNo(1).ayat[0] : null, lanjut = b < B.length;
   S.terakhir = [s, b]; simpan();
   const kataAyat = (a, no) => `<p class="ar pk" lang="ar" dir="rtl">${a.kata.map((k, i) => `<span class="kt${turun(k[0]) ? ' dalam' : ''}" data-aksi="kata" data-n="${no}" data-i="${i}"><span>${k[0]}</span><small lang="id" dir="ltr">${lipat(k[1])}</small></span>`).join(' ')}${no ? ` <span class="nomor-ayat" aria-hidden="true">\u06dd${angkaArab(no)}</span>` : ''}</p>`;
-  app.innerHTML = `<header class="panggung f-quran"><div class="wadah"><div class="kepala">${kepala(x.nama, { balik: `#surat-${s}`, ke: `Juz ${juzDari(s, aw)}` })}</div>
+  app.innerHTML = `<header class="panggung f-quran"><div class="wadah"><div class="kepala">${kepala(x.nama, { balik: asal.cari || `#surat-${s}`, ke: `Juz ${juzDari(s, aw)}` })}</div>
     ${B.length > 1 ? `<div class="pindah">${b > 1 ? `<a href="#baca-${s}-${b - 1}" aria-label="Bagian sebelumnya">${ik('kembali')}</a>` : '<span></span>'}<label><span class="tersembunyi">Pilih bagian</span><select id="bagian">${B.map((r, i) => `<option value="${i + 1}" ${i + 1 === b ? 'selected' : ''}>${rentangAyat(r)}</option>`).join('')}</select></label>${lanjut ? `<a href="#baca-${s}-${b + 1}" aria-label="Bagian berikutnya">${ik('lanjut')}</a>` : '<span></span>'}</div>` : ''}</div></header>
   <main class="wadah isi baca"><div class="ruas tampilan" role="group" aria-label="Pilihan tampilan">${TAMPILAN.map(([k, t]) => `<button type="button" data-aksi="tampilan" data-k="${k}">${t}</button>`).join('')}</div>
     ${basmalah ? `<section class="ayat-baca basmalah" id="a0">${kataAyat(basmalah, 0)}</section>` : ''}

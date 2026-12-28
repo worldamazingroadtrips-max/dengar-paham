@@ -6,7 +6,7 @@ Aplikasi belajar bahasa Arab dengan mendengar dan menjawab. Gratis, tanpa akun, 
 
 Isinya enam bagian:
 
-1. **Al-Qur'an**: memahami bacaan dengan mendengar. Semua 114 surat, dimulai dari Al-Fatihah dan Juz 30, dengan arti di bawah tiap kata, terjemah Kementerian Agama, dan enam qari. Surat panjang dibagi menjadi bagian pendek.
+1. **Al-Qur'an**: memahami bacaan dengan mendengar. Semua 114 surat, dimulai dari Al-Fatihah dan Juz 30, dengan arti di bawah tiap kata, terjemah Kementerian Agama, dan enam qari. Surat panjang dibagi menjadi bagian pendek. Ayat bisa dicari dengan satu kata, beberapa kata, kalimat bebas, tulisan Arab, atau bunyi bacaannya.
 2. **Percakapan**: keadaan sehari-hari saat umrah dan haji di Arab Saudi.
 3. **Kajian**: ungkapan, pertanyaan, dan jadwal di halaqah.
 4. **Kampus**: percakapan di kampus Arab Saudi, dalam fusha. Asrama, kantin, dan teman sekelas juga punya versi logat.
@@ -47,6 +47,7 @@ Aplikasi ini melatih telinga dan bahasa. Pertanyaan hukum agama tanyakan kepada 
 | Bacaan qari | Diputar langsung dari [Quran Foundation](https://quran.foundation/) dan EveryAyah.com, tidak diunggah ulang di sini |
 | Waktu tiap kata | [quran-word-timings](https://github.com/muslimappuz/quran-word-timings), CC BY 4.0, disesuaikan dengan awal dan ujung bunyi tiap rekaman |
 | Arti per kata | Al-Fatihah, Juz 30, dan ayat contoh ditulis Claude satu per satu. Untuk 76 surat lain, Claude menulis arti sekitar 4.500 kata dasar, lalu program menyusunnya menurut [Quranic Arabic Corpus](http://corpus.quran.com/) versi 0.4 karya Kais Dukes, lisensi GNU, dan memilih arti yang cocok dengan terjemah Kementerian Agama. Belum diperiksa ustadz |
+| Pencarian ayat | Teks dan terjemah yang sama dengan halaman surat. Kata dasar bahasa Indonesia dihitung dengan [PySastrawi](https://github.com/har07/PySastrawi), lisensi MIT, lalu dikoreksi. Kamus kata dasarnya berasal dari Kateglo, lisensi CC BY-NC-SA 3.0, dan daftar kata dasar di `data/cari/kamus.js` ikut lisensi itu. Daftar kata yang tidak perlu dibetulkan dipilih dengan [wordfreq](https://github.com/rspeer/wordfreq), CC BY-SA 4.0. Akar kata Arab dari [Quranic Arabic Corpus](http://corpus.quran.com/) versi 0.4. Daftar ejaan lain, kata yang artinya dekat, dan nama bagian disusun Claude |
 | Jumlah dan bentuk 300 kata tersering | Dihitung dari [Quranic Arabic Corpus](http://corpus.quran.com/) versi 0.4 karya Kais Dukes, lisensi GNU |
 | Jarak Ulangan pintar | Rumus FSRS-6 dan angka bawaannya dari [Open Spaced Repetition](https://github.com/open-spaced-repetition), lisensi MIT |
 | Isi menu Saudi Arabic Basic Course | Buku [Saudi Arabic Basic Course: Urban Hijazi Dialect](https://archive.org/details/Fsi-SaudiArabicBasicCourse-UrbanHijaziDialect-StudentText) karya Margaret K. Omar, Foreign Service Institute, 1975. Karya pemerintah Amerika Serikat, domain publik. Diringkas, diterjemahkan, dan ditambah latihan |
@@ -62,7 +63,7 @@ Aplikasi ini melatih telinga dan bahasa. Pertanyaan hukum agama tanyakan kepada 
 
 ## Untuk yang mengubah berkas
 
-Aplikasi ini berkas statis biasa, tidak perlu proses build. Isi Saudi Arabic Basic Course ada di `data/kursus/`, suaranya di `suara/kursus/`. Isi Nahwu dasar ada di `data/nahwu/`. Data 300 kata tersering ada di `data/kerap.js`, penghitung jarak ulangannya di `js/ingat.js`, dan target programnya di `js/program.js`. Arti per kata ada di `data/kata/`, dan kuncinya dihitung `js/kunci-kata.js` dari kalimat Arabnya. Kalimat yang diubah perlu arti per kata yang baru, kalau tidak, ia tampil tanpa arti per kata. Setiap kali ada berkas yang berubah:
+Aplikasi ini berkas statis biasa, tidak perlu proses build. Isi Saudi Arabic Basic Course ada di `data/kursus/`, suaranya di `suara/kursus/`. Isi Nahwu dasar ada di `data/nahwu/`. Bahan pencarian ayat ada di `data/cari/`, mesinnya di `js/cari-mesin.js` dan `js/cari-arab.js`. Kalau isi `data/surat/` atau `data/quran.js` berubah, `data/cari/` harus ikut disusun ulang supaya teksnya tetap sama. Data 300 kata tersering ada di `data/kerap.js`, penghitung jarak ulangannya di `js/ingat.js`, dan target programnya di `js/program.js`. Arti per kata ada di `data/kata/`, dan kuncinya dihitung `js/kunci-kata.js` dari kalimat Arabnya. Kalimat yang diubah perlu arti per kata yang baru, kalau tidak, ia tampil tanpa arti per kata. Setiap kali ada berkas yang berubah:
 
 1. Tambahkan nomor dan catatan versi baru di baris paling atas `data/versi.js`.
 2. Salin isi yang sama ke `versi.json`. Berkas inilah yang dibaca aplikasi di HP untuk mengetahui ada versi baru.

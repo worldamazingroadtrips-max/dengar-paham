@@ -1,9 +1,9 @@
 // Menyimpan kerangka aplikasi supaya tetap terbuka tanpa internet.
 // Berkas suara tidak disimpan di sini. js/suara.js menyimpannya sesudah diputar atau saat pengguna menekan "Simpan" di Pengaturan.
-const AWALAN = 'dengar-paham-aplikasi-', VERSI = AWALAN + '289f665c37';
-const ISI = [ "./", "style.css", "manifest.webmanifest", "data/ayat.js", "data/daftar-suara.js", "data/kajian.js", "data/kampus.js", "data/kata/kursus.js", "data/kata/nahwu.js", "data/kata/umum.js", "data/kerap.js", "data/kursus/bagian-1.js", "data/kursus/bagian-2.js", "data/kursus/bagian-3.js", "data/kursus/bagian-4.js", "data/kursus/bagian-5.js", "data/kursus/indeks.js", "data/kursus/lampiran.js", "data/kursus/pembuka.js", "data/kursus/sekarang.js", "data/kursus/suara.js", "data/nahwu/indeks.js", "data/nahwu/isi.js", "data/nahwu/lain.js", "data/percakapan.js", "data/quran.js", "data/suara.js", "data/surat.js", "data/versi.js", "fonts/amiri-quran.woff2", "fonts/el-messiri.woff2", "fonts/noto-naskh-arabic.woff2", "fonts/readex-pro-titik.woff2", "fonts/readex-pro.woff2", "icons/ikon-180.png", "icons/ikon-192.png", "icons/ikon-512.png", "js/adhan.js", "js/alat.js", "js/app.js", "js/baca.js", "js/beranda.js", "js/bingkai.js", "js/bunyi.js", "js/dialog.js", "js/ingat.js", "js/kajian.js", "js/kerap.js", "js/kunci-kata.js", "js/kursus.js", "js/langit.js", "js/latihan.js", "js/mushaf.js", "js/nahwu.js", "js/perkata.js", "js/program.js", "js/quran.js", "js/suara.js", "js/tentang.js", "js/tes-pekan.js", "js/ukur.js", "js/ulangan.js" ];
-// Isi surat di luar Al-Fatihah dan Juz 30 disimpan saat suratnya pertama kali dibuka, jadi tidak semuanya diunduh di awal.
-const AWALAN_SURAT = 'dengar-paham-surat-', SURAT = AWALAN_SURAT + 'ca5435cfb1';
+const AWALAN = 'dengar-paham-aplikasi-', VERSI = AWALAN + 'ee7aa747ca';
+const ISI = [ "./", "style.css", "manifest.webmanifest", "data/ayat.js", "data/daftar-suara.js", "data/kajian.js", "data/kampus.js", "data/kata/kursus.js", "data/kata/nahwu.js", "data/kata/umum.js", "data/kerap.js", "data/kursus/bagian-1.js", "data/kursus/bagian-2.js", "data/kursus/bagian-3.js", "data/kursus/bagian-4.js", "data/kursus/bagian-5.js", "data/kursus/indeks.js", "data/kursus/lampiran.js", "data/kursus/pembuka.js", "data/kursus/sekarang.js", "data/kursus/suara.js", "data/nahwu/indeks.js", "data/nahwu/isi.js", "data/nahwu/lain.js", "data/percakapan.js", "data/quran.js", "data/suara.js", "data/surat.js", "data/versi.js", "fonts/amiri-quran.woff2", "fonts/el-messiri.woff2", "fonts/noto-naskh-arabic.woff2", "fonts/readex-pro-titik.woff2", "fonts/readex-pro.woff2", "icons/ikon-180.png", "icons/ikon-192.png", "icons/ikon-512.png", "js/adhan.js", "js/alat.js", "js/app.js", "js/baca.js", "js/beranda.js", "js/bingkai.js", "js/bunyi.js", "js/cari-arab.js", "js/cari-mesin.js", "js/cari.js", "js/dialog.js", "js/ingat.js", "js/kajian.js", "js/kerap.js", "js/kunci-kata.js", "js/kursus.js", "js/langit.js", "js/latihan.js", "js/mushaf.js", "js/nahwu.js", "js/perkata.js", "js/program.js", "js/quran.js", "js/suara.js", "js/tentang.js", "js/tes-pekan.js", "js/ukur.js", "js/ulangan.js" ];
+// Isi surat di luar Al-Fatihah dan Juz 30, dan bahan pencarian ayat, disimpan saat pertama kali dibuka, jadi tidak semuanya diunduh di awal.
+const AWALAN_SURAT = 'dengar-paham-surat-', SURAT = AWALAN_SURAT + '9cb315ac6a';
 const AKAR = new URL('./', self.location).pathname, BERKAS = new Set(ISI.map(u => new URL(u, self.location).pathname));
 // Aplikasi lain di alamat yang sama bisa menghapus simpanan ini, jadi yang hilang diisi lagi saat ada internet.
 let mengisi = null;
@@ -40,7 +40,7 @@ self.addEventListener('message', e => {
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url), halaman = u.pathname === AKAR || u.pathname === AKAR + 'index.html';
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  if (u.pathname.startsWith(AKAR + 'data/surat/')) {
+  if (u.pathname.startsWith(AKAR + 'data/surat/') || u.pathname.startsWith(AKAR + 'data/cari/')) {
     e.respondWith((async () => { const c = await caches.open(SURAT), ada = await c.match(e.request, { ignoreSearch: true }); if (ada) return ada; const r = await fetch(e.request); if (r.ok) { const s = r.clone(); e.waitUntil(c.put(u.origin + u.pathname, s).catch(() => {})); } return r; })());
     return;
   }

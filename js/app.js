@@ -1,7 +1,8 @@
 // Penggerak aplikasi: halaman, waktu latihan, dan pemasangan
-import { app, $, $$, S, simpan, ik, mulaiSimpanan, tambahWaktu, FOKUS } from './alat.js';
+import { app, $, $$, S, simpan, ik, mulaiSimpanan, tambahWaktu, FOKUS, asal } from './alat.js';
 import { petaKata, layarQuran, layarSurat, layarAyat, layarTes, layarSimak, layarSalat } from './quran.js';
 import { layarBaca, layarSuratLain } from './baca.js';
+import { layarCari } from './cari.js';
 import { layarPercakapan, layarKampus, layarTopik, layarDialog, layarPraktik, layarPengumuman } from './dialog.js';
 import { layarKajian, layarUngkapan, layarJadwal, layarTanya, layarVideo } from './kajian.js';
 import { layarBeranda, layarTarget, layarUjian, layarLangit, layarAtur, layarSumber, detakBeranda } from './beranda.js';
@@ -39,7 +40,7 @@ function buka() {
     quran: () => (layarQuran(), 'quran'), surat: () => buatSurat(() => suratPokok(s) ? layarSurat(s) : layarSuratLain(s)), ayat: () => buatSurat(() => layarAyat(s, Math.min(Math.max(1, +b[0] || 1), infoSurat(s).ayat))), baca: () => buatSurat(() => layarBaca(s, b[0])),
     simak: () => buatSurat(() => layarSimak(s, b[0])), tes: () => a === 'semua' ? (layarTes('semua', b[0]), 'quran') : buatSurat(() => layarTes(s, b[0])), ulang: () => (layarUlangan(), 'quran'), salat: () => (layarSalat(), 'quran'),
     percakapan: () => (layarPercakapan(), 'percakapan'), topik: () => (layarTopik(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'), dialog: () => (layarDialog(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'), praktik: () => (layarPraktik(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'),
-    pengumuman: () => (layarPengumuman(a), a), kajian: () => (layarKajian(), 'kajian'), ungkapan: () => (layarUngkapan(a), 'kajian'), jadwal: () => (layarJadwal(), 'kajian'), tanya: () => (layarTanya(), 'kajian'), video: () => (layarVideo(location.hash.slice(7)), 'kajian'),
+    pengumuman: () => (layarPengumuman(a), a), kajian: () => (layarKajian(), 'kajian'), ungkapan: () => (layarUngkapan(a), 'kajian'), jadwal: () => (layarJadwal(), 'kajian'), tanya: () => (layarTanya(), 'kajian'), video: () => (layarVideo(location.hash.slice(7)), 'kajian'), cari: () => (layarCari(location.hash.slice(6)), null),
     kursus: () => (layarKursus(), 'kursus'), pelajaran: () => (layarPelajaran(a, b), 'kursus'), pembuka: () => (layarPembuka(), 'kursus'), telinga: () => (layarTelinga(), 'kursus'), lampiran: () => (layarLampiran(a), 'kursus'), kamus: () => (layarKamus(), 'kursus'), sekarang: () => (layarSekarang(a), 'kursus'),
     kerap: () => (layarKerap(a), 'quran'), kata: () => (layarKata(a), 'quran'), katabaru: () => (layarKataBaru(a), 'quran'), ulangan: () => (layarUlangan(), 'quran'), bunyi: () => (layarBunyi(a), 'quran'), program: () => (layarProgram(), null), tespekan: () => (layarTesPekan(), 'quran'),
     nahwu: () => (layarNahwu(a, b), 'nahwu'), kampus: () => (layarKampus(), 'kampus'), target: () => (layarTarget(), null), ujian: () => (layarUjian(a), 'quran'), langit: () => (layarLangit(), null), atur: () => (layarAtur(), null), tentang: () => (layarTentang(), null), sumber: () => (layarSumber(), null)
@@ -50,7 +51,7 @@ function buka() {
   document.title = halaman === 'beranda' ? 'Dengar Paham' : `${$('h1')?.textContent || ''}, Dengar Paham`;
   if (utama && halaman !== 'beranda') lukis();
   app.className = `f-${fokus || 'quran'}`; void app.offsetWidth; app.classList.add('masuk');
-  scrollTo(0, 0); if (sudahBuka) $('h1')?.focus({ preventScroll: true }); sudahBuka = true;
+  if (h !== 'cari') scrollTo(0, 0); if (h !== 'cari' && h !== 'baca') asal.cari = ''; if (sudahBuka) ($('[data-fokus]') || $('h1'))?.focus({ preventScroll: true }); sudahBuka = true;
 }
 let sudahBuka = false;
 addEventListener('hashchange', buka);

@@ -70,6 +70,8 @@ const baku = t => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, '').re
 const arabPolos = t => t.replace(/[^\u0621-\u064a]/g, '').replace(/[أإآٱ]/g, 'ا');
 const KUNCI = SEMUA_SURAT.map(x => ({ penuh: baku(x.nama), inti: baku(x.nama.replace(/^A\w{1,2}-/, '')), lain: [NAMA_LAIN[x.no] || '', ...(NAMA_LAIN[x.no] || '').split(' ')].map(baku).filter(Boolean) }));
 const nilaiCocok = (y, k) => y.inti === k || y.penuh === k ? 0 : y.inti.startsWith(k) ? 1 : y.penuh.includes(k) ? 2 : y.lain.includes(k) ? 3 : y.lain.some(z => z.includes(k)) ? 4 : 9;
+// surat yang namanya sama atau berawalan sama dengan yang diketik, untuk halaman pencarian. pas: hanya yang benar-benar sama
+export function suratMirip(q, pas = false) { const k = baku(q.trim().replace(/^surah?t?\s+/i, '')); return k.length < 3 && !(pas && k) ? [] : KUNCI.map((y, i) => [nilaiCocok(y, k), i + 1]).filter(([x]) => x <= (pas ? 0 : k.length > 3 ? 3 : 1)).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[1]); }
 // hasil: { surat: [nomor, ...], ayat: [surat, ayat] atau null, juz: nomor atau null }
 export function cariSurat(q) {
   q = q.trim(); if (!q) return { surat: SEMUA_SURAT.map(x => x.no), ayat: null, juz: null };

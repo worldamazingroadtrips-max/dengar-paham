@@ -26,7 +26,8 @@ const IKON = {
   tukar: g('M5 8.500h12M13.500 5l3.500 3.500-3.500 3.500M19 15.500H7M10.500 12 7 15.500l3.500 3.500'), buku: g('M6 4.500h10.500A1.500 1.500 0 0 1 18 6v13.500H7.500A1.500 1.500 0 0 1 6 18zM6 18a1.500 1.500 0 0 1 1.500-1.500H18M9.500 8.500h5M9.500 12h3.500'), bintang: g('m12 4 2.300 5 5.400.6-4 3.700 1.100 5.400L12 16l-4.800 2.700 1.100-5.400-4-3.700 5.400-.6z'),
   jam: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/>' + g('M12 7.500V12l3 2'),
   buka: g('M9 5H5v14h14v-4M13 4.500h6.500V11M19 5l-8.500 8.500'),
-  kirim: g('M12 4v11M7.500 8.500 12 4l4.500 4.500M5 14v5.500h14V14')
+  kirim: g('M12 4v11M7.500 8.500 12 4l4.500 4.500M5 14v5.500h14V14'),
+  cari: '<circle cx="10.800" cy="10.800" r="6.300" fill="none" stroke="currentColor" stroke-width="2.200"/>' + g('m15.600 15.600 4.400 4.400', 2.4)
 };
 export const ik = (n, u = 24) => `<svg width="${u}" height="${u}" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
 
@@ -62,6 +63,7 @@ const bawaan = () => ({
   kalimat: {},                          // kalimat percakapan yang sudah dipraktikkan, kunci "dialog:baris"
   bunyi: {},                            // latihan telinga, per pasangan bunyi: nilai awal, latihan, dan nilai akhir
   ringkas: {},                          // hitungan terakhir 300 kata, supaya Beranda tidak perlu membuka datanya
+  cari: [],                             // pencarian terakhir di Al-Qur'an, paling banyak delapan
   program: {}                           // program 30 atau 90 hari: mulai, lama, tes pekanan, dan catatan harian
 });
 const gabung = (a, j) => { for (const k in a) if (j && j[k] !== undefined && j[k] !== null) a[k] = k === 'set' ? { ...a.set, ...j.set } : j[k]; return a; };
@@ -140,6 +142,8 @@ export async function bagikanTeks(judul, teks) {
   try { const f = new File([teks], `${judul.replace(/[^\w ]/g, '')}.txt`, { type: 'text/plain' }); if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: judul }); return ''; } } catch (e) { if (e.name === 'AbortError') return ''; }
   try { await navigator.clipboard.writeText(teks); return `${judul} sudah disalin. Tempel di WhatsApp.`; } catch { return 'Belum bisa menyalin di browser ini.'; }
 }
+// pencarian yang harus dituju tombol kembali di halaman baca, bila ayatnya dibuka dari hasil pencarian
+export const asal = { cari: '' };
 export const pergi = h => { if (location.hash === h) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = h; };
 
 /* ---------- potongan tampilan ---------- */

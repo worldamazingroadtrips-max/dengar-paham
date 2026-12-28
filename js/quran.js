@@ -6,7 +6,8 @@ import { qariId, qariSiap, suratNo, ayatDi, waktu, kataPada, pita, nyala, putarP
 import { kepalaFokus, panggung, gantiLaju, layarUsai, bilahNilai } from './bingkai.js';
 import { PASANGAN, bunyiLulus } from './bunyi.js';
 import { infoSurat, suratPokok, bagianSurat, potonganAyat } from './mushaf.js';
-import { daftarSemua, pasangCari, berikutBaca } from './baca.js';
+import { daftarSemua, pasangJuz, berikutBaca } from './baca.js';
+import { kolomCari, bukaCari } from './cari.js';
 
 const kunci = (s, n) => `${s}:${n}`;
 // tahap pertama: 22 surat untuk tiga bulan pertama. Sesudahnya: sisa surat Juz 30.
@@ -64,6 +65,7 @@ export function layarQuran() {
   const kata = semuaKataData.filter(k => no.has(k.s)), total = kata.length, kenal = kata.filter(dikenali()).length, ulang = kataUlang().length, paham = ini.reduce((j, x) => j + ayatPaham(x.no), 0), ayat = ini.reduce((j, x) => j + x.ayat.length, 0), b = berikutQuran(), telinga = bunyiLulus(), lagi = b ? null : berikutBaca();
   app.innerHTML = `${kepalaFokus('quran', 'Al-Qur\'an', 'Paham artinya langsung saat mendengar bacaan.')}
   <main class="wadah tumpuk">
+    ${kolomCari()}
     <p class="kabar">Surat bulan ${bl}: <b>${kenal}</b> dari ${total} kata sudah dikenali, <b>${paham}</b> dari ${ayat} ayat sudah dipahami tanpa teks.</p>
     ${bilahNilai(kenal / total)}
     <div class="aksi">${b ? `<a class="btn" href="${b.ke}">${{ baru: 'Latih', mulai: 'Lanjutkan', ulang: 'Ulangi', tes: 'Tes' }[b.kode]} ${b.nama}${b.kode === 'tes' ? '' : ` ayat ${b.n}`}</a>` : lagi ? `<a class="btn" href="${lagi.ke}">${lagi.nama}</a>` : ''}${ulang || Object.keys(S.kerap).length ? `<a class="btn kedua" href="#ulangan">Ulangan pintar</a>` : ''}</div>
@@ -77,8 +79,8 @@ export function layarQuran() {
     <p class="ingat">Arti per kata disusun Claude dan belum diperiksa ustadz. Terjemah tiap ayat dari Kementerian Agama RI. Bahasa Al-Qur'an adalah fusha. Untuk mengobrol, orang Saudi memakai logat daerahnya, yang ada di menu Percakapan dan Saudi Arabic Basic Course.</p>
   </main>`;
   if (S.terakhir.length && infoSurat(S.terakhir[0])) $('.dua-jalan').insertAdjacentHTML('beforebegin', lanjutBaca());
-  const isi = () => { const k = DAFTAR[S.set.daftar] ? S.set.daftar : 'juz30'; $('.daftar-surat').innerHTML = DAFTAR[k][1](); $$('.pilih-daftar button').forEach(e => e.setAttribute('aria-pressed', e.dataset.k === k)); if (k === 'semua') pasangCari(); };
-  isi(); pasangAksi({ daftar(el) { S.set.daftar = el.dataset.k; simpan(); isi(); } });
+  const isi = () => { const k = DAFTAR[S.set.daftar] ? S.set.daftar : 'juz30'; $('.daftar-surat').innerHTML = DAFTAR[k][1](); $$('.pilih-daftar button').forEach(e => e.setAttribute('aria-pressed', e.dataset.k === k)); if (k === 'semua') pasangJuz(); };
+  isi(); pasangAksi({ cari: bukaCari, daftar(el) { S.set.daftar = el.dataset.k; simpan(); isi(); } });
 }
 
 const lanjutBaca = () => { const [s, b] = S.terakhir, x = infoSurat(s); return `<a class="simak lanjut-baca" href="#baca-${s}-${b}">${ik('buku', 30)}<span><b>Lanjutkan membaca ${x.nama}</b><small>${x.bagian > 1 ? `Bagian ${b} dari ${x.bagian}` : `${x.ayat} ayat`}, dengan arti tiap kata</small></span></a>`; };
