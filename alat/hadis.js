@@ -71,6 +71,12 @@ const kerja = {
     for (const [k, a, b] of potongan) { const pcm = await potong(B, a, b - a, 16000), r = await dengar(pcm); (hasil[k] = hasil[k] || []).push(...r.map(([s, x, y]) => [s.trim(), +(a + x).toFixed(2), +(a + (y ?? b - a)).toFixed(2)])); tulis(`${a.toFixed(1)}: ` + r.map(x => x[0].trim() + '@' + (a + x[1]).toFixed(1)).join(' ')); }
     for (const k in hasil) S[k] = [S[k][0], hasil[k]]; localStorage.setItem(`alat-ucap-${q}-${MODEL}`, JSON.stringify(S));
   },
+  // pohon tema HadeethEnc dalam bahasa Indonesia: nomor.induk judul (jumlah)
+  async kategori() {
+    const D = await (await fetch('https://hadeethenc.com/api/v1/categories/list/?language=id')).json(), anak = {}; for (const k of D) (anak[k.parent_id || 0] = anak[k.parent_id || 0] || []).push(k);
+    tulis(`${D.length} tema`); const sampai = +P.get('d') || 3, min = +P.get('n') || 1, jalan = (i, d) => (anak[i] || []).map(k => (+k.hadeeths_count >= min ? `${d}.${k.id} ${k.title} (${k.hadeeths_count})` : '') + (d < sampai ? ' ' + jalan(k.id, d + 1) : '')).filter(x => x.trim()).join(' ');
+    for (const k of anak[0]) tulis(`# ${k.id} ${k.title} ` + jalan(k.id, 2));
+  },
   async penggal() {
     const H = await susunPenggal(P.get('q')), rinci = P.get('rinci');
     for (const h of H) { if (h.gagal) { tulis(`${h.no} GAGAL`); continue; } const o = h.X[0][0]; tulis(`${h.no}:${o.toFixed(2)}:${h.X.map(([a, b]) => `${Math.round((a - o) * 100)}-${Math.round((b - o) * 100)}`).join(',')}` + (rinci ? ` | tanpa jeda ${h.ragu.join(',')} | periksa ${h.salah.join(' ')}` : '')); }
