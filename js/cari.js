@@ -58,7 +58,7 @@ const isiArab = h => { const T = h.tanda ? new Map(h.tanda.map(i => [i, 0])) : M
 const isiTerjemah = h => cuplikTeks(I.teks[h.v], h.u ? tandaTerjemah(I, h) : tandaDariArab(h.v, h.tanda), H.jenis === 'ayat' ? 9999 : 300);
 function kartu(h) {
   const [s, n] = ayatKe(h.v), ke = `#baca-${s}-a${n}`;
-  return `<section class="ayat-baca temuan" data-v="${h.v}"><div class="atas-ayat"><button type="button" class="putar-temuan" data-aksi="dengar" data-v="${h.v}" aria-label="Dengar ${esc(namaAyat(s, n))}"><span class="bulat-kecil">${ik('putar', 20)}</span></button><a class="nama" href="${ke}"><b>${infoSurat(s).nama} ayat ${n}</b><small>Juz ${juzDari(s, n)}</small></a><a class="tautan" href="${ke}" aria-label="Buka ${esc(namaAyat(s, n))}">Buka</a></div>
+  return `<section class="ayat-baca temuan" data-v="${h.v}"><div class="atas-ayat"><button type="button" class="putar-temuan" data-aksi="dengar" data-v="${h.v}" aria-pressed="false" aria-label="Dengar ${esc(namaAyat(s, n))}"><span class="bulat-kecil">${ik('putar', 20)}${ik('henti', 20)}</span></button><a class="nama" href="${ke}"><b>${infoSurat(s).nama} ayat ${n}</b><small>Juz ${juzDari(s, n)}</small></a><a class="tautan" href="${ke}" aria-label="Buka ${esc(namaAyat(s, n))}">Buka</a></div>
     <p class="ar${R ? '' : ' menunggu'}" lang="ar" dir="rtl">${R ? isiArab(h) : ''}</p><p class="terjemah">${isiTerjemah(h)}</p>${catatanCocok(h)}</section>`;
 }
 // tulisan Arab menyusul bila berkasnya baru selesai diambil
@@ -179,7 +179,7 @@ export function layarCari(kode = '') {
     bersihkan() { isi(''); kotak.focus(); }, contoh(el) { isi(el.dataset.q); ingat(el.dataset.q); scrollTo(0, 0); }, lupakan() { S.cari = []; simpan(); gambarKosong(); }, ulang: () => cari(K.q),
     saring(el) { K.saring = !K.saring; $('.saring-cari').hidden = !K.saring; el.setAttribute('aria-expanded', K.saring); }, semuaTempat() { K.lingkup = ''; cari(K.q); },
     kelompok(el) { K.mode = el.dataset.k; K.tampil = LANGKAH; if (sedangMain()) berhenti(); gambarDaftar(); }, lagi() { const n = K.tampil; K.tampil += LANGKAH; gambarDaftar(); $$('.temuan .nama')[n]?.focus({ preventScroll: true }); },
-    dengar(el) { const e = el.closest('.temuan'), v = +el.dataset.v; ingat(K.q); if (e.classList.contains('berbunyi')) return berhenti(); mainkan(siapkanAyat(S.set.qari, ...ayatKe(v)), {}); $$('.berbunyi').forEach(x => x.classList.remove('berbunyi')); e.classList.add('berbunyi'); }
+    dengar(el) { const e = el.closest('.temuan'), v = +el.dataset.v; ingat(K.q); if (e.classList.contains('berbunyi')) return berhenti(); mainkan(siapkanAyat(S.set.qari, ...ayatKe(v)), {}); e.classList.add('berbunyi'); el.setAttribute('aria-pressed', 'true'); }
   });
   // sebelum pindah ke ayat, tempat ini diingat
   $('main').addEventListener('click', e => { const a = e.target.closest('a[href^="#baca-"], a[href^="#surat-"]'); if (a) { K.y = scrollY; asal.cari = location.hash; ingat(K.q); } }, true);

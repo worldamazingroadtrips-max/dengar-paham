@@ -80,7 +80,7 @@ function tandai(mode) {
     b.setAttribute('aria-label', main ? 'Hentikan suara' : 'Putar suara');
     b.setAttribute('aria-busy', mode === 'muat');
   }
-  if (!main) for (const b of app.querySelectorAll('.berbunyi')) b.classList.remove('berbunyi');
+  if (!main) for (const b of app.querySelectorAll('.berbunyi')) { b.classList.remove('berbunyi'); b.querySelector('.putar-temuan')?.setAttribute('aria-pressed', 'false'); }
 }
 export function galat(pesan) { const g = $('.galat'); if (g) { g.textContent = pesan || ''; g.hidden = !pesan; } }
 export function berhenti() {
