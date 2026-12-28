@@ -68,6 +68,21 @@ function ambil(kunci, alamat, wadah, simpanSendiri, olah) {
   }
   return siap.get(kunci);
 }
+// Sepotong rekaman panjang, misalnya satu hadis dari rekaman 50 menit: hanya bita yang perlu yang diambil. nama = alamat tiruan untuk simpanannya di HP.
+export async function ambilPotongan(alamat, dari, sampai) {
+  const c = new AbortController(), j = setTimeout(() => c.abort(), 25000);
+  try { const r = await fetch(alamat, { signal: c.signal, headers: { Range: `bytes=${dari}-${sampai}` } }); if (r.status !== 206) { c.abort(); throw new Error('situsnya tidak memberi potongan'); } return await r.arrayBuffer(); } finally { clearTimeout(j); }
+}
+export function siapkanPotongan(nama, alamat, dari, sampai) {
+  if (!siap.has(nama)) {
+    const janji = (async () => {
+      let b = null; try { const r = await (await caches.open(WADAH)).match(nama); if (r) b = await r.arrayBuffer(); } catch {}
+      return URL.createObjectURL(new Blob([b || await ambilPotongan(alamat, dari, sampai)], { type: 'audio/mpeg' }));
+    })();
+    siap.set(nama, janji); janji.catch(() => siap.delete(nama));
+  }
+  return siap.get(nama);
+}
 // Al-Husary memberi jeda di tengah ayat supaya bisa ditirukan. Di luar Juz 30 jedanya diukur dari rekamannya di sini, supaya kata yang menyala tepat.
 const ukur = (kunci, b) => b.byteLength > 5e6 ? null : Promise.race([ukurBunyi(b.slice(0)).then(U => { if (U) { ukuran.set(kunci, U); hitungan.delete(kunci); } }).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
 export const siapkanAyat = (id, s, n) => { const k = `${id}:${s}:${n}`, perlu = id === 'husary' && !WAKTU[id][s] && !contoh?.WAKTU_KERAP[id][`${s}:${n}`]; return ambil(k, alamatAyat(qariId(id), s, n), WADAH, false, perlu && !ukuran.has(k) ? b => ukur(k, b) : null); };
@@ -92,7 +107,7 @@ export function berhenti() {
 let bicara = null;
 export const sedangMain = () => cekWaktu !== null || bicara !== null || $('.putar')?.getAttribute('aria-busy') === 'true';
 
-// opsi: { dari, sampai, laju, tiap, selesai, gagal }, atau fungsi yang dipanggil sesudah rekamannya siap dengan panjang rekaman itu
+// opsi: { dari, sampai, laju, tiap, selesai, gagal, wajib }, atau fungsi yang dipanggil sesudah rekamannya siap dengan panjang rekaman itu
 export async function mainkan(janjiUrl, opsi = {}) {
   berhenti(); galat('');
   const s = sesi, nanti = typeof opsi === 'function'; let o = nanti ? {} : opsi; tandai('muat');
@@ -104,7 +119,10 @@ export async function mainkan(janjiUrl, opsi = {}) {
       if (s !== sesi) return;
     }
     if (nanti) o = opsi((audio.duration || 0) * 1000);
+    if (o.wajib && audio.readyState < 1) { await Promise.race([new Promise((ya, tidak) => { audio.onloadedmetadata = ya; audio.onerror = tidak; }), new Promise(r => setTimeout(r, 20000))]); if (s !== sesi) return; }
     audio.playbackRate = o.laju || S.set.laju; audio.currentTime = (o.dari || 0) / 1000;
+    // wajib: rekaman panjang yang diputar langsung dari situsnya. Kalau tidak bisa melompat ke bagiannya, lebih baik gagal daripada membunyikan bagian lain.
+    if (o.wajib) { const r = audio.seekable; if (!r.length || r.end(r.length - 1) * 1000 < o.dari) throw new Error('tidak bisa melompat ke bagiannya'); }
     await audio.play();
   } catch (e) {
     if (s !== sesi || e?.name === 'AbortError') return;

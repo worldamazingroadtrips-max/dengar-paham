@@ -8,6 +8,7 @@ import { layarKajian, layarUngkapan, layarJadwal, layarTanya, layarVideo } from 
 import { layarBeranda, layarTarget, layarUjian, layarLangit, layarAtur, layarSumber, detakBeranda } from './beranda.js';
 import { layarKursus, layarPelajaran, layarPembuka, layarTelinga, layarLampiran, layarKamus, layarSekarang } from './kursus.js';
 import { layarNahwu } from './nahwu.js';
+import { layarHadits, layarSatuHadis } from './hadits.js';
 import { layarKerap, layarKata, layarKataBaru } from './kerap.js';
 import { layarUlangan } from './ulangan.js';
 import { layarBunyi } from './bunyi.js';
@@ -24,7 +25,7 @@ import { denganIsi } from './latihan.js';
 mulaiSimpanan(petaKata);
 
 const ada = s => /^\d+$/.test(s) && !!infoSurat(+s), nav = document.querySelector('.nav');
-const UTAMA = ['beranda', 'quran', 'percakapan', 'kajian', 'kampus', 'kursus'];
+const UTAMA = ['beranda', 'quran', 'hadits', 'percakapan', 'kajian', 'kampus', 'kursus'];
 $$('a', nav).forEach((a, i) => a.insertAdjacentHTML('afterbegin', ik(UTAMA[i], 25)));
 let halaman = 'beranda', fokus = null;
 function buka() {
@@ -42,6 +43,7 @@ function buka() {
     percakapan: () => (layarPercakapan(), 'percakapan'), topik: () => (layarTopik(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'), dialog: () => (layarDialog(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'), praktik: () => (layarPraktik(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'),
     pengumuman: () => (layarPengumuman(a), a), kajian: () => (layarKajian(), 'kajian'), ungkapan: () => (layarUngkapan(a), 'kajian'), jadwal: () => (layarJadwal(), 'kajian'), tanya: () => (layarTanya(), 'kajian'), video: () => (layarVideo(location.hash.slice(7)), 'kajian'), cari: () => (layarCari(location.hash.slice(6)), null),
     kursus: () => (layarKursus(), 'kursus'), pelajaran: () => (layarPelajaran(a, b), 'kursus'), pembuka: () => (layarPembuka(), 'kursus'), telinga: () => (layarTelinga(), 'kursus'), lampiran: () => (layarLampiran(a), 'kursus'), kamus: () => (layarKamus(), 'kursus'), sekarang: () => (layarSekarang(a), 'kursus'),
+    hadits: () => (layarHadits(), 'hadits'), hadis: () => (layarSatuHadis(a, b), 'hadits'),
     kerap: () => (layarKerap(a), 'quran'), kata: () => (layarKata(a), 'quran'), katabaru: () => (layarKataBaru(a), 'quran'), ulangan: () => (layarUlangan(), 'quran'), bunyi: () => (layarBunyi(a), 'quran'), program: () => (layarProgram(), null), tespekan: () => (layarTesPekan(), 'quran'),
     nahwu: () => (layarNahwu(a, b), 'nahwu'), kampus: () => (layarKampus(), 'kampus'), target: () => (layarTarget(), null), ujian: () => (layarUjian(a), 'quran'), langit: () => (layarLangit(), null), atur: () => (layarAtur(), null), tentang: () => (layarTentang(), null), sumber: () => (layarSumber(), null)
   };
@@ -64,8 +66,8 @@ buka(); mulaiLangit();
 
 /* waktu latihan: dihitung saat halaman latihan terbuka dan masih dipakai atau berbunyi */
 let sentuh = Date.now(); for (const k of ['pointerdown', 'keydown', 'scroll']) addEventListener(k, () => { sentuh = Date.now(); }, { passive: true });
-// latihan di Saudi Arabic Basic Course masuk porsi Percakapan, Nahwu dasar masuk porsi Kampus
-setInterval(() => { const f = { kursus: 'percakapan', nahwu: 'kampus' }[fokus] || fokus; if (sedangMain()) sentuh = Date.now(); if (FOKUS[f] && !UTAMA.includes(halaman) && document.visibilityState === 'visible' && (Date.now() - sentuh < 60000 || $('iframe.video'))) tambahWaktu(f, 5); }, 5000);
+// latihan di Saudi Arabic Basic Course masuk porsi Percakapan, Nahwu dasar masuk porsi Kampus, Al-Hadits masuk porsi Kajian
+setInterval(() => { const f = { kursus: 'percakapan', nahwu: 'kampus', hadits: 'kajian' }[fokus] || fokus; if (sedangMain()) sentuh = Date.now(); if (FOKUS[f] && !UTAMA.includes(halaman) && document.visibilityState === 'visible' && (Date.now() - sentuh < 60000 || $('iframe.video'))) tambahWaktu(f, 5); }, 5000);
 
 // suara lama diganti suara baru di versi 5.2, jadi simpanannya di HP dihapus supaya tidak memakan tempat
 if (S.set.simpan.includes('asli')) { S.set.simpan = S.set.simpan.filter(x => x !== 'asli'); simpan(); }

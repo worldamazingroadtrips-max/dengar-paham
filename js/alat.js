@@ -17,6 +17,7 @@ const IKON = {
   // enam halaman utama
   beranda: g('M3.500 19.500c4-3.300 13-3.300 17 0M12 17V9m0 0c-1.200-2.600-3.700-3.300-5.500-2.400M12 9c1.200-2.600 3.700-3.300 5.500-2.400M12 9c-2.300-.6-4.300.6-5 2.600M12 9c2.300-.6 4.300.6 5 2.600M12 9c-.3-2 .2-3.700 0-5', 1.8),
   quran: g('M12 7.500C10 5.800 7 5.300 3.500 5.700V15c3.500-.4 6.500.1 8.500 1.800 2-1.700 5-2.200 8.500-1.800V5.700C17 5.300 14 5.800 12 7.500zm0 0v9.300M7.500 19.500l4.500-2.700 4.500 2.700', 1.8),
+  hadits: g('M5 5.500h2.800V19H5zM7.800 7.200h3V19h-3zM10.800 5h2.700v14h-2.700zM14.200 6.700l2.800-.8 3.300 12.300-2.800.8zM3.500 19h17', 1.700),
   percakapan: g('M4 6.500h10.500v7H9L5.800 16v-2.500H4zM17.500 9.500H20v7h-1.800V19L15 16.500h-4', 1.8),
   kajian: '<circle cx="12" cy="6.500" r="2.300" fill="currentColor"/><circle cx="4.600" cy="11.500" r="1.700" fill="currentColor"/><circle cx="19.400" cy="11.500" r="1.700" fill="currentColor"/><circle cx="6.800" cy="16.500" r="1.700" fill="currentColor"/><circle cx="17.200" cy="16.500" r="1.700" fill="currentColor"/><circle cx="12" cy="18.500" r="1.700" fill="currentColor"/>',
   kampus: g('M4 20V10c0-3.800 3.400-6.500 8-6.500s8 2.700 8 6.500v10M4 20h16M8.500 20v-6.500a3.500 3.500 0 0 1 7 0V20', 1.8),
@@ -48,7 +49,7 @@ export const FOKUS = {
 /* ---------- kemajuan, disimpan di HP ini saja ---------- */
 const KUNCI = 'dengar-paham-v2', LAMA = 'dengar-paham-v1';
 const bawaan = () => ({
-  set: { qari: 'husary', laju: 1, arti: true, ayat: true, tema: 'langit', menit: 60, metode: 'auto', lihat: 'arti', perkata: true, jawab: 'lisan', simpan: [], simpanSurat: [], terjemah: true, terus: false },
+  set: { qari: 'husary', laju: 1, arti: true, ayat: true, tema: 'langit', menit: 60, metode: 'auto', lihat: 'arti', perkata: true, jawab: 'lisan', simpan: [], simpanSurat: [], simpanHadis: [], pembaca: 'd', terjemah: true, terus: false },
   mulai: '', lok: null, cuaca: null,
   latih: {}, paham: {}, ulang: {},      // per ayat, kunci "surat:ayat"
   potong: {},                           // ayat panjang yang sedang dilatih sepotong-sepotong: potongan berikutnya
@@ -58,6 +59,8 @@ const bawaan = () => ({
   dialog: {}, ungkapan: {}, dengar: {}, // dialog: nilai terbaik; ungkapan: kotak; dengar: latihan pendek yang lulus
   video: {}, hari: {}, ujian: {},
   kursus: {},                           // Saudi Arabic Basic Course, per nomor pelajaran: langkah yang dibuka dan nilai terbaik
+  hadits: {},                           // Al-Hadits, per nomor hadis: nilai latihan terbaik (b) dan berapa kali selesai didengar (d)
+  katahadits: {},                       // kata dari hadis, kunci "nomor hadis:nomor kata": catatan ulangan pintar
   nahwu: {},                            // Nahwu dasar, per nomor pelajaran: nilai latihan terbaik
   kerap: {},                            // 300 kata tersering, per nomor kata: catatan ulangan pintar
   kalimat: {},                          // kalimat percakapan yang sudah dipraktikkan, kunci "dialog:baris"
@@ -91,9 +94,9 @@ export const cadangan = () => JSON.stringify({ aplikasi: 'dengar-paham', versi: 
 export function pulihkan(teks) {
   let j; try { j = JSON.parse(teks); } catch { return false; }
   if (j?.aplikasi !== 'dengar-paham' || typeof j.isi !== 'object' || !j.isi) return false;
-  const { lok, cuaca } = S, simpanan = S.set.simpan, awal = bawaan();
+  const { lok, cuaca } = S, { simpan: simpanan, simpanSurat, simpanHadis } = S.set, awal = bawaan();
   for (const k in awal) if (j.isi[k] && typeof j.isi[k] !== typeof (awal[k] ?? {})) return false;
-  S = gabung(awal, j.isi); Object.assign(S, { lok, cuaca }); S.set.simpan = simpanan; simpan(); return true;
+  S = gabung(awal, j.isi); Object.assign(S, { lok, cuaca }); Object.assign(S.set, { simpan: simpanan, simpanSurat, simpanHadis }); simpan(); return true;
 }
 export function hapusSemua() { const { set, lok, cuaca } = S; S = bawaan(); Object.assign(S, { set, lok, cuaca }); simpan(); try { localStorage.removeItem(LAMA); } catch {} }
 

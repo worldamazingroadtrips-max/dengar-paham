@@ -4,20 +4,21 @@ Aplikasi belajar bahasa Arab dengan mendengar dan menjawab. Gratis, tanpa akun, 
 
 **Buka aplikasinya:** https://worldamazingroadtrips-max.github.io/dengar-paham/
 
-Isinya enam bagian:
+Isinya tujuh bagian:
 
 1. **Al-Qur'an**: memahami bacaan dengan mendengar. Semua 114 surat, dimulai dari Al-Fatihah dan Juz 30, dengan arti di bawah tiap kata, terjemah Kementerian Agama, dan enam qari. Surat panjang dibagi menjadi bagian pendek. Ayat bisa dicari dengan satu kata, beberapa kata, kalimat bebas, tulisan Arab, atau bunyi bacaannya.
-2. **Percakapan**: keadaan sehari-hari saat umrah dan haji di Arab Saudi.
-3. **Kajian**: ungkapan, pertanyaan, dan jadwal di halaqah.
-4. **Kampus**: percakapan di kampus Arab Saudi, dalam fusha. Asrama, kantin, dan teman sekelas juga punya versi logat.
-5. **Saudi Arabic Basic Course**: 50 pelajaran logat Hijaz dari buku Foreign Service Institute (1975), ditulis ulang dalam bahasa Indonesia, dengan percakapan, kata baru, latihan ganti kata, penjelasan, praktik, uji, kamus, dan lampiran. Halaman **Zaman sekarang** berisi kata yang berubah sejak 1975 dan beda Jeddah dengan Riyadh.
-6. **Nahwu dasar**: tata bahasa fusha dalam 15 pelajaran pendek, dengan contoh ayat yang dibacakan qari, kekeliruan yang sering terjadi, dan latihan. Ada juga halaman angka, beda fusha dengan logat, standar dan ejaan bahasa Arab, serta ujian Hamzah. Dibuka dari Beranda, Al-Qur'an, Kajian, atau Kampus.
+2. **Al-Hadits**: 39 hadis pilihan Imam an-Nawawi dari Kutubus Sittah, dibacakan orang asli per penggal, dengan arti di bawah tiap kata, terjemah, derajat, nomor di kitabnya, latihan, dan tes. Lalu 2.159 hadis lain dari enam kitab yang bisa dijelajahi menurut tema dan kitab, atau dicari. Ada juga halaman tentang enam kitab dan arti istilah seperti sahih dan hasan.
+3. **Percakapan**: keadaan sehari-hari saat umrah dan haji di Arab Saudi.
+4. **Kajian**: ungkapan, pertanyaan, dan jadwal di halaqah.
+5. **Kampus**: percakapan di kampus Arab Saudi, dalam fusha. Asrama, kantin, dan teman sekelas juga punya versi logat.
+6. **Saudi Arabic Basic Course**: 50 pelajaran logat Hijaz dari buku Foreign Service Institute (1975), ditulis ulang dalam bahasa Indonesia, dengan percakapan, kata baru, latihan ganti kata, penjelasan, praktik, uji, kamus, dan lampiran. Halaman **Zaman sekarang** berisi kata yang berubah sejak 1975 dan beda Jeddah dengan Riyadh.
+7. **Nahwu dasar**: tata bahasa fusha dalam 15 pelajaran pendek, dengan contoh ayat yang dibacakan qari, kekeliruan yang sering terjadi, dan latihan. Ada juga halaman angka, beda fusha dengan logat, standar dan ejaan bahasa Arab, serta ujian Hamzah. Dibuka dari Beranda, Al-Qur'an, Kajian, atau Kampus.
 
 Empat alat memakai bahan dari semua bagian itu:
 
 - **Program 30 dan 90 hari**: target angka, daftar latihan tiap hari yang menyesuaikan diri, posisi terhadap rencana, dan tes setiap pekan. Dibuka dari Beranda.
 - **300 kata tersering di Al-Qur'an**: kata dasar yang membentuk sekitar 75% kata di Al-Qur'an, dengan contoh ayat yang dibacakan enam qari dan peta tujuh surat yang makin terang.
-- **Ulangan pintar**: satu antrean harian untuk kata, ungkapan, dan kalimat. Yang sulit lebih sering ditanyakan, yang mudah makin jarang.
+- **Ulangan pintar**: satu antrean harian untuk kata, kata dari hadis, ungkapan, dan kalimat. Yang sulit lebih sering ditanyakan, yang mudah makin jarang.
 - **Latihan telinga**: delapan pasang bunyi mirip. Dua qari dan sebagian kata disimpan khusus untuk tes, supaya yang diukur telinga, bukan hafalan.
 
 Targetnya perkiraan. Tidak ada cara yang terbukti untuk lancar bahasa Arab dalam 30 hari.
@@ -35,9 +36,9 @@ Kemajuan belajar tersimpan di HP dan alamat ini saja. Sebelum pindah HP atau pin
 
 ## Yang belum diperiksa manusia
 
-Teks ayat dan terjemahnya berasal dari Kementerian Agama RI dan tidak diubah. Arti per kata, arti 300 kata tersering, percakapan, ungkapan kajian, percakapan kampus, pelajaran Nahwu dasar, serta tulisan Arab dan terjemahan di Saudi Arabic Basic Course disusun oleh AI (Claude) dan **belum diperiksa ustadz atau penutur asli**. Daftarnya bisa dikirim dari halaman "Sumber dan lembar periksa" di aplikasi.
+Teks ayat dan terjemahnya berasal dari Kementerian Agama RI dan tidak diubah. Teks hadis, terjemah, derajat, dan penjelasannya berasal dari HadeethEnc.com dan juga tidak diubah. Arti per kata (ayat dan hadis), ringkasan tentang Kutubus Sittah, arti 300 kata tersering, percakapan, ungkapan kajian, percakapan kampus, pelajaran Nahwu dasar, serta tulisan Arab dan terjemahan di Saudi Arabic Basic Course disusun oleh AI (Claude) dan **belum diperiksa ustadz atau penutur asli**. Daftarnya bisa dikirim dari halaman "Sumber dan lembar periksa" di aplikasi.
 
-Aplikasi ini melatih telinga dan bahasa. Pertanyaan hukum agama tanyakan kepada ustadz.
+Aplikasi ini melatih telinga dan bahasa. Pertanyaan hukum agama tanyakan kepada ustadz. Satu hadis tidak cukup untuk menyimpulkan hukum sendiri.
 
 ## Sumber
 
@@ -48,6 +49,9 @@ Aplikasi ini melatih telinga dan bahasa. Pertanyaan hukum agama tanyakan kepada 
 | Waktu tiap kata | [quran-word-timings](https://github.com/muslimappuz/quran-word-timings), CC BY 4.0, disesuaikan dengan awal dan ujung bunyi tiap rekaman |
 | Arti per kata | Al-Fatihah, Juz 30, dan ayat contoh ditulis Claude satu per satu. Untuk 76 surat lain, Claude menulis arti sekitar 4.500 kata dasar, lalu program menyusunnya menurut [Quranic Arabic Corpus](http://corpus.quran.com/) versi 0.4 karya Kais Dukes, lisensi GNU, dan memilih arti yang cocok dengan terjemah Kementerian Agama. Belum diperiksa ustadz |
 | Pencarian ayat | Teks dan terjemah yang sama dengan halaman surat. Kata dasar bahasa Indonesia dihitung dengan [PySastrawi](https://github.com/har07/PySastrawi), lisensi MIT, lalu dikoreksi. Kamus kata dasarnya berasal dari Kateglo, lisensi CC BY-NC-SA 3.0, dan daftar kata dasar di `data/cari/kamus.js` ikut lisensi itu. Daftar kata yang tidak perlu dibetulkan dipilih dengan [wordfreq](https://github.com/rspeer/wordfreq), CC BY-SA 4.0. Akar kata Arab dari [Quranic Arabic Corpus](http://corpus.quran.com/) versi 0.4. Daftar ejaan lain, kata yang artinya dekat, dan nama bagian disusun Claude |
+| Teks, terjemah, derajat, dan penjelasan hadis | [HadeethEnc.com](https://hadeethenc.com/id/home), Ensiklopedia Hadis Nabi, tidak diubah. Teks 39 hadis pilihan disalin 29 Desember 2026. Hadis lain diambil langsung dari sana saat dibuka |
+| Bacaan hadis | Hamad ad-Duraihim dan Yasir al-Failakawi, rekaman resmi [IslamHouse.com](https://islamhouse.com/ar/audios/4458/), diputar langsung dari sana, tidak diunggah ulang di sini. Batas tiap penggal dicari program |
+| Nomor hadis di kitabnya | Dicocokkan dengan teks enam kitab di [OpenITI](https://github.com/OpenITI). Yang tidak cocok tidak dicantumkan |
 | Jumlah dan bentuk 300 kata tersering | Dihitung dari [Quranic Arabic Corpus](http://corpus.quran.com/) versi 0.4 karya Kais Dukes, lisensi GNU |
 | Jarak Ulangan pintar | Rumus FSRS-6 dan angka bawaannya dari [Open Spaced Repetition](https://github.com/open-spaced-repetition), lisensi MIT |
 | Isi menu Saudi Arabic Basic Course | Buku [Saudi Arabic Basic Course: Urban Hijazi Dialect](https://archive.org/details/Fsi-SaudiArabicBasicCourse-UrbanHijaziDialect-StudentText) karya Margaret K. Omar, Foreign Service Institute, 1975. Karya pemerintah Amerika Serikat, domain publik. Diringkas, diterjemahkan, dan ditambah latihan |
@@ -63,7 +67,7 @@ Aplikasi ini melatih telinga dan bahasa. Pertanyaan hukum agama tanyakan kepada 
 
 ## Untuk yang mengubah berkas
 
-Aplikasi ini berkas statis biasa, tidak perlu proses build. Isi Saudi Arabic Basic Course ada di `data/kursus/`, suaranya di `suara/kursus/`. Isi Nahwu dasar ada di `data/nahwu/`. Bahan pencarian ayat ada di `data/cari/`, mesinnya di `js/cari-mesin.js` dan `js/cari-arab.js`. Kalau isi `data/surat/` atau `data/quran.js` berubah, `data/cari/` harus ikut disusun ulang supaya teksnya tetap sama. Data 300 kata tersering ada di `data/kerap.js`, penghitung jarak ulangannya di `js/ingat.js`, dan target programnya di `js/program.js`. Arti per kata ada di `data/kata/`, dan kuncinya dihitung `js/kunci-kata.js` dari kalimat Arabnya. Kalimat yang diubah perlu arti per kata yang baru, kalau tidak, ia tampil tanpa arti per kata. Setiap kali ada berkas yang berubah:
+Aplikasi ini berkas statis biasa, tidak perlu proses build. Isi Saudi Arabic Basic Course ada di `data/kursus/`, suaranya di `suara/kursus/`. Isi Nahwu dasar ada di `data/nahwu/`. Data Al-Hadits ada di `data/hadis/`: `arbain.js` berisi 39 hadis pilihan, `indeks.js` berisi daftar untuk halaman Jelajahi. Teks, terjemah, dan derajat di sana harus tetap sama dengan HadeethEnc.com. Bahan pencarian ayat ada di `data/cari/`, mesinnya di `js/cari-mesin.js` dan `js/cari-arab.js`. Kalau isi `data/surat/` atau `data/quran.js` berubah, `data/cari/` harus ikut disusun ulang supaya teksnya tetap sama. Data 300 kata tersering ada di `data/kerap.js`, penghitung jarak ulangannya di `js/ingat.js`, dan target programnya di `js/program.js`. Arti per kata ada di `data/kata/`, dan kuncinya dihitung `js/kunci-kata.js` dari kalimat Arabnya. Kalimat yang diubah perlu arti per kata yang baru, kalau tidak, ia tampil tanpa arti per kata. Setiap kali ada berkas yang berubah:
 
 1. Tambahkan nomor dan catatan versi baru di baris paling atas `data/versi.js`.
 2. Salin isi yang sama ke `versi.json`. Berkas inilah yang dibaca aplikasi di HP untuk mengetahui ada versi baru.
