@@ -47,9 +47,12 @@ export const FOKUS = {
 /* ---------- kemajuan, disimpan di HP ini saja ---------- */
 const KUNCI = 'dengar-paham-v2', LAMA = 'dengar-paham-v1';
 const bawaan = () => ({
-  set: { qari: 'husary', laju: 1, arti: true, ayat: true, tema: 'langit', menit: 60, metode: 'auto', lihat: 'arti', perkata: true, jawab: 'lisan', simpan: [] },
+  set: { qari: 'husary', laju: 1, arti: true, ayat: true, tema: 'langit', menit: 60, metode: 'auto', lihat: 'arti', perkata: true, jawab: 'lisan', simpan: [], simpanSurat: [], terjemah: true, terus: false },
   mulai: '', lok: null, cuaca: null,
   latih: {}, paham: {}, ulang: {},      // per ayat, kunci "surat:ayat"
+  potong: {},                           // ayat panjang yang sedang dilatih sepotong-sepotong: potongan berikutnya
+  baca: {}, terakhir: [],               // baca: bagian yang sudah selesai dibaca per surat; terakhir: [surat, bagian]
+  asal: {},                             // kata dari surat di luar Juz 30 yang pernah diuji: [surat, ayat, kata, Arab, arti]
   kata: {},                             // per kelompok kata: { b, s, k: kotak, t: tanggal ulang }
   dialog: {}, ungkapan: {}, dengar: {}, // dialog: nilai terbaik; ungkapan: kotak; dengar: latihan pendek yang lulus
   video: {}, hari: {}, ujian: {},
@@ -132,6 +135,11 @@ app.addEventListener('click', e => {
   const el = e.target.closest('[data-aksi]');
   if (el && !el.disabled && A[el.dataset.aksi]) A[el.dataset.aksi](el);
 });
+// kirim teks sebagai berkas lewat WhatsApp dan lainnya. Kalau tidak bisa, teksnya disalin.
+export async function bagikanTeks(judul, teks) {
+  try { const f = new File([teks], `${judul.replace(/[^\w ]/g, '')}.txt`, { type: 'text/plain' }); if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: judul }); return ''; } } catch (e) { if (e.name === 'AbortError') return ''; }
+  try { await navigator.clipboard.writeText(teks); return `${judul} sudah disalin. Tempel di WhatsApp.`; } catch { return 'Belum bisa menyalin di browser ini.'; }
+}
 export const pergi = h => { if (location.hash === h) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = h; };
 
 /* ---------- potongan tampilan ---------- */

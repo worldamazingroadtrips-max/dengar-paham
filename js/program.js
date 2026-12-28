@@ -1,13 +1,12 @@
 // Program 30 dan 90 hari: target angka, daftar latihan tiap hari, posisi terhadap rencana, dan tes pekanan
 import { app, $, S, simpan, ik, kepala, pasangAksi, tanggal, hariKe, bulan } from './alat.js';
 import { selisih, tambahHari } from './ingat.js';
-import { SURAT } from '../data/quran.js';
 import { bilahNilai } from './bingkai.js';
 import { denganIsi } from './latihan.js';
 import { bukaKerap, hitungRingkas, cakupan, persen, JUMLAH_KERAP } from './kerap.js';
 import { jumlahUlangan, batasUlangan } from './ulangan.js';
 import { bunyiLulus, bunyiBerikut } from './bunyi.js';
-import { berikutQuran, ayatPaham, semuaAyat, suratSiapTes } from './quran.js';
+import { berikutQuran, jumlahPaham, semuaAyat, suratSiapTes } from './quran.js';
 import { SEMUA, lulusTopik, berikutDialog } from './dialog.js';
 import { berikutKajian, kenalUngkapan } from './kajian.js';
 import { nahwuLulus, kartuNahwu } from './nahwu.js';
@@ -15,7 +14,7 @@ import { nahwuLulus, kartuNahwu } from './nahwu.js';
 /* ---------- target angka ---------- */
 const UKUR = {
   kata: { nama: 'Kata tersering di Al-Qur\'an', n: () => S.ringkas.kenal || 0, ke: '#kerap', f: 'quran' },
-  ayat: { nama: 'Ayat yang dipahami tanpa teks', n: () => SURAT.reduce((j, x) => j + ayatPaham(x.no), 0), ke: '#quran', f: 'quran' },
+  ayat: { nama: 'Ayat yang dipahami tanpa teks', n: jumlahPaham, ke: '#quran', f: 'quran' },
   topik: { nama: 'Keadaan yang bisa dihadapi', n: () => SEMUA.filter(lulusTopik).length, ke: '#percakapan', f: 'percakapan' },
   ungkapan: { nama: 'Ungkapan kajian', n: () => kenalUngkapan(), ke: '#kajian', f: 'kajian' },
   bunyi: { nama: 'Pasangan bunyi mirip', n: () => bunyiLulus(), ke: '#bunyi', f: 'quran' },

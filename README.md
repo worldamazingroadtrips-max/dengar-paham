@@ -6,7 +6,7 @@ Aplikasi belajar bahasa Arab dengan mendengar dan menjawab. Gratis, tanpa akun, 
 
 Isinya enam bagian:
 
-1. **Al-Qur'an**: memahami bacaan dengan mendengar. Al-Fatihah dan Juz 30 lengkap, 38 surat, enam qari.
+1. **Al-Qur'an**: memahami bacaan dengan mendengar. Semua 114 surat, dimulai dari Al-Fatihah dan Juz 30, dengan arti di bawah tiap kata, terjemah Kementerian Agama, dan enam qari. Surat panjang dibagi menjadi bagian pendek.
 2. **Percakapan**: keadaan sehari-hari saat umrah dan haji di Arab Saudi.
 3. **Kajian**: ungkapan, pertanyaan, dan jadwal di halaqah.
 4. **Kampus**: percakapan di kampus Arab Saudi, dalam fusha. Asrama, kantin, dan teman sekelas juga punya versi logat.
@@ -46,6 +46,7 @@ Aplikasi ini melatih telinga dan bahasa. Pertanyaan hukum agama tanyakan kepada 
 | Teks ayat dan terjemah | Kementerian Agama RI lewat [QuranEnc.com](https://quranenc.com/), versi 1.0.1 |
 | Bacaan qari | Diputar langsung dari [Quran Foundation](https://quran.foundation/) dan EveryAyah.com, tidak diunggah ulang di sini |
 | Waktu tiap kata | [quran-word-timings](https://github.com/muslimappuz/quran-word-timings), CC BY 4.0, disesuaikan dengan awal dan ujung bunyi tiap rekaman |
+| Arti per kata | Al-Fatihah, Juz 30, dan ayat contoh ditulis Claude satu per satu. Untuk 76 surat lain, Claude menulis arti sekitar 4.500 kata dasar, lalu program menyusunnya menurut [Quranic Arabic Corpus](http://corpus.quran.com/) versi 0.4 karya Kais Dukes, lisensi GNU, dan memilih arti yang cocok dengan terjemah Kementerian Agama. Belum diperiksa ustadz |
 | Jumlah dan bentuk 300 kata tersering | Dihitung dari [Quranic Arabic Corpus](http://corpus.quran.com/) versi 0.4 karya Kais Dukes, lisensi GNU |
 | Jarak Ulangan pintar | Rumus FSRS-6 dan angka bawaannya dari [Open Spaced Repetition](https://github.com/open-spaced-repetition), lisensi MIT |
 | Isi menu Saudi Arabic Basic Course | Buku [Saudi Arabic Basic Course: Urban Hijazi Dialect](https://archive.org/details/Fsi-SaudiArabicBasicCourse-UrbanHijaziDialect-StudentText) karya Margaret K. Omar, Foreign Service Institute, 1975. Karya pemerintah Amerika Serikat, domain publik. Diringkas, diterjemahkan, dan ditambah latihan |

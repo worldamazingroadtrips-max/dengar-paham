@@ -1,6 +1,7 @@
 // Penggerak aplikasi: halaman, waktu latihan, dan pemasangan
 import { app, $, $$, S, simpan, ik, mulaiSimpanan, tambahWaktu, FOKUS } from './alat.js';
 import { petaKata, layarQuran, layarSurat, layarAyat, layarTes, layarSimak, layarSalat } from './quran.js';
+import { layarBaca, layarSuratLain } from './baca.js';
 import { layarPercakapan, layarKampus, layarTopik, layarDialog, layarPraktik, layarPengumuman } from './dialog.js';
 import { layarKajian, layarUngkapan, layarJadwal, layarTanya, layarVideo } from './kajian.js';
 import { layarBeranda, layarTarget, layarUjian, layarLangit, layarAtur, layarSumber, detakBeranda } from './beranda.js';
@@ -16,11 +17,12 @@ import { mulaiLangit, saatBerubah } from './langit.js';
 import { lukis } from './bingkai.js';
 import { pasangKata } from './perkata.js';
 import { berhenti, stopMikrofon, sedangMain, WADAH, WADAH_LAMA } from './suara.js';
-import { SURAT } from '../data/quran.js';
+import { suratNo, suratPokok, infoSurat, muatSurat } from './mushaf.js';
+import { denganIsi } from './latihan.js';
 
 mulaiSimpanan(petaKata);
 
-const ada = s => SURAT.some(x => x.no === +s), nav = document.querySelector('.nav');
+const ada = s => /^\d+$/.test(s) && !!infoSurat(+s), nav = document.querySelector('.nav');
 const UTAMA = ['beranda', 'quran', 'percakapan', 'kajian', 'kampus', 'kursus'];
 $$('a', nav).forEach((a, i) => a.insertAdjacentHTML('afterbegin', ik(UTAMA[i], 25)));
 let halaman = 'beranda', fokus = null;
@@ -31,9 +33,11 @@ function buka() {
   if (h === 'ayat' && b.length === 0) { b = [a]; a = '1'; } if (h === 'tes' && (!a || a === 'terlatih')) { b = a ? ['terlatih'] : []; a = '1'; } if (h === 'simak' && !a) a = '1'; if (h === 'suara') h = 'atur'; if (h === 'kata' && a === 'baru') { h = 'katabaru'; a = b[0]; } if (h === 'tes' && a === 'pekan') h = 'tespekan';
   const s = suratAda(a);
   function suratAda(x) { return ada(x) ? +x : 1; }
+  // Al-Fatihah dan Juz 30 langsung terbuka. Surat lain diambil dulu, lalu diingat selama aplikasi terbuka.
+  const buatSurat = f => { if (suratNo(s)) f(); else denganIsi('quran', infoSurat(s).nama, '#quran', muatSurat(s), f); return 'quran'; };
   const L = {
-    quran: () => (layarQuran(), 'quran'), surat: () => (layarSurat(s), 'quran'), ayat: () => (layarAyat(s, Math.min(Math.max(1, +b[0] || 1), SURAT.find(x => x.no === s).ayat.length)), 'quran'),
-    simak: () => (layarSimak(s), 'quran'), tes: () => (layarTes(a === 'semua' ? 'semua' : s, b[0]), 'quran'), ulang: () => (layarUlangan(), 'quran'), salat: () => (layarSalat(), 'quran'),
+    quran: () => (layarQuran(), 'quran'), surat: () => buatSurat(() => suratPokok(s) ? layarSurat(s) : layarSuratLain(s)), ayat: () => buatSurat(() => layarAyat(s, Math.min(Math.max(1, +b[0] || 1), infoSurat(s).ayat))), baca: () => buatSurat(() => layarBaca(s, b[0])),
+    simak: () => buatSurat(() => layarSimak(s, b[0])), tes: () => a === 'semua' ? (layarTes('semua', b[0]), 'quran') : buatSurat(() => layarTes(s, b[0])), ulang: () => (layarUlangan(), 'quran'), salat: () => (layarSalat(), 'quran'),
     percakapan: () => (layarPercakapan(), 'percakapan'), topik: () => (layarTopik(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'), dialog: () => (layarDialog(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'), praktik: () => (layarPraktik(sisa), sisa.startsWith('kampus') ? 'kampus' : 'percakapan'),
     pengumuman: () => (layarPengumuman(a), a), kajian: () => (layarKajian(), 'kajian'), ungkapan: () => (layarUngkapan(a), 'kajian'), jadwal: () => (layarJadwal(), 'kajian'), tanya: () => (layarTanya(), 'kajian'), video: () => (layarVideo(location.hash.slice(7)), 'kajian'),
     kursus: () => (layarKursus(), 'kursus'), pelajaran: () => (layarPelajaran(a, b), 'kursus'), pembuka: () => (layarPembuka(), 'kursus'), telinga: () => (layarTelinga(), 'kursus'), lampiran: () => (layarLampiran(a), 'kursus'), kamus: () => (layarKamus(), 'kursus'), sekarang: () => (layarSekarang(a), 'kursus'),

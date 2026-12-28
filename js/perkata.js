@@ -19,7 +19,7 @@ export function artiKata(teks) {
   return i === M.length && !tunda.length ? H : null;
 }
 // arti yang panjang dipecah dua baris di tempat yang paling seimbang, supaya kolomnya tetap ramping
-const lipat = m => { if (m.length < 14 || !m.includes(' ')) return m; const K = m.split(' '); let p = 1, t = 99; for (let i = 1; i < K.length; i++) { const x = Math.max(K.slice(0, i).join(' ').length, K.slice(i).join(' ').length); if (x < t) { t = x; p = i; } } return `${K.slice(0, p).join(' ')} <br>${K.slice(p).join(' ')}`; };
+export const lipat = m => { if (m.length < 14 || !m.includes(' ')) return m; const K = m.split(' '); let p = 1, t = 99; for (let i = 1; i < K.length; i++) { const x = Math.max(K.slice(0, i).join(' ').length, K.slice(i).join(' ').length); if (x < t) { t = x; p = i; } } return `${K.slice(0, p).join(' ')} <br>${K.slice(p).join(' ')}`; };
 // kalimat Arab siap tampil. hias: pewarnaan tiap kata, misalnya bunyi akhir di Nahwu dasar
 export function arab(teks, { kelas = 'ar-biasa', hias = t => t, tag = 'span', arti = true } = {}) {
   const H = arti && artiKata(teks);

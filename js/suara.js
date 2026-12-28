@@ -1,28 +1,36 @@
 // Suara: bacaan qari untuk ayat (dipotong per kata), suara buatan komputer untuk yang lain, dan mikrofon
 import { app, $, S, ik } from './alat.js';
-import { QARI, WAKTU, ULANG, SURAT } from '../data/quran.js';
+import { QARI, WAKTU, ULANG } from '../data/quran.js';
+import { suratNo, infoSurat, waktuSurat } from './mushaf.js';
+import { ukurBunyi } from './ukur.js';
 import { namaSuara, suaraBaris } from '../data/suara.js';
 import { ADA } from '../data/daftar-suara.js';
 
 export const qariId = id => QARI.find(q => q.id === id);
-export const suratNo = s => SURAT.find(x => x.no === +s);
-// tanpa internet, latihan yang mengacak qari hanya memakai qari yang suaranya tersimpan di HP
-export const qariSiap = (l = QARI) => { if (navigator.onLine !== false) return l; const s = l.filter(q => S.set.simpan.includes(q.id || q)); return s.length ? s : l; };
-// ayat contoh dari surat yang tidak ada di SURAT berasal dari data/kerap.js, dipasang oleh kerap.js
+export { suratNo };
+// tanpa internet, latihan yang mengacak qari hanya memakai qari yang suaranya tersimpan di HP. Surat di luar Juz 30 disimpan satu per satu (surat).
+export const qariSiap = (l = QARI, surat = 0) => { if (navigator.onLine !== false) return l; const s = l.filter(q => S.set.simpan.includes(q.id || q) && !surat || S.set.simpanSurat.includes(`${surat}:${q.id || q}`)); return s.length ? s : l; };
+// ayat contoh untuk 300 kata tersering berasal dari data/kerap.js, dipasang oleh kerap.js
 let contoh = null;
 export const pasangContoh = d => { contoh = d; };
 export const ayatDi = (s, n) => suratNo(s)?.ayat[n - 1] || contoh?.AYAT_KERAP[`${s}:${n}`];
-export const namaSurat = s => suratNo(s)?.nama || contoh?.NAMA_SURAT[s] || '';
+export const namaSurat = s => infoSurat(s)?.nama || '';
 const tiga = n => String(n).padStart(3, '0');
 export const alamatAyat = (q, s, n) => [q.url, q.cadangan].filter(Boolean).map(u => `${u}${tiga(s)}${tiga(n)}.mp3`);
 // waktu tiap kata dalam milidetik. urut = semua potongan menurut waktunya, termasuk bagian yang dibaca ulang oleh qari: [kata, mulai, selesai]
-const hitungan = new Map();
+// ukuran = hasil mengukur rekamannya di HP ini, untuk surat di luar Juz 30. kasar = ujung kata terakhirnya masih perkiraan.
+const hitungan = new Map(), ukuran = new Map();
 export function waktu(id, s, n) {
   const kunci = `${id}:${s}:${n}`; if (hitungan.has(kunci)) return hitungan.get(kunci);
-  const w = WAKTU[id][s]?.[n - 1] || contoh.WAKTU_KERAP[id][`${s}:${n}`], u = ULANG[id][`${s}:${n}`] || [], h = []; for (let i = 0; i < w.length; i += 2) h.push([w[i] * 10, w[i + 1] * 10]);
-  h.urut = h.map(([x, y], k) => [k, x, y]); for (let i = 0; i < u.length; i += 3) h.urut.push([u[i], u[i + 1] * 10, u[i + 2] * 10]);
+  const w = WAKTU[id][s]?.[n - 1] || contoh?.WAKTU_KERAP[id][`${s}:${n}`], h = [];
+  if (w) {
+    const u = ULANG[id][`${s}:${n}`] || []; for (let i = 0; i < w.length; i += 2) h.push([w[i] * 10, w[i + 1] * 10]);
+    h.urut = h.map(([x, y], k) => [k, x, y]); for (let i = 0; i < u.length; i += 3) h.urut.push([u[i], u[i + 1] * 10, u[i + 2] * 10]);
+  } else { const U = ukuran.get(kunci), H = waktuSurat(s, id, n, U); for (const [x, y] of H.kata) h.push([x * 10, y * 10]); h.urut = H.urut.map(([k, x, y]) => [k, x * 10, y * 10]); h.kasar = !U; }
   h.urut.sort((p, q) => p[1] - q[1]); hitungan.set(kunci, h); return h;
 }
+// ujung kata terakhir yang masih perkiraan digeser ke ujung rekamannya
+export function ujungkan(w, lama) { const k = w.length - 1, z = w.urut[w.urut.length - 1]; if (w.kasar && lama > 0 && z[0] === k && lama - z[2] < 4000) { z[2] = Math.max(z[2], lama - 90); w[k][1] = Math.max(w[k][1], z[2]); } return w; }
 // potongan yang sedang dibaca pada waktu t
 export function kataPada(w, t) { let z = null; for (const y of w.urut) { if (y[1] > t) break; z = y; } return z; }
 // dari kata a sampai kata b tanpa terputus. Kalau qari mengulang, dipilih putaran yang sambung.
@@ -41,9 +49,10 @@ let sesi = 0, bingkai = 0, cekWaktu = null;
 // Kalau sebuah situs diam saja, jangan menunggu tanpa batas: coba alamat berikutnya
 async function jemput(a, ms) { const c = new AbortController(), j = setTimeout(() => c.abort(), ms); try { return await fetch(a, { signal: c.signal }); } finally { clearTimeout(j); } }
 const batas = (janji, ms) => Promise.race([janji, new Promise((_, tidak) => setTimeout(tidak, ms, new Error('terlalu lama')))]);
-// Ambil satu berkas ke memori supaya langsung berbunyi dan bisa dipotong tepat
-function ambil(kunci, alamat, wadah, simpanSendiri) {
-  if (!siap.has(kunci)) {
+// Ambil satu berkas ke memori supaya langsung berbunyi dan bisa dipotong tepat. Yang disimpan di memori paling banyak 60 berkas terakhir.
+function ambil(kunci, alamat, wadah, simpanSendiri, olah) {
+  if (siap.has(kunci)) { const j = siap.get(kunci); siap.delete(kunci); siap.set(kunci, j); }
+  else {
     const janji = (async () => {
       let isi = null, w = null;
       try { w = await caches.open(wadah); for (const a of alamat) { isi = await w.match(a); if (isi) break; } } catch {}
@@ -52,13 +61,16 @@ function ambil(kunci, alamat, wadah, simpanSendiri) {
         try { const r = await jemput(a, a === alamat[alamat.length - 1] ? 20000 : 8000); if (r.ok) { isi = r; if (simpanSendiri && w) w.put(a, r.clone()).catch(() => {}); } } catch {}
       }
       if (!isi) throw new Error('suara tidak bisa dimuat');
-      return URL.createObjectURL(new Blob([await batas(isi.arrayBuffer(), 60000)], { type: 'audio/mpeg' }));
+      const b = await batas(isi.arrayBuffer(), 60000); if (olah) await olah(b); return URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }));
     })();
     siap.set(kunci, janji); janji.catch(() => siap.delete(kunci));
+    if (siap.size > 60) { const [k, j] = siap.entries().next().value; siap.delete(k); j.then(u => u !== audio.src && URL.revokeObjectURL(u)).catch(() => {}); }
   }
   return siap.get(kunci);
 }
-export const siapkanAyat = (id, s, n) => ambil(`${id}:${s}:${n}`, alamatAyat(qariId(id), s, n), WADAH);
+// Al-Husary memberi jeda di tengah ayat supaya bisa ditirukan. Di luar Juz 30 jedanya diukur dari rekamannya di sini, supaya kata yang menyala tepat.
+const ukur = (kunci, b) => b.byteLength > 5e6 ? null : Promise.race([ukurBunyi(b.slice(0)).then(U => { if (U) { ukuran.set(kunci, U); hitungan.delete(kunci); } }).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
+export const siapkanAyat = (id, s, n) => { const k = `${id}:${s}:${n}`, perlu = id === 'husary' && !WAKTU[id][s] && !contoh?.WAKTU_KERAP[id][`${s}:${n}`]; return ambil(k, alamatAyat(qariId(id), s, n), WADAH, false, perlu && !ukuran.has(k) ? b => ukur(k, b) : null); };
 
 function tandai(mode) {
   document.body.classList.toggle('bunyi', mode === 'main');
@@ -80,9 +92,10 @@ export function berhenti() {
 let bicara = null;
 export const sedangMain = () => cekWaktu !== null || bicara !== null || $('.putar')?.getAttribute('aria-busy') === 'true';
 
-export async function mainkan(janjiUrl, { dari = 0, sampai = Infinity, laju = S.set.laju, tiap, selesai, gagal } = {}) {
+// opsi: { dari, sampai, laju, tiap, selesai, gagal }, atau fungsi yang dipanggil sesudah rekamannya siap dengan panjang rekaman itu
+export async function mainkan(janjiUrl, opsi = {}) {
   berhenti(); galat('');
-  const s = sesi; tandai('muat');
+  const s = sesi, nanti = typeof opsi === 'function'; let o = nanti ? {} : opsi; tandai('muat');
   try {
     const u = await janjiUrl; if (s !== sesi) return;
     if (audio.src !== u) {
@@ -90,18 +103,19 @@ export async function mainkan(janjiUrl, { dari = 0, sampai = Infinity, laju = S.
       await Promise.race([new Promise((ya, tidak) => { audio.onloadedmetadata = ya; audio.onerror = tidak; }), new Promise(r => setTimeout(r, 2500))]);
       if (s !== sesi) return;
     }
-    audio.playbackRate = laju; audio.currentTime = dari / 1000;
+    if (nanti) o = opsi((audio.duration || 0) * 1000);
+    audio.playbackRate = o.laju || S.set.laju; audio.currentTime = (o.dari || 0) / 1000;
     await audio.play();
   } catch (e) {
     if (s !== sesi || e?.name === 'AbortError') return;
     const nyala = [...app.querySelectorAll('.berbunyi')]; tandai('diam');
     if (e?.name === 'NotAllowedError') return galat('Ketuk tombol putar untuk mendengar.');
-    if (gagal && gagal()) { for (const b of nyala) b.classList.add('berbunyi'); return; }
+    if (o.gagal && o.gagal()) { for (const b of nyala) b.classList.add('berbunyi'); return; }
     galat(navigator.onLine === false ? 'Tidak ada internet. Sambungkan dulu, lalu ketuk putar lagi.' : 'Suara tidak bisa dimuat. Periksa internet, lalu ketuk putar lagi.');
     return;
   }
   if (s !== sesi) { audio.pause(); return; }
-  tandai('main');
+  const { sampai = Infinity, tiap, selesai } = o; tandai('main');
   cekWaktu = () => {
     if (s !== sesi) return;
     const t = audio.currentTime * 1000;
@@ -127,25 +141,27 @@ document.addEventListener('click', () => {
 
 /* ---------- pita bacaan: lebar garis = lama kata itu dibaca ---------- */
 const lama = w => w[1] - w[0];
-export function pita(s, n, { id = S.set.qari, teks = false, sorot = null, baris = null } = {}) {
-  const w = waktu(id, s, n), a = ayatDi(s, n), rs = baris === null ? a.baris : [a.baris[baris]];
+// kata yang tandanya turun jauh ke bawah: hamzah bawah, kasratain di huruf bertasydid, dan mim kecil di bawah
+export const turun = t => /\u0655|\u08f2\u0651|\u0651\u08f2|\u0650\u06ed/.test(t);
+// baris: hanya satu baris. potong: beberapa baris saja, untuk ayat panjang
+export function pita(s, n, { id = S.set.qari, teks = false, sorot = null, baris = null, potong = null } = {}) {
+  const w = waktu(id, s, n), a = ayatDi(s, n), rs = baris !== null ? [a.baris[baris]] : potong ? potong.map(i => a.baris[i]) : a.baris;
   const pj = rs.map(r => r.reduce((j, i) => j + lama(w[i]), 0)), maks = Math.max(...pj);
-  return `<div class="pita ${teks ? '' : 'polos'}" dir="rtl">${rs.map((r, k) => `<div class="baris ${teks && r.some(i => a.kata[i][0].includes('\u0655')) ? 'dalam' : ''}" style="--l:${(pj[k] / maks).toFixed(3)}">${r.map(i => {
+  return `<div class="pita ${teks ? '' : 'polos'}" dir="rtl">${rs.map((r, k) => `<div class="baris ${teks && r.some(i => turun(a.kata[i][0])) ? 'dalam' : ''}" style="--l:${(pj[k] / maks).toFixed(3)}">${r.map(i => {
     const kd = a.kata[i], d = `data-i="${i}" style="--d:${Math.round(lama(w[i]) / 10)}"`;
     return teks ? `<button type="button" class="kata ${sorot === i ? 'pilih' : ''}" data-aksi="kata" ${d}><span class="ar" lang="ar">${kd[0]}</span><span class="garis"></span><span class="arti" dir="ltr">${kd[1]}</span></button>`
       : `<span class="kata ${sorot === null ? '' : sorot === i ? 'sorot' : 'redup'}" ${d}><span class="garis"></span></span>`;
   }).join('')}</div>`).join('')}</div>`;
 }
-export function nyala(w, hanya = null) {
-  const el = [...app.querySelectorAll('.pentas .kata')];
+export function nyala(w, hanya = null, el = [...app.querySelectorAll('.pentas .kata')]) {
   return t => { const [c, x, y] = kataPada(w, t) || [-1, 0, 1]; el.forEach(e => {
     const i = +e.dataset.i, p = hanya !== null && hanya !== i ? 0 : i === c ? Math.max(0, Math.min(1, (t - x) / (y - x))) : i < c ? 1 : 0;
     e.style.setProperty('--p', p.toFixed(3)); e.classList.toggle('kini', p > 0 && p < 1);
   }); };
 }
-export function putarPenggal(id, s, n, daftarKata, selesai, hanya = null) {
-  const w = waktu(id, s, n), [x, y] = rentang(w, daftarKata[0], daftarKata[daftarKata.length - 1]);
-  mainkan(siapkanAyat(id, s, n), { dari: Math.max(0, x - 60), sampai: y + (hanya === null ? 180 : 70), tiap: nyala(w, hanya), selesai });
+export function putarPenggal(id, s, n, daftarKata, selesai, hanya = null, el) {
+  const a = daftarKata[0], b = daftarKata[daftarKata.length - 1];
+  mainkan(siapkanAyat(id, s, n), lama => { const w = ujungkan(waktu(id, s, n), lama), [x, y] = rentang(w, a, b); return { dari: Math.max(0, x - 60), sampai: w.kasar && b === w.length - 1 ? Infinity : y + (hanya === null ? 180 : 70), tiap: nyala(w, hanya, el), selesai }; });
 }
 export const semuaKata = (s, n) => ayatDi(s, n).kata.map((_, i) => i);
 

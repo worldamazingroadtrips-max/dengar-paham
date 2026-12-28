@@ -1,7 +1,9 @@
 // Menyimpan kerangka aplikasi supaya tetap terbuka tanpa internet.
 // Berkas suara tidak disimpan di sini. js/suara.js menyimpannya sesudah diputar atau saat pengguna menekan "Simpan" di Pengaturan.
-const AWALAN = 'dengar-paham-aplikasi-', VERSI = AWALAN + '640d24047c';
-const ISI = [ "./", "style.css", "manifest.webmanifest", "data/ayat.js", "data/daftar-suara.js", "data/kajian.js", "data/kampus.js", "data/kata/kursus.js", "data/kata/nahwu.js", "data/kata/umum.js", "data/kerap.js", "data/kursus/bagian-1.js", "data/kursus/bagian-2.js", "data/kursus/bagian-3.js", "data/kursus/bagian-4.js", "data/kursus/bagian-5.js", "data/kursus/indeks.js", "data/kursus/lampiran.js", "data/kursus/pembuka.js", "data/kursus/sekarang.js", "data/kursus/suara.js", "data/nahwu/indeks.js", "data/nahwu/isi.js", "data/nahwu/lain.js", "data/percakapan.js", "data/quran.js", "data/suara.js", "data/versi.js", "fonts/amiri-quran.woff2", "fonts/el-messiri.woff2", "fonts/noto-naskh-arabic.woff2", "fonts/readex-pro-titik.woff2", "fonts/readex-pro.woff2", "icons/ikon-180.png", "icons/ikon-192.png", "icons/ikon-512.png", "js/adhan.js", "js/alat.js", "js/app.js", "js/beranda.js", "js/bingkai.js", "js/bunyi.js", "js/dialog.js", "js/ingat.js", "js/kajian.js", "js/kerap.js", "js/kunci-kata.js", "js/kursus.js", "js/langit.js", "js/latihan.js", "js/nahwu.js", "js/perkata.js", "js/program.js", "js/quran.js", "js/suara.js", "js/tentang.js", "js/tes-pekan.js", "js/ulangan.js" ];
+const AWALAN = 'dengar-paham-aplikasi-', VERSI = AWALAN + 'b09d818e7a';
+const ISI = [ "./", "style.css", "manifest.webmanifest", "data/ayat.js", "data/daftar-suara.js", "data/kajian.js", "data/kampus.js", "data/kata/kursus.js", "data/kata/nahwu.js", "data/kata/umum.js", "data/kerap.js", "data/kursus/bagian-1.js", "data/kursus/bagian-2.js", "data/kursus/bagian-3.js", "data/kursus/bagian-4.js", "data/kursus/bagian-5.js", "data/kursus/indeks.js", "data/kursus/lampiran.js", "data/kursus/pembuka.js", "data/kursus/sekarang.js", "data/kursus/suara.js", "data/nahwu/indeks.js", "data/nahwu/isi.js", "data/nahwu/lain.js", "data/percakapan.js", "data/quran.js", "data/suara.js", "data/surat.js", "data/versi.js", "fonts/amiri-quran.woff2", "fonts/el-messiri.woff2", "fonts/noto-naskh-arabic.woff2", "fonts/readex-pro-titik.woff2", "fonts/readex-pro.woff2", "icons/ikon-180.png", "icons/ikon-192.png", "icons/ikon-512.png", "js/adhan.js", "js/alat.js", "js/app.js", "js/baca.js", "js/beranda.js", "js/bingkai.js", "js/bunyi.js", "js/dialog.js", "js/ingat.js", "js/kajian.js", "js/kerap.js", "js/kunci-kata.js", "js/kursus.js", "js/langit.js", "js/latihan.js", "js/mushaf.js", "js/nahwu.js", "js/perkata.js", "js/program.js", "js/quran.js", "js/suara.js", "js/tentang.js", "js/tes-pekan.js", "js/ukur.js", "js/ulangan.js" ];
+// Isi surat di luar Al-Fatihah dan Juz 30 disimpan saat suratnya pertama kali dibuka, jadi tidak semuanya diunduh di awal.
+const AWALAN_SURAT = 'dengar-paham-surat-', SURAT = AWALAN_SURAT + 'ce87648527';
 const AKAR = new URL('./', self.location).pathname, BERKAS = new Set(ISI.map(u => new URL(u, self.location).pathname));
 // Aplikasi lain di alamat yang sama bisa menghapus simpanan ini, jadi yang hilang diisi lagi saat ada internet.
 let mengisi = null;
@@ -13,8 +15,16 @@ self.addEventListener('install', e => e.waitUntil(
   caches.open(VERSI).then(c => c.addAll(ISI.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())
 ));
 self.addEventListener('activate', e => e.waitUntil(
-  caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(AWALAN) && k !== VERSI).map(k => caches.delete(k)))).then(() => self.clients.claim())
+  caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(AWALAN) && k !== VERSI).map(k => caches.delete(k)))).then(() => self.clients.claim()).then(pindahSurat)
 ));
+// surat yang sudah pernah dibuka tetap ada tanpa internet sesudah aplikasinya diperbarui
+async function pindahSurat() {
+  for (const k of (await caches.keys()).filter(k => k.startsWith(AWALAN_SURAT) && k !== SURAT)) {
+    const lama = await caches.open(k), baru = await caches.open(SURAT);
+    for (const r of await lama.keys()) try { await baru.add(new Request(r.url, { cache: 'reload' })); } catch { const x = await lama.match(r); if (x) await baru.put(r, x); }
+    await caches.delete(k);
+  }
+}
 // Tombol Reset di halaman Tentang: semua berkas diambil ulang dari server. Yang lama baru diganti sesudah semuanya terambil.
 self.addEventListener('message', e => {
   if (e.data !== 'ambil-ulang') return;
@@ -22,13 +32,19 @@ self.addEventListener('message', e => {
     try {
       const baru = await Promise.all(ISI.map(async u => { const r = await fetch(new Request(u, { cache: 'reload' })); if (!r.ok) throw new Error(u); return [u, r.headers.get('Content-Type') || '', await r.arrayBuffer()]; })), c = await caches.open(VERSI);
       for (const [u, jenis, isi] of baru) await c.put(u, new Response(isi, { headers: { 'Content-Type': jenis } }));
+      const s = await caches.open(SURAT); for (const r of await s.keys()) await s.add(new Request(r.url, { cache: 'reload' })).catch(() => {});
       e.ports[0].postMessage('beres');
     } catch { e.ports[0].postMessage('gagal'); }
   })());
 });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url), halaman = u.pathname === AKAR || u.pathname === AKAR + 'index.html';
-  if (e.request.method !== 'GET' || u.origin !== location.origin || !(halaman || BERKAS.has(u.pathname))) return;
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (u.pathname.startsWith(AKAR + 'data/surat/')) {
+    e.respondWith((async () => { const c = await caches.open(SURAT), ada = await c.match(e.request, { ignoreSearch: true }); if (ada) return ada; const r = await fetch(e.request); if (r.ok) { const s = r.clone(); e.waitUntil(c.put(u.origin + u.pathname, s).catch(() => {})); } return r; })());
+    return;
+  }
+  if (!(halaman || BERKAS.has(u.pathname))) return;
   e.respondWith((async () => {
     const ada = await (await caches.open(VERSI)).match(halaman ? './' : e.request, { ignoreSearch: true });
     if (ada) return ada;
