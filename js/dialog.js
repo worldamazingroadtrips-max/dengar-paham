@@ -19,10 +19,10 @@ export function berikutDialog(fokus) {
   return null;
 }
 const rumah = f => f === 'kampus' ? '#kampus' : '#percakapan';
-const asalSuara = d => d.asli ? '<p class="label-suara asli">Penutur asli Jeddah, rekaman 1975.</p>' : labelBuatan;
+const asalSuara = d => d.fsi ? `<p class="label-suara">${KET_SUARA} Naskah kursus FSI 1975.</p>` : labelBuatan;
 
 /* ---------- halaman utama percakapan dan kampus ---------- */
-const barisTopik = t => { const n = Math.max(...t.dialog.map(d => nilaiDialog(d.id))), asli = t.dialog.some(d => d.asli); return `<li><a href="${t.dialog.length > 1 ? '#topik-' + t.id : '#dialog-' + t.dialog[0].id}"><span class="nama"><b>${t.nama}</b><small>${n >= LULUS ? 'Sudah bisa ' + t.bisa : t.bisa[0].toUpperCase() + t.bisa.slice(1)}</small>${asli ? '<em>Ada rekaman penutur asli</em>' : ''}</span>${n ? bilahNilai(n, 'pendek') : ik('lanjut', 20)}</a></li>`; };
+const barisTopik = t => { const n = Math.max(...t.dialog.map(d => nilaiDialog(d.id))); return `<li><a href="${t.dialog.length > 1 ? '#topik-' + t.id : '#dialog-' + t.dialog[0].id}"><span class="nama"><b>${t.nama}</b><small>${n >= LULUS ? 'Sudah bisa ' + t.bisa : t.bisa[0].toUpperCase() + t.bisa.slice(1)}</small></span>${n ? bilahNilai(n, 'pendek') : ik('lanjut', 20)}</a></li>`; };
 export function layarPercakapan() {
   const b = berikutDialog('percakapan'), lulus = TOPIK.filter(lulusTopik).length;
   app.innerHTML = `${kepalaFokus('percakapan', 'Percakapan', 'Mendengar dan menjawab di jalan, toko, bandara, dan masjid.')}
@@ -30,7 +30,7 @@ export function layarPercakapan() {
     <div class="aksi">${b ? `<a class="btn" href="${b.ke}">${b.t.nama}: ${b.d.judul}</a>` : ''}</div>
     ${[1, 2, 3].map(m => `<section class="rak"><h2>Bulan ${m}</h2><ul>${topikBulan('percakapan', m).map(barisTopik).join('')}</ul></section>`).join('')}
     <section class="rak"><h2>Latihan telinga</h2><ul><li><a class="baris-ke" href="#pengumuman-percakapan"><span class="nama"><b>Pengumuman bandara dan kereta</b><small>Bahasa Arab resmi, bicara lebih cepat</small></span>${ik('lanjut', 20)}</a></li><li><a class="baris-ke" href="#sekarang"><span class="nama"><b>Dulu dan sekarang, Jeddah dan Riyadh</b><small>Kata yang berubah sejak 1975, dan beda logat dua kota</small></span>${ik('lanjut', 20)}</a></li></ul></section>
-    <p class="ingat">Dialog baru disusun Claude dalam logat Hijaz dan belum diperiksa penutur asli. Rekaman penutur asli berasal dari kursus FSI tahun 1975, jadi sebagian harga dan barangnya sudah kuno.</p></main>`;
+    <p class="ingat">Dialognya disusun Claude dalam logat Hijaz dan belum diperiksa penutur asli. Dua belas di antaranya memakai naskah kursus FSI tahun 1975, jadi sebagian harga dan barangnya sudah kuno.</p></main>`;
   pasangAksi({});
 }
 export function layarKampus() {

@@ -5,6 +5,8 @@ import { namaSuara, suaraBaris } from '../data/suara.js';
 import { ucapkan, alamatKursus } from './suara.js';
 import { kepalaFokus, ombak, bilahNilai, labelBuatan } from './bingkai.js';
 import { layarDialog, layarPraktik } from './dialog.js';
+import { bunyiUngkapan } from './kajian.js';
+import { KELOMPOK } from '../data/kajian.js';
 import { arab, sakelarKata, siapkanKata } from './perkata.js';
 import { ar, polos, beda, kepingKalimat, berkas as berkasUmum, denganIsi as denganIsiUmum, pemutar as pemutarUmum, ujian as ujianUmum, penggung as penggungUmum } from './latihan.js';
 
@@ -220,13 +222,13 @@ function ujiSekarang() {
 
 /* ---------- lampiran dan kamus ---------- */
 export function layarLampiran(a) {
-  const J = { kata: 'Kosakata khusus', ungkapan: 'Ungkapan sopan', isyarat: 'Isyarat tangan', nama: 'Nama orang Saudi' }, k = J[a] ? a : 'ungkapan';
+  const basmalah = KELOMPOK.flatMap(g => g.isi).find(u => u.qari === 1), J = { kata: 'Kosakata khusus', ungkapan: 'Ungkapan sopan', isyarat: 'Isyarat tangan', nama: 'Nama orang Saudi' }, k = J[a] ? a : 'ungkapan';
   denganIsi(J[k], '#kursus', berkas('lampiran'), ({ LAMPIRAN: L }) => {
     const D = [], baris = (g, s) => g.map(x => `<section><h2>${x.nama}</h2><div class="deret-contoh">${x.isi.map(y => barisBunyi(y, D.push([y[0], s]) - 1)).join('')}</div></section>`).join('');
     if (k === 'isyarat') { app.innerHTML = `<header class="panggung f-${F}"><div class="wadah">${kepala(J[k], { balik: '#kursus' })}<p class="capaian">Orang Saudi sering menjawab dengan gerakan saja. Kenali artinya supaya tidak salah paham.</p></div></header><main class="wadah tumpuk"><ol class="isyarat">${L.isyarat.map(([g, m]) => `<li><b>${m}</b><span>${g}</span></li>`).join('')}</ol><p class="ingat">Gerakan ini dicatat di wilayah Hijaz pada tahun 1970-an. Yang sama dengan kebiasaan umum tidak dimasukkan.</p></main>`; pasangAksi({}); return; }
-    const isi = k === 'kata' ? kartuKata(L.kata, D) : k === 'nama' ? L.nama.map(c => `<section class="catatan-k"><h2>${c.nama}</h2><p>${c.teks}</p>${c.contoh.length ? `<div class="deret-contoh">${c.contoh.map(x => barisBunyi(x, D.push([x[0], 'k']) - 1)).join('')}</div>` : ''}</section>`).join('') + kartuKata(L.orang, D) : baris(L.ungkapan, 'm') + `<p class="tips">${L.tanpa.teks}</p>`;
+    const isi = k === 'kata' ? kartuKata(L.kata, D) : k === 'nama' ? L.nama.map(c => `<section class="catatan-k"><h2>${c.nama}</h2><p>${c.teks}</p>${c.contoh.length ? `<div class="deret-contoh">${c.contoh.map(x => barisBunyi(x, D.push([x[0], 'k']) - 1)).join('')}</div>` : ''}</section>`).join('') + kartuKata(L.orang, D) : baris(L.ungkapan, 'm') + `<section><h2>${L.qari.nama}</h2><p>${L.qari.teks}</p><div class="deret-contoh"><button type="button" class="contoh" data-aksi="qari">${arab(basmalah.ar)}<span class="latin">${basmalah.latin}</span><span class="maksud">${basmalah.arti}</span></button></div></section>`;
     app.innerHTML = `${penggung(J[k], '#kursus', 'Dengar semua', { kata: 'Kata menurut bidang, untuk dibuka saat perlu.', ungkapan: 'Untuk hampir setiap keadaan ada ucapannya, dan ada balasannya.', nama: 'Dari namanya saja, Anda bisa menebak ayah dan asal keluarganya.' }[k])}<main class="wadah tumpuk kosakata" data-arti="buka">${k === 'kata' ? bukaTutup : sakelarKata()}${isi}<div>${labelBuatan}</div></main>`;
-    const P = pemutar(D); pasangAksi(k === 'kata' ? aksiArti(P) : P);
+    const P = pemutar(D); pasangAksi(k === 'kata' ? aksiArti(P) : { ...P, qari(el) { P.hentikan(); bunyiUngkapan(basmalah)(); setTimeout(() => el.classList.add('berbunyi'), 0); } });
   });
 }
 const cocok = t => polos(t).toLowerCase().replace(/ḥ/g, 'h').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/['’‘`-]/g, '').replace(/(aa|ii|uu|ee|oo)/g, x => x[0]).replace(/\s+/g, ' ').trim();

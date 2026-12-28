@@ -1,5 +1,5 @@
 // Penggerak aplikasi: halaman, waktu latihan, dan pemasangan
-import { app, $, $$, simpan, ik, mulaiSimpanan, tambahWaktu, FOKUS } from './alat.js';
+import { app, $, $$, S, simpan, ik, mulaiSimpanan, tambahWaktu, FOKUS } from './alat.js';
 import { petaKata, layarQuran, layarSurat, layarAyat, layarTes, layarSimak, layarSalat } from './quran.js';
 import { layarPercakapan, layarKampus, layarTopik, layarDialog, layarPraktik, layarPengumuman } from './dialog.js';
 import { layarKajian, layarUngkapan, layarJadwal, layarTanya, layarVideo } from './kajian.js';
@@ -15,7 +15,7 @@ import { layarTentang, versiSiap } from './tentang.js';
 import { mulaiLangit, saatBerubah } from './langit.js';
 import { lukis } from './bingkai.js';
 import { pasangKata } from './perkata.js';
-import { berhenti, stopMikrofon, sedangMain, WADAH } from './suara.js';
+import { berhenti, stopMikrofon, sedangMain, WADAH, WADAH_LAMA } from './suara.js';
 import { SURAT } from '../data/quran.js';
 
 mulaiSimpanan(petaKata);
@@ -62,6 +62,9 @@ let sentuh = Date.now(); for (const k of ['pointerdown', 'keydown', 'scroll']) a
 // latihan di Saudi Arabic Basic Course masuk porsi Percakapan, Nahwu dasar masuk porsi Kampus
 setInterval(() => { const f = { kursus: 'percakapan', nahwu: 'kampus' }[fokus] || fokus; if (sedangMain()) sentuh = Date.now(); if (FOKUS[f] && !UTAMA.includes(halaman) && document.visibilityState === 'visible' && (Date.now() - sentuh < 60000 || $('iframe.video'))) tambahWaktu(f, 5); }, 5000);
 
+// suara lama diganti suara baru di versi 5.2, jadi simpanannya di HP dihapus supaya tidak memakan tempat
+if (S.set.simpan.includes('asli')) { S.set.simpan = S.set.simpan.filter(x => x !== 'asli'); simpan(); }
+if (window.caches) for (const n of WADAH_LAMA) caches.delete(n).catch(() => {});
 /* suara Al-Mu'aiqly yang dulu tersimpan dihapus: qari ini belum masuk daftar izin simpan */
 if (window.caches) caches.open(WADAH).then(async w => { for (const r of await w.keys()) if (r.url.includes('MaherAlMuaiqly')) await w.delete(r); }).catch(() => {});
 // simpanan aplikasi berganti selagi halaman lama terbuka = versi baru sudah siap dipakai. Pemasangan pertama tidak dihitung.

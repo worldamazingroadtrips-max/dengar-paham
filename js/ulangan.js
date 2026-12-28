@@ -34,7 +34,7 @@ const qariAcak = () => { const l = qariSiap(), q = acak(l.filter(x => x.id !== q
 function kartu({ j, id, r }) {
   if (j === 'kerap') { const c = contohKe(+id, (r.b || 0) + (r.s || 0)), k = dataKerap().KERAP[id]; return { qari: qariAcak(), c, tanya: 'Kata yang menyala artinya apa?', ar: k[0][0], arti: k[1], dari: `${namaSurat(c[0])} ayat ${c[1]}` }; }
   if (j === 'kata') { const k = acak(semuaKataData.filter(x => x.grup === id))[0]; return { qari: qariAcak(), c: [k.s, k.n, k.i], tanya: 'Kata yang menyala artinya apa?', ar: k.ar, arti: k.arti, dari: `${namaSurat(k.s)} ayat ${k.n}` }; }
-  if (j === 'ungkapan') { const u = cariUngkapan(id); return { bunyi: bunyiUngkapan(u), tanya: bunyiUngkapan(u) ? 'Ungkapan ini artinya apa?' : 'Baca, lalu ingat artinya', ar: u.ar, latin: u.latin, arti: u.arti, siap: () => { if (!u.zikir) siapkanUngkapan([u]); } }; }
+  if (j === 'ungkapan') { const u = cariUngkapan(id); return { bunyi: bunyiUngkapan(u), tanya: 'Ungkapan ini artinya apa?', ar: u.ar, latin: u.latin, arti: u.arti, siap: () => siapkanUngkapan([u]) }; }
   const [d, i] = pisah(id), x = cariDialog(d), b = x.d.baris[i];
   return { bunyi: () => bunyikanBaris(x.d, b), tanya: `${x.d.lawan[b.siapa]} berkata apa?`, ar: b.ar, latin: b.latin, arti: b.arti, dari: x.d.judul, siap: () => siapkanBaris(x.d, b) };
 }
@@ -46,14 +46,14 @@ export function layarUlangan() {
     hitungRingkas(); const semua = antreanHariIni(), antre = acak(semua.slice(0, batasUlangan())).map(x => ({ ...x, lagi: 0 })), sisa = semua.length - antre.length;
     if (!antre.length) return kosong(balik);
     let ke = 0, q = null, k = null, ingat = 0, dinilai = 0; const total = antre.length;
-    const siapkan = x => { if (!x || x.k) return; x.k = kartu(x); if (x.k.c) siapkanAyat(x.k.qari, x.k.c[0], x.k.c[1]).catch(() => {}); else x.k.siap?.(); };
-    const dengar = hanya => { if (k.c) putarContoh(k.qari, k.c, hanya); else k.bunyi?.(); };
+    const siapkan = x => { if (!x || x.k) return; x.k = kartu(x); if (x.k.c) siapkanAyat(x.k.qari, x.k.c[0], x.k.c[1]).catch(() => {}); else x.k.siap(); };
+    const dengar = hanya => { if (k.c) putarContoh(k.qari, k.c, hanya); else k.bunyi(); };
     app.innerHTML = panggung('quran', '', '<div class="qari"><span></span><b></b></div>');
     function tanya() {
       q = antre[ke]; siapkan(q); k = q.k; q.buka = false; const f = FOKUS_KARTU[q.j]; $('.panggung').className = `panggung f-${f}`; app.className = `f-${f} masuk`;
       $('.kepala').innerHTML = kepala('Ulangan pintar', { balik, ke: `${ke + 1} dari ${antre.length}`, langkah: Math.min(ke, total), dari: Math.min(antre.length, 24) }); if (antre.length > 24) $$('.langkah i').forEach((e, i) => e.classList.toggle('sudah', i < ke / antre.length * 24));
-      $('.qari').innerHTML = k.c ? `<span>Qari</span><b>${qariId(k.qari).pendek}</b>` : `<b>${NAMA[q.j]}</b>`; $('.kendali').hidden = !k.c && !k.bunyi;
-      $('.pentas').innerHTML = k.c ? pitaContoh(k.c, { id: k.qari }) : k.bunyi ? ombak(26, ke + 3) : arab(k.ar, { kelas: 'besar', tag: 'p', arti: false });
+      $('.qari').innerHTML = k.c ? `<span>Qari</span><b>${qariId(k.qari).pendek}</b>` : `<b>${NAMA[q.j]}</b>`; 
+      $('.pentas').innerHTML = k.c ? pitaContoh(k.c, { id: k.qari }) : ombak(26, ke + 3);
       $('.isi').innerHTML = `<h2>${k.tanya}</h2><p>Jawab di dalam hati, lalu cocokkan.</p><button type="button" class="btn lebar" data-aksi="buka">Lihat artinya</button>${k.c ? '<button type="button" class="tautan" data-aksi="satuKata">Dengar kata ini saja</button>' : ''}`;
       dengar(); siapkan(antre[ke + 1]);
     }

@@ -1,8 +1,8 @@
 // Ungkapan kajian. Disusun Claude, BELUM diperiksa ustadz.
-// Tanda * di depan = zikir atau pujian: tidak memakai suara mesin. *1 dan *2 memakai bacaan qari dari Al-Fatihah.
+// Tanda *1 dan *2 di depan = ayat Al-Fatihah, dibacakan qari. Tanda * saja = zikir atau pujian, dibaca suara buatan komputer seperti yang lain.
 const u = t => t.trim().split('\n').map(b => {
   const [ar, latin, arti] = b.split('|').map(s => s.trim()), m = ar.match(/^\*(\d?)/);
-  return { ar: ar.replace(/^\*\d?\s*/, ''), latin, arti, zikir: !!m, qari: m && m[1] ? +m[1] : 0 };
+  return { ar: ar.replace(/^\*\d?\s*/, ''), latin, arti, qari: m && m[1] ? +m[1] : 0 };
 });
 export const KELOMPOK = [
   { id: 'pembuka', bulan: 1, nama: 'Pembuka', guna: 'Terdengar di menit pertama kajian.', isi: u(`

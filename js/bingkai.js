@@ -21,7 +21,7 @@ export function gantiLaju(el) {
   el.textContent = teksLaju(); el.setAttribute('aria-label', `Kecepatan ${teksLaju()}. Ketuk untuk mengubah`);
 }
 export const ombak = (n = 28, b = 5) => { let s = b * 97; return `<div class="ombak" aria-hidden="true">${Array.from({ length: n }, () => { s = (s * 1103515245 + 12345) % 2147483648; return `<i style="--t:${(.25 + s / 2147483648 * .75).toFixed(2)}"></i>`; }).join('')}</div>`; };
-export const KET_SUARA = 'Suara buatan komputer, sementara menunggu rekaman penutur asli.', labelBuatan = `<p class="label-suara">${KET_SUARA}</p>`;
+export const KET_SUARA = 'Suara buatan komputer.', labelBuatan = `<p class="label-suara">${KET_SUARA}</p>`;
 
 // arti per kata baru ikut tampil sesudah dijawab, supaya jawabannya tidak bocor
 const tulisan = (k, arti = false) => k.ayat ? `<p class="ar besar-ayat" lang="ar" dir="rtl">${k.arab}</p>` : arab(k.arab, { kelas: 'besar', tag: 'p', arti });

@@ -48,11 +48,11 @@ Aplikasi ini melatih telinga dan bahasa. Pertanyaan hukum agama tanyakan kepada 
 | Waktu tiap kata | [quran-word-timings](https://github.com/muslimappuz/quran-word-timings), CC BY 4.0, disesuaikan dengan awal dan ujung bunyi tiap rekaman |
 | Jumlah dan bentuk 300 kata tersering | Dihitung dari [Quranic Arabic Corpus](http://corpus.quran.com/) versi 0.4 karya Kais Dukes, lisensi GNU |
 | Jarak Ulangan pintar | Rumus FSRS-6 dan angka bawaannya dari [Open Spaced Repetition](https://github.com/open-spaced-repetition), lisensi MIT |
-| Rekaman penutur asli | Saudi Arabic Basic Course, Urban Hijazi Dialect (Foreign Service Institute, 1975), diputar dari archive.org |
 | Isi menu Saudi Arabic Basic Course | Buku [Saudi Arabic Basic Course: Urban Hijazi Dialect](https://archive.org/details/Fsi-SaudiArabicBasicCourse-UrbanHijaziDialect-StudentText) karya Margaret K. Omar, Foreign Service Institute, 1975. Karya pemerintah Amerika Serikat, domain publik. Diringkas, diterjemahkan, dan ditambah latihan |
 | Pemakaian zaman sekarang | Penelitian tentang logat Saudi tahun 2009 sampai 2026, Kementerian Pendidikan Saudi, dan Saudipedia. Daftarnya ada di halaman Zaman sekarang |
 | Isi Nahwu dasar | Nahwu fusha klasik yang diajarkan di semua negara Arab, diringkas. Sumber tentang lembaga bahasa dan ejaan ada di halaman Adakah standar resmi? |
-| Suara percakapan lain, kampus, ungkapan kajian, Nahwu dasar, dan Saudi Arabic Basic Course | Suara buatan komputer, dibuat dengan [Supertonic 3](https://github.com/supertone-inc/supertonic) dari Supertone. Tidak dipakai untuk ayat, zikir, atau hadis, dan tidak meniru siapa pun. Keterangannya di `suara/KETERANGAN.txt` |
+| Naskah 12 percakapan (taksi, pasar, bank, bandara, dan lainnya) | Saudi Arabic Basic Course, Urban Hijazi Dialect (Foreign Service Institute, 1975), domain publik |
+| Suara percakapan, kampus, ungkapan kajian, Nahwu dasar, dan Saudi Arabic Basic Course | Suara buatan komputer, dibuat dengan [Supertonic 3](https://github.com/supertone-inc/supertonic) dari Supertone. Tidak dipakai untuk ayat atau hadis, dan tidak meniru siapa pun. Keterangannya di `suara/KETERANGAN.txt` |
 | Video kajian | Kanal YouTube resmi [Saudi Sunnah TV](https://www.youtube.com/@SaudiSunnahTv), lewat pemutar YouTube |
 | Waktu salat | [Adhan](https://github.com/batoulapps/adhan-js), lisensi MIT |
 | Cuaca | [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0, pemakaian nonkomersial |

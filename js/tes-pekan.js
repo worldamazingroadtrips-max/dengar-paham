@@ -22,7 +22,7 @@ function susunSoal() {
   for (const i of acak(kata).slice(0, 12)) { const c = contohKe(i, Math.floor(Math.random() * 8)), id = suara(); T.push({ b: 'kata', i, c, id, opsi: acak([i, ...pengecohKata(i, c)]) }); siapkanAyat(id, c[0], c[1]).catch(() => {}); }
   for (const { s, n } of acak(ayat).slice(0, 6)) { const a = ayatDi(s, n), id = suara(), lain = []; for (const y of [...acak(suratNo(s).ayat), ...acak(SURAT.flatMap(x => x.ayat))]) if (lain.length < 2 && y.arti !== a.arti && !lain.some(z => z.arti === y.arti)) lain.push(y); T.push({ b: 'ayat', s, n, id, a, opsi: acak([a, ...lain]) }); }
   for (const { s, n } of acak(ayat.filter(a => { const k = ayatDi(a.s, a.n).kata; return k.length >= 3 && k.length <= 6 && new Set(k.map(x => x[0])).size === k.length; })).slice(0, 2)) T.push({ b: 'susun', s, n, id: suara(), a: ayatDi(s, n) });
-  const U = Object.keys(S.ungkapan).filter(id => cariUngkapan(id) && bunyiUngkapan(cariUngkapan(id))).map(id => ({ w: 'ungkapan', id })), C = Object.keys(S.kalimat).filter(id => { const x = id.lastIndexOf(':'); return !!cariDialog(id.slice(0, x))?.d.baris[+id.slice(x + 1)]; }).map(id => ({ w: 'kalimat', id }));
+  const U = Object.keys(S.ungkapan).filter(cariUngkapan).map(id => ({ w: 'ungkapan', id })), C = Object.keys(S.kalimat).filter(id => { const x = id.lastIndexOf(':'); return !!cariDialog(id.slice(0, x))?.d.baris[+id.slice(x + 1)]; }).map(id => ({ w: 'kalimat', id }));
   for (const { w, id } of acak([...acak(U).slice(0, 3), ...acak(C).slice(0, 3)]).slice(0, 4)) {
     let arti, ar, latin, bunyi, semua;
     if (w === 'ungkapan') { const u = cariUngkapan(id); ({ arti, ar, latin } = u); bunyi = bunyiUngkapan(u); siapkanUngkapan([u]); semua = KELOMPOK.flatMap(k => k.isi.map(x => x.arti)); }
