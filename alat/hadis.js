@@ -60,36 +60,64 @@ const kerja = {
     for (let i = 0; i < ids.length; i += 1) { const r = await (await fetch(`https://hadeethenc.com/api/v1/hadeeths/one/?language=id&id=${ids[i]}`)).json(); for (const f of Object.keys(S[ids[i]])) (await sidik(r[f])) === S[ids[i]][f] ? sama++ : beda.push([ids[i], f, r[f]]); }
     tulis(`hadis ${ids.length}, sama ${sama}, beda ${beda.length}`); for (const b of beda) tulis(`#${b[0]} ${b[1]}: ${JSON.stringify(b[2])}`);
   },
-  // memotong tiap hadis menjadi penggal, batasnya digeser ke jeda yang paling dekat di rekaman
+  // jendela yang waktunya rusak (semua kata menumpuk di satu titik) dikenali ulang dengan potongan lain
+  async perbaiki() {
+    const q = P.get('q'), S = muatUcap(q), B = await rekaman(SUARA[q]), { E, langkah: L, batas } = await tenaga(B), J = jeda(E, batas, L, .12), daftar = [];
+    const paksa = (P.get('w') || '').split(',').filter(Boolean).map(Number);
+    for (const k of Object.keys(S).map(Number)) { const [b, W] = S[k]; if (W.length < 4) continue; let sama = 0; for (let i = 1; i < W.length; i++) if (Math.abs(W[i][1] - W[i - 1][1]) < .03) sama++; const lebar = W[W.length - 1][1] - W[0][1]; if (sama > W.length * .3 || lebar < (b - k) * .25 || paksa.some(x => x >= k && x < b)) daftar.push([k, b, sama, W.length]); }
+    tulis(`rusak ${daftar.length} dari ${Object.keys(S).length}: ` + daftar.map(d => `${d[0]}(${d[2]}/${d[3]})`).join(' ')); if (P.get('lihat')) return;
+    const potongan = []; for (const [a, b] of daftar) { const c = J.filter(([x, y]) => (x + y) / 2 > a + 3 && (x + y) / 2 < b - 3).sort((x, y) => Math.abs((x[0] + x[1]) / 2 - (a + b) / 2) - Math.abs((y[0] + y[1]) / 2 - (a + b) / 2) - 2 * ((x[1] - x[0]) - (y[1] - y[0]))); const t = c.length && b - a > 9 ? (c[0][0] + c[0][1]) / 2 : null; potongan.push(...(t ? [[a, t], [t, b]] : [[Math.max(0, a - .6), b]]).map(x => [a, ...x])); }
+    const hasil = {}, dengar = await buatDengar('word');
+    for (const [k, a, b] of potongan) { const pcm = await potong(B, a, b - a, 16000), r = await dengar(pcm); (hasil[k] = hasil[k] || []).push(...r.map(([s, x, y]) => [s.trim(), +(a + x).toFixed(2), +(a + (y ?? b - a)).toFixed(2)])); tulis(`${a.toFixed(1)}: ` + r.map(x => x[0].trim() + '@' + (a + x[1]).toFixed(1)).join(' ')); }
+    for (const k in hasil) S[k] = [S[k][0], hasil[k]]; localStorage.setItem(`alat-ucap-${q}-${MODEL}`, JSON.stringify(S));
+  },
   async penggal() {
-    const q = P.get('q'), m = P.get('m') || 'onnx-community/whisper-base_timestamped', S = JSON.parse(localStorage.getItem(`alat-ucap-${q}-${m}`) || '{}'), T = await (await fetch('./teks.json?' + Date.now())).json();
-    const polos = s => s.normalize('NFC').replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[^\u0621-\u064a]/g, '');
-    const D = []; for (const k of Object.keys(S).map(Number).sort((a, b) => a - b)) for (const [s, x, y] of S[k][1]) { const p = polos(s); if (p) D.push([p, x, y, s, k]); }
-    const jarak = (a, b) => { const n = a.length, m = b.length; let r = Array.from({ length: m + 1 }, (_, i) => i); for (let i = 1; i <= n; i++) { const c = [i]; for (let j = 1; j <= m; j++) c[j] = Math.min(r[j] + 1, c[j - 1] + 1, r[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); r = c; } return r[m] / Math.max(n, m, 1); };
-    const B = await rekaman(SUARA[q]), { E, langkah: L } = await tenaga(B), hanya = (P.get('h') || '').split(',').filter(Boolean).map(Number), rinci = P.get('rinci'), keluar = [];
-    let dari = 0;
-    for (const [no, id, teks, PG] of T) { const A = teks.split(/\s+/).map(polos).filter(Boolean), n = A.length;
-      const M = Math.min(D.length, dari + n * 2 + 260), lebar = M - dari; let r = new Float32Array(lebar + 1), jejak = []; for (let i = 1; i <= n; i++) { const c = new Float32Array(lebar + 1), g = new Uint8Array(lebar + 1); c[0] = i; g[0] = 1; for (let j = 1; j <= lebar; j++) { const d = r[j - 1] + 1.6 * Math.min(1, jarak(A[i - 1], D[dari + j - 1][0]) * 1.25), u = r[j] + 1, l = c[j - 1] + 1; if (d <= u && d <= l) { c[j] = d; g[j] = 0; } else if (u <= l) { c[j] = u; g[j] = 1; } else { c[j] = l; g[j] = 2; } } r = c; jejak.push(g); }
-      let e = 0; for (let j = 1; j <= lebar; j++) if (r[j] < r[e]) e = j; let i = n, j = e; const K0 = Array(n).fill(null); while (i > 0) { const g = jejak[i - 1][j]; if (g === 0) { const b = jarak(A[i - 1], D[dari + j - 1][0]); if (b < .62) K0[i - 1] = dari + j - 1; i--; j--; } else if (g === 1) i--; else j--; }
-      const kena = K0.filter(x => x !== null); if (kena.length < n * .4) { keluar.push(`${no} GAGAL`); continue; }
-      const akhirD = kena[kena.length - 1]; const awalLama = dari; dari = akhirD + 1; if (!PG || (hanya.length && !hanya.includes(no))) continue;
-      // ambang sunyi setempat: antara lantai dan kerasnya suara di sekitar hadis ini
-      const f0 = Math.max(0, Math.floor((D[kena[0]][1] - 3) / L)), f1 = Math.min(E.length, Math.ceil((D[akhirD][2] + 3) / L)), U = [...E.slice(f0, f1)].sort((a, b) => a - b), lantai = U[Math.floor(U.length * .03)], keras = U[Math.floor(U.length * .6)], batas = lantai + (keras - lantai) * (+P.get('k') || .3);
-      const sunyi = (a, b) => { const J = []; let z = -1; const i0 = Math.max(0, Math.floor(a / L)), i1 = Math.min(E.length - 1, Math.ceil(b / L)); for (let i = i0; i <= i1; i++) { if (E[i] < batas) { if (z < 0) z = i; } else if (z >= 0) { J.push([z * L, i * L]); z = -1; } } if (z >= 0) J.push([z * L, (i1 + 1) * L]); return J; };
-      const lemah = (a, b) => { let k = Math.max(0, Math.floor(a / L)), x = k; for (; k <= Math.min(E.length - 1, Math.ceil(b / L)); k++) if (E[k] < E[x]) x = k; return x * L; };
-      const waktuAwal = k => { for (let d = 0; d < n; d++) { if (K0[k + d] !== null && K0[k + d] !== undefined) return D[K0[k + d]][1] - d * .45; } return D[akhirD][2]; }, waktuAkhir = k => { for (let d = 0; d <= k; d++) if (K0[k - d] !== null) return D[K0[k - d]][2] + d * .45; return D[kena[0]][1]; };
-      const cari = (akhirLalu, awalKini, tepi) => { const t = Math.min(awalKini, Math.max(akhirLalu, awalKini)); let J = sunyi(Math.min(akhirLalu, awalKini) - .9, Math.max(akhirLalu, awalKini) + .7).filter(([a, b]) => b - a >= .1); if (!J.length) { const x = lemah(awalKini - .3, awalKini + .3); return [x, x, 0]; } const nilai = ([a, b]) => { const c = (a + b) / 2, d = Math.min(Math.abs(c - akhirLalu), Math.abs(c - awalKini), Math.abs(b - awalKini)); return Math.min(b - a, 1.2) - d * 1.1; }; J.sort((x, y) => nilai(y) - nilai(x)); return [J[0][0], J[0][1], J[0][1] - J[0][0]]; };
-      const Q = PG.map((a, k) => [a, k + 1 < PG.length ? PG[k + 1] - 1 : n - 1]), X = []; let mulai;
-      { const aw = waktuAwal(0), J = sunyi(aw - 1.6, aw + .8).filter(([a, b]) => b - a >= .15); mulai = J.length ? J.sort((x, y) => Math.abs(x[1] - aw) - Math.abs(y[1] - aw))[0][1] : aw; }
-      let kini = mulai; const ragu = [];
-      for (let k = 0; k < Q.length; k++) { if (k + 1 < Q.length) { const [a, b, p] = cari(waktuAkhir(Q[k][1]), waktuAwal(Q[k + 1][0])); X.push([kini, a]); if (p < .12) ragu.push(k + 1); kini = b; } else { const ak = waktuAkhir(Q[k][1]), J = sunyi(ak - .8, ak + 1.6).filter(([a, b]) => b - a >= .15); const z = J.length ? J.sort((x, y) => Math.abs(x[0] - ak) - Math.abs(y[0] - ak))[0][0] : ak; X.push([kini, z]); } }
-      // periksa sendiri: kata yang terdengar di dalam tiap penggal harus sama dengan kata tulisannya
-      const salah = []; X.forEach(([a, b], k) => { const mau = A.slice(Q[k][0], Q[k][1] + 1), ada = D.filter(d => (d[1] + d[2]) / 2 > a - .15 && (d[1] + d[2]) / 2 < b + .15).map(d => d[0]); const n1 = mau.filter(w => ada.some(z => jarak(w, z) < .62)).length / mau.length; if (n1 < .6 || b - a < .35 || (b - a) / mau.length > 2.2) salah.push(`${k + 1}:${Math.round(n1 * 100)}%/${(b - a).toFixed(1)}s/${mau.length}k`); });
-      const o = X[0][0]; keluar.push(`${no}:${o.toFixed(2)}:${X.map(([a, b]) => `${Math.round((a - o) * 100)}-${Math.round((b - o) * 100)}`).join(',')}` + (rinci ? ` | batas ${batas.toFixed(0)} lantai ${lantai.toFixed(0)} keras ${keras.toFixed(0)} | tanpa jeda ${ragu.join(',')} | periksa ${salah.join(' ')}` : ''));
-    }
-    for (const k of keluar) tulis(k);
+    const H = await susunPenggal(P.get('q')), rinci = P.get('rinci');
+    for (const h of H) { if (h.gagal) { tulis(`${h.no} GAGAL`); continue; } const o = h.X[0][0]; tulis(`${h.no}:${o.toFixed(2)}:${h.X.map(([a, b]) => `${Math.round((a - o) * 100)}-${Math.round((b - o) * 100)}`).join(',')}` + (rinci ? ` | tanpa jeda ${h.ragu.join(',')} | periksa ${h.salah.join(' ')}` : '')); }
+  },
+  // mengenali ulang tiap penggal yang sudah dipotong, lalu membandingkannya dengan tulisannya. Batas yang meleset digeser sampai paling cocok.
+  async uji() {
+    const q = P.get('q'), H = await susunPenggal(q), kunci = `alat-uji-${q}-${P.get('u') || 1}`, simpan = JSON.parse(localStorage.getItem(kunci) || '{}'), B = await rekaman(SUARA[q]), dengar = await buatDengar(false), T0 = performance.now(), garis = document.createElement('div'); K.append(garis); let n = 0;
+    const cocok = async (mau, a, b) => { const pcm = await potong(B, a - .06, b - a + .16, 16000), r = polos((await dengar(pcm)).map(x => x[0]).join('')); return [1 - jarak(mau, r), r]; };
+    for (const h of H) { if (h.gagal || simpan[h.no]) continue; const hasil = [];
+      for (let k = 0; k < h.X.length; k++) { const mau = h.A.slice(h.Q[k][0], h.Q[k][1] + 1).join(''), [a, b] = h.X[k]; let [s, r] = [0, '']; if (b - a > .2 && b - a < 29) [s, r] = await cocok(mau, a, b); hasil.push([+s.toFixed(2), r]); n++; garis.textContent = `hadis ${h.no}, penggal ${n}, ${Math.round((performance.now() - T0) / 1000)} detik`; }
+      simpan[h.no] = hasil; localStorage.setItem(kunci, JSON.stringify(simpan)); }
+    const buruk = []; for (const h of H) if (simpan[h.no]) simpan[h.no].forEach(([s, r], k) => { if (s < (+P.get('min') || .7)) buruk.push(`${h.no}.${k + 1} ${s} [${(h.X[k][1] - h.X[k][0]).toFixed(1)}s] mau ${h.A.slice(h.Q[k][0], h.Q[k][1] + 1).join(' ')} | dengar ${r}`); });
+    tulis(`penggal ${Object.values(simpan).flat().length}, di bawah batas ${buruk.length}`); for (const b of buruk) tulis(b);
   }
 };
+const MODEL = P.get('m') || 'onnx-community/whisper-base_timestamped', muatUcap = q => JSON.parse(localStorage.getItem(`alat-ucap-${q}-${MODEL}`) || '{}');
+const polos = s => s.normalize('NFC').replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[^\u0621-\u064a]/g, '');
+const jarak = (a, b) => { const n = a.length, m = b.length; let r = Array.from({ length: m + 1 }, (_, i) => i); for (let i = 1; i <= n; i++) { const c = [i]; for (let j = 1; j <= m; j++) c[j] = Math.min(r[j] + 1, c[j - 1] + 1, r[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); r = c; } return r[m] / Math.max(n, m, 1); };
+async function buatDengar(kata) { const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5'); env.allowLocalModels = false; const X = await pipeline('automatic-speech-recognition', MODEL, { dtype: 'q8', device: 'wasm' }); return async pcm => { const r = await X(pcm, { language: 'arabic', task: 'transcribe', return_timestamps: kata || false }); return kata ? r.chunks.map(c => [c.text, c.timestamp[0], c.timestamp[1]]) : [[r.text, 0, 0]]; }; }
+// mencocokkan teks dengan kata yang terdengar, lalu mencari batas tiap penggal di jeda terdekat
+async function susunPenggal(q) {
+  const S = muatUcap(q), T = await (await fetch('./teks.json?' + Date.now())).json(), G = await (await fetch('./geser.json?' + Date.now())).json().catch(() => ({})), geser = G[q] || {}, D = [];
+  for (const k of Object.keys(S).map(Number).sort((a, b) => a - b)) for (const [s, x, y] of S[k][1]) { const p = polos(s); if (p) D.push([p, x, y, s, k]); }
+  const B = await rekaman(SUARA[q]), { E, langkah: L } = await tenaga(B), hanya = (P.get('h') || '').split(',').filter(Boolean).map(Number), H = []; let dari = 0;
+  for (const [no, id, teks, PG] of T) { const A = teks.split(/\s+/).map(polos).filter(Boolean), n = A.length;
+    const M = Math.min(D.length, dari + n * 2 + 260), lebar = M - dari; let r = new Float32Array(lebar + 1), jejak = []; for (let i = 1; i <= n; i++) { const c = new Float32Array(lebar + 1), g = new Uint8Array(lebar + 1); c[0] = i; g[0] = 1; for (let j = 1; j <= lebar; j++) { const d = r[j - 1] + 1.6 * Math.min(1, jarak(A[i - 1], D[dari + j - 1][0]) * 1.25), u = r[j] + 1, l = c[j - 1] + 1; if (d <= u && d <= l) { c[j] = d; g[j] = 0; } else if (u <= l) { c[j] = u; g[j] = 1; } else { c[j] = l; g[j] = 2; } } r = c; jejak.push(g); }
+    let e = 0; for (let j = 1; j <= lebar; j++) if (r[j] < r[e]) e = j; let i = n, j = e; const K0 = Array(n).fill(null); while (i > 0) { const g = jejak[i - 1][j]; if (g === 0) { const b = jarak(A[i - 1], D[dari + j - 1][0]); if (b < .62) K0[i - 1] = dari + j - 1; i--; j--; } else if (g === 1) i--; else j--; }
+    const kena = K0.filter(x => x !== null); if (kena.length < n * .4) { H.push({ no, gagal: 1 }); continue; }
+    const akhirD = kena[kena.length - 1]; dari = akhirD + 1; if (!PG || (hanya.length && !hanya.includes(no))) continue;
+    const f0 = Math.max(0, Math.floor((D[kena[0]][1] - 3) / L)), f1 = Math.min(E.length, Math.ceil((D[akhirD][2] + 3) / L)), U = [...E.slice(f0, f1)].sort((a, b) => a - b), lantai = U[Math.floor(U.length * .03)], keras = U[Math.floor(U.length * .6)], batas = lantai + (keras - lantai) * (+P.get('k') || .42);
+    const sunyi = (a, b) => { const J = []; let z = -1; const i0 = Math.max(0, Math.floor(a / L)), i1 = Math.min(E.length - 1, Math.ceil(b / L)); for (let i = i0; i <= i1; i++) { if (E[i] < batas) { if (z < 0) z = i; } else if (z >= 0) { J.push([z * L, i * L]); z = -1; } } if (z >= 0) J.push([z * L, (i1 + 1) * L]); return J; };
+    // titik paling lemah di sekitar perkiraan, dihaluskan tiga bingkai dan sedikit dibebani jaraknya
+    const lemah = (t, w) => { let x = t, y = 1e9; for (let k = Math.max(1, Math.floor((t - w) / L)); k <= Math.min(E.length - 2, Math.ceil((t + w) / L)); k++) { const v = (E[k - 1] + 2 * E[k] + E[k + 1]) / 4 + Math.abs(k * L - t) * 14; if (v < y) { y = v; x = k * L; } } return x; };
+    const waktuAwal = k => { for (let d = 0; k + d < n; d++) if (K0[k + d] !== null) return D[K0[k + d]][1] - d * .42; return D[akhirD][2]; }, waktuAkhir = k => { for (let d = 0; d <= k; d++) if (K0[k - d] !== null) return D[K0[k - d]][2] + d * .42; return D[kena[0]][1]; };
+    const Q = PG.map((a, k) => [a, k + 1 < PG.length ? PG[k + 1] - 1 : n - 1]), X = [], ragu = [], salah = [], g = geser[no] || {}; let kini;
+    { const aw = waktuAwal(0), J = sunyi(aw - 1.6, aw + .8).filter(([a, b]) => b - a >= .15); kini = J.length ? J.sort((x, y) => Math.abs(x[1] - aw) - Math.abs(y[1] - aw))[0][1] : aw; if (g[0] !== undefined) kini = g[0][1] ?? g[0]; }
+    for (let k = 0; k < Q.length; k++) {
+      if (k + 1 < Q.length) { if (g[k + 1] !== undefined) { const [a, b] = [].concat(g[k + 1], g[k + 1]); X.push([kini, a]); kini = Array.isArray(g[k + 1]) ? g[k + 1][1] : b; continue; }
+        const p = waktuAkhir(Q[k][1]), s = waktuAwal(Q[k + 1][0]), J = sunyi(Math.min(p, s) - .7, Math.max(p, s) + .5).filter(([a, b]) => b - a >= .08), nilai = ([a, b]) => Math.min(b - a, 1) - Math.min(Math.abs((a + b) / 2 - p), Math.abs((a + b) / 2 - s), Math.abs(b - s)) * 1.3; J.sort((x, y) => nilai(y) - nilai(x));
+        if (J.length && nilai(J[0]) > -.35) { X.push([kini, J[0][0]]); kini = J[0][1]; if (J[0][1] - J[0][0] < .12) ragu.push(k + 1); } else { const x = lemah(s, .28); X.push([kini, x]); kini = x; ragu.push(k + 1); } }
+      else { const ak = waktuAkhir(Q[k][1]), J = sunyi(ak - .8, ak + 1.6).filter(([a, b]) => b - a >= .15); X.push([kini, g.z ?? (J.length ? J.sort((x, y) => Math.abs(x[0] - ak) - Math.abs(y[0] - ak))[0][0] : ak)]); }
+    }
+    X.forEach(([a, b], k) => { const m = Q[k][1] - Q[k][0] + 1; if (b - a < .35 || (b - a) / m > 2.2) salah.push(`${k + 1}:${(b - a).toFixed(1)}s/${m}k`); });
+    H.push({ no, A, Q, X, ragu, salah });
+  }
+  return H;
+}
 const SUARA = { d: 'Duraihim', f: 'Failkawy', a: 'AlAnsaree' }; for (const k in SUARA) SUARA[k] = P.get('u') || `https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Almtoon_Al3lmeeh/AlArb3un_AlNuweh/ar_AlArb3un_AlNuweh_${SUARA[k]}.mp3`;
 const bagian = async (u, a, b) => { for (let k = 0; ; k++) try { const r = await fetch(u, { headers: { Range: `bytes=${a}-${b}` } }); if (r.status !== 206 && r.status !== 200) throw new Error('status ' + r.status); const x = await r.arrayBuffer(); return [r.status === 200 ? x.slice(a, b + 1) : x, r.headers.get('content-range')]; } catch (e) { if (k > 4) throw e; await new Promise(y => setTimeout(y, 600 * (k + 1))); } };
 async function rekaman(u) { const [b, cr] = await bagian(u, 0, 65535), v = new Uint8Array(b); let i = 0; if (v[0] === 73 && v[1] === 68 && v[2] === 51) i = 10 + (v[6] << 21 | v[7] << 14 | v[8] << 7 | v[9]); if (i > 65000) { tulis('ID3 panjang ' + i); return { u, awal: i, laju: 8000, byteLength: +cr.split('/')[1], ket: 'ID3 ' + i }; } while (!(v[i] === 255 && (v[i + 1] & 224) === 224)) i++; const V1 = (v[i + 1] >> 3 & 3) === 3, br = (V1 ? [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320] : [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160])[v[i + 2] >> 4], sr = (V1 ? [44100, 48000, 32000] : [22050, 24000, 16000])[v[i + 2] >> 2 & 3]; return { u, awal: i, laju: br * 125, sr, byteLength: cr ? +cr.split('/')[1] : b.byteLength, ket: `mulai ${i}, ${br} kbps, ${sr} Hz, saluran ${v[i + 3] >> 6}` }; }
