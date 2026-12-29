@@ -1,4 +1,4 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Alat hadis</title></head><body style="font:13px/1.5 monospace;margin:10px"><script type="module">
-const u = f => `https://raw.githubusercontent.com/worldamazingroadtrips-max/dengar-paham/alat/${f}?${Date.now()}`;
-try { const r = await fetch(u('alat.js'), { cache: 'no-store' }); if (!r.ok) throw r.status; window.sumberAlat = u; await import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); } catch (e) { document.getElementById('k').textContent += '\ngagal memuat alat: ' + e; }
+const v = (/[?&]v=(\d+)/.exec(location.search) || [])[1] || '1', u = f => `https://raw.githubusercontent.com/worldamazingroadtrips-max/dengar-paham/alat/${f}`;
+try { const r = await fetch(u(`alat-${v}.js`), { cache: 'no-store' }); if (!r.ok) throw r.status; window.sumberAlat = u; await import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); } catch (e) { document.getElementById('k').textContent += '\ngagal memuat alat: ' + e; }
 </script><div id="k" style="white-space:pre-wrap">mulai...</div></body></html>
