@@ -7,7 +7,7 @@ Aplikasi belajar bahasa Arab dengan mendengar dan menjawab. Gratis, tanpa akun, 
 Isinya tujuh bagian:
 
 1. **Al-Qur'an**: memahami bacaan dengan mendengar. Semua 114 surat, dimulai dari Al-Fatihah dan Juz 30, dengan arti di bawah tiap kata, terjemah Kementerian Agama, dan enam qari. Surat panjang dibagi menjadi bagian pendek. Ayat bisa dicari dengan satu kata, beberapa kata, kalimat bebas, tulisan Arab, atau bunyi bacaannya.
-2. **Al-Hadits**: 2.260 hadis berbahasa Indonesia, semuanya dengan arti di bawah tiap kata, terjemah, derajat, penjelasan, dan latihan. 985 hadis dibacakan penutur asli, bisa didengar per penggal. Mulainya dari 39 hadis pilihan Imam an-Nawawi, lalu sisanya dijelajahi menurut tema dan kitab, atau dicari. Isinya dari enam kitab, ditambah 101 hadis dari Musnad Ahmad, al-Muwaththa' Malik, dan kitab lain. Satu tema bisa disimpan untuk dipakai tanpa internet. Ada juga halaman tentang enam kitab dan arti istilah seperti sahih dan hasan.
+2. **Al-Hadits**: 2.260 hadis berbahasa Indonesia, semuanya dengan arti di bawah tiap kata, terjemah, derajat, penjelasan, dan latihan. 985 hadis dibacakan penutur asli, bisa didengar per penggal. Mulainya dari 39 hadis pilihan Imam an-Nawawi, lalu sisanya dijelajahi menurut tema dan kitab, atau dicari. Isinya dari enam kitab, ditambah 111 hadis dari Musnad Ahmad, al-Muwaththa' Malik, dan kitab lain. Satu tema bisa disimpan untuk dipakai tanpa internet. Ada juga halaman tentang enam kitab dan arti istilah seperti sahih dan hasan.
 3. **Percakapan**: keadaan sehari-hari saat umrah dan haji di Arab Saudi.
 4. **Kajian**: ungkapan, pertanyaan, dan jadwal di halaqah.
 5. **Kampus**: percakapan di kampus Arab Saudi, dalam fusha. Asrama, kantin, dan teman sekelas juga punya versi logat.

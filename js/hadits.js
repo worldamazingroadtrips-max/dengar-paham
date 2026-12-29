@@ -10,7 +10,7 @@ import { DAFTAR, JUMLAH, SUARA, UKURAN } from '../data/hadis/daftar.js';
 export const NAMA_HADITS = 'Al-Hadits';
 export const KITAB = { B: ['Sahih al-Bukhari', 'bukhari'], M: ['Sahih Muslim', 'muslim'], D: ['Sunan Abu Dawud', 'abudawud'], T: ['Sunan at-Tirmidzi', 'tirmidhi'], N: ['Sunan an-Nasa\'i', 'nasai'], I: ['Sunan Ibnu Majah', 'ibnmajah'] };
 // hadis di luar enam kitab, disebut menurut perawinya seperti di HadeethEnc
-export const KITAB_LAIN = { a: 'Ahmad', m: 'Malik', h: 'Ibnu Hibban', z: 'Ibnu Khuzaimah', k: 'al-Hakim', b: 'al-Baihaqi', q: 'ad-Daraquthni', t: 'ath-Thabrani', r: 'ad-Darimi', y: 'Abu Ya\'la', d: 'adh-Dhiya\' al-Maqdisi', s: 'Ibnu Abi Syaibah', i: 'Ibnu Abi \'Ashim', j: 'al-Bazzar', f: 'Abdurrazzaq', g: 'Sa\'id bin Manshur', c: 'al-Khaththabi', e: 'Ibnu Abi Hatim', w: 'Ibnu Jarir ath-Thabari', x: 'adz-Dzahabi', u: 'Abdullah bin Ahmad', n: 'an-Nasa\'i dalam al-Kubra', v: 'Kitab al-Hujjah' };
+export const KITAB_LAIN = { a: 'Ahmad', m: 'Malik', h: 'Ibnu Hibban', z: 'Ibnu Khuzaimah', k: 'al-Hakim', b: 'al-Baihaqi', q: 'ad-Daraquthni', t: 'ath-Thabrani', r: 'ad-Darimi', y: 'Abu Ya\'la', d: 'adh-Dhiya\' al-Maqdisi', s: 'Ibnu Abi Syaibah', i: 'Ibnu Abi \'Ashim', j: 'al-Bazzar', f: 'Abdurrazzaq', g: 'Sa\'id bin Manshur', c: 'al-Khaththabi', e: 'Ibnu Abi Hatim', w: 'Ibnu Jarir ath-Thabari', x: 'adz-Dzahabi', u: 'Abdullah bin Ahmad', n: 'an-Nasa\'i dalam al-Kubra', v: 'Kitab al-Hujjah', o: 'al-Bukhari di luar Sahih-nya', p: 'Ibnu Mandah', l: 'Ibnu Sa\'d' };
 let D = null;
 export const bukaHadis = async () => D || (D = (await berkas('hadis/arbain')).ARBAIN);
 export const hadisNo = n => D?.find(h => h.n === +n);
