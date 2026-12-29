@@ -13,7 +13,7 @@ export function bacaan(id) {
   return { id: +id, rek: asal[0], f: +asal.slice(1), mulai: mulai / 10, n, d, baca: LAFAZ[id] || null };
 }
 const alamat = b => REKAMAN[b.rek].u.replace(/#+/, m => String(b.f + 1).padStart(m.length, '0')), lama = b => b.d.reduce((a, x) => a + x, 0) / 10;
-const awal = b => { const R = REKAMAN[b.rek]; return Array.isArray(R.awal) ? R.awal[b.f] : R.awal; }, laju = b => REKAMAN[b.rek].laju;
+const awal = b => { const R = REKAMAN[b.rek]; return Array.isArray(R.awal) ? R.awal[b.f] : R.awal; }, laju = b => { const R = REKAMAN[b.rek]; return R.lajuLain?.[b.f] || R.laju; };
 const bita = b => { const a = awal(b), l = laju(b); return [Math.max(a, Math.floor(a + (b.mulai - LEBIH) * l)), Math.ceil(a + (b.mulai + lama(b) + LEBIH) * l)]; };
 const nama = b => new URL(`hadis/${b.rek}-${b.id}.mp3`, document.baseURI).href;
 export const besar = b => { const [a, z] = bita(b); return z - a; };
@@ -21,7 +21,7 @@ export const besar = b => { const [a, z] = bita(b); return z - a; };
 export const siapkanBacaan = b => { const [a, z] = bita(b); return siapkanPotongan(nama(b), alamat(b), a, z).then(u => [u, (a - awal(b)) / laju(b)]).catch(e => { if (navigator.onLine === false) throw e; return [alamat(b), 0]; }); };
 export async function simpanBacaan(b) { const w = await caches.open(WADAH), a = nama(b); if (!await w.match(a)) await w.put(a, new Response(await ambilPotongan(alamat(b), ...bita(b)), { headers: { 'Content-Type': 'audio/mpeg' } })); }
 export const hapusBacaan = async b => (await caches.open(WADAH)).delete(nama(b));
-export const tersimpan = async () => { try { return new Set((await (await caches.open(WADAH)).keys()).map(r => /\/hadis\/[ruba]-(\d+)\.mp3$/.exec(r.url)?.[1]).filter(Boolean).map(Number)); } catch { return new Set(); } };
+export const tersimpan = async () => { try { return new Set((await (await caches.open(WADAH)).keys()).map(r => /\/hadis\/[a-z]-(\d+)\.mp3$/.exec(r.url)?.[1]).filter(Boolean).map(Number)); } catch { return new Set(); } };
 // bunyikan penggal a sampai z. tiap(k): nomor penggal yang sedang dibaca
 export function bunyikanBacaan(b, a = 0, z = b.n.length - 1, { tiap, selesai } = {}) {
   const T = [0]; for (const x of b.d) T.push(T[T.length - 1] + x / 10); let dasar = 0, lalu = -1;

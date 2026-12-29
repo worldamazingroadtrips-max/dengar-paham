@@ -127,10 +127,10 @@ function layarLihat(id) {
     const i = deret.indexOf(id), tetangga = k => i >= 0 && NO.has(deret[i + k]) ? ke(NO.get(deret[i + k])) : '', terus = i < 0 ? null : deret.slice(i + 1).map(x => NO.get(x)).find(x => x?.r && !ARBAIN.has(x.id)), r = S.hadits[id];
     layarBacaan(H, {
       judul: namaHadis(h), balik: asalDaftar, ke: i >= 0 && deret.length > 1 ? `${ribu(i + 1)} dari ${ribu(deret.length)}` : '', atas: '', bawah: sebutRujukan(h.di), alamat: `#hadis-lihat-${id}`, lalu: tetangga(-1), lanjut: tetangga(1), terus: terus && ke(terus),
-      suara: B && { pilih: `<span class="nama-pembaca">${B.rek.nama}<small>${B.rek.kitab}</small></span>`, nama: () => B.rek.nama, terbaca: k => B.d[k] > 2, bunyikan: B.bunyikan, siapkan: B.siapkan },
+      suara: B && { pilih: `<span class="nama-pembaca">${B.rek.nama || 'Penutur asli'}<small>${B.rek.kitab}</small></span>`, nama: () => B.rek.nama || B.rek.kitab, terbaca: k => B.d[k] > 2, bunyikan: B.bunyikan, siapkan: B.siapkan },
       usai() { const r = S.hadits[id] = S.hadits[id] || {}; r.d = (r.d || 0) + 1; r.t = tanggal(); simpan(); }, sesudah: ' Sekarang coba latih.',
       tombol: adaArti && bisaDilatih(H) ? `<a class="btn" href="#hadis-latih-${id}">${r?.b ? `Latih lagi, nilai terbaik ${Math.round(r.b * 100)}%` : 'Latih hadis ini'}</a>` : '', bagi: () => ['Hadis', teksBagikan(H, H.judul)],
-      ingat: `${B ? `Ketuk satu penggal untuk mendengarnya. Dibacakan ${B.rek.nama} dari kitab ${B.rek.kitab}, rekaman IslamHouse.com. Lafaz di kitab itu kadang sedikit berbeda dengan teks HadeethEnc, dan bedanya ditulis di bawah penggalnya.` : 'Hadis ini belum punya rekaman penutur asli. Matan hadis tidak dibacakan suara komputer, supaya tidak salah ucap.'} Baris yang redup adalah sanad. ${adaArti ? 'Arti per kata disusun Claude dan belum diperiksa ustadz.' : 'Arti per katanya belum bisa diambil. Periksa internet, lalu buka lagi.'}`
+      ingat: `${B ? `Ketuk satu penggal untuk mendengarnya. ${B.rek.nama ? `Dibacakan ${B.rek.nama}` : 'Dibacakan penutur asli yang namanya tidak ditulis di sumbernya,'} dari kitab ${B.rek.kitab}, rekaman IslamHouse.com. Lafaz di kitab itu kadang sedikit berbeda dengan teks HadeethEnc, dan bedanya ditulis di bawah penggalnya.` : 'Hadis ini belum punya rekaman penutur asli. Matan hadis tidak dibacakan suara komputer, supaya tidak salah ucap.'} Baris yang redup adalah sanad. ${adaArti ? 'Arti per kata disusun Claude dan belum diperiksa ustadz.' : 'Arti per katanya belum bisa diambil. Periksa internet, lalu buka lagi.'}`
     });
   });
 }
