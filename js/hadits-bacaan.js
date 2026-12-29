@@ -21,7 +21,7 @@ export const besar = b => { const [a, z] = bita(b); return z - a; };
 export const siapkanBacaan = b => { const [a, z] = bita(b); return siapkanPotongan(nama(b), alamat(b), a, z).then(u => [u, (a - awal(b)) / laju(b)]).catch(e => { if (navigator.onLine === false) throw e; return [alamat(b), 0]; }); };
 export async function simpanBacaan(b) { const w = await caches.open(WADAH), a = nama(b); if (!await w.match(a)) await w.put(a, new Response(await ambilPotongan(alamat(b), ...bita(b)), { headers: { 'Content-Type': 'audio/mpeg' } })); }
 export const hapusBacaan = async b => (await caches.open(WADAH)).delete(nama(b));
-export const tersimpan = async () => { try { return new Set((await (await caches.open(WADAH)).keys()).map(r => /\/hadis\/[rub]-(\d+)\.mp3$/.exec(r.url)?.[1]).filter(Boolean).map(Number)); } catch { return new Set(); } };
+export const tersimpan = async () => { try { return new Set((await (await caches.open(WADAH)).keys()).map(r => /\/hadis\/[ruba]-(\d+)\.mp3$/.exec(r.url)?.[1]).filter(Boolean).map(Number)); } catch { return new Set(); } };
 // bunyikan penggal a sampai z. tiap(k): nomor penggal yang sedang dibaca
 export function bunyikanBacaan(b, a = 0, z = b.n.length - 1, { tiap, selesai } = {}) {
   const T = [0]; for (const x of b.d) T.push(T[T.length - 1] + x / 10); let dasar = 0, lalu = -1;
