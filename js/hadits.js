@@ -5,10 +5,12 @@ import { kepalaFokus, panggung, kendali, gantiLaju, layarUsai, bilahNilai, ombak
 import { denganIsi, berkas } from './latihan.js';
 import { lipat, pasangKata } from './perkata.js';
 import { ambilHadis, halamanHadis } from './hadits-sumber.js';
-import { DAFTAR, JUMLAH, UKURAN } from '../data/hadis/daftar.js';
+import { DAFTAR, JUMLAH, SUARA, UKURAN } from '../data/hadis/daftar.js';
 
 export const NAMA_HADITS = 'Al-Hadits';
 export const KITAB = { B: ['Sahih al-Bukhari', 'bukhari'], M: ['Sahih Muslim', 'muslim'], D: ['Sunan Abu Dawud', 'abudawud'], T: ['Sunan at-Tirmidzi', 'tirmidhi'], N: ['Sunan an-Nasa\'i', 'nasai'], I: ['Sunan Ibnu Majah', 'ibnmajah'] };
+// hadis di luar enam kitab, disebut menurut perawinya seperti di HadeethEnc
+export const KITAB_LAIN = { a: 'Ahmad', m: 'Malik', h: 'Ibnu Hibban', z: 'Ibnu Khuzaimah', k: 'al-Hakim', b: 'al-Baihaqi', q: 'ad-Daraquthni', t: 'ath-Thabrani', r: 'ad-Darimi', y: 'Abu Ya\'la', d: 'adh-Dhiya\' al-Maqdisi', s: 'Ibnu Abi Syaibah', i: 'Ibnu Abi \'Ashim', j: 'al-Bazzar', f: 'Abdurrazzaq', g: 'Sa\'id bin Manshur', c: 'al-Khaththabi', e: 'Ibnu Abi Hatim', w: 'Ibnu Jarir ath-Thabari', x: 'adz-Dzahabi', u: 'Abdullah bin Ahmad', n: 'an-Nasa\'i dalam al-Kubra', v: 'Kitab al-Hujjah' };
 let D = null;
 export const bukaHadis = async () => D || (D = (await berkas('hadis/arbain')).ARBAIN);
 export const hadisNo = n => D?.find(h => h.n === +n);
@@ -19,8 +21,9 @@ const berikut = () => DAFTAR.find(h => !paham(h[0])) || null;
 export function kartuHadits() { const h = berikut(), n = hadisPaham(); return h ? { nama: `Hadis ${h[0]}: ${h[1]}`, ket: n ? `${n} dari ${DAFTAR.length} hadis sudah dipahami` : 'Dari Kutubus Sittah, dengan bacaan per penggal', ke: `#hadis-${h[0]}` } : { nama: 'Semua hadis sudah dipahami', ket: 'Ulangi lewat tes, atau jelajahi hadis lain', ke: '#hadits' }; }
 
 /* ---------- kitab dan nomor ---------- */
-export const rujukan = di => di.split(' ').filter(Boolean).map(x => ({ k: x[0], nama: KITAB[x[0]][0], no: x.slice(1).split(',').filter(Boolean) }));
-export const singkat = di => rujukan(di).map(r => `${r.nama.replace(/^(Sahih|Sunan) (al-)?/, '')}${r.no.length ? ` ${r.no[0]}` : ''}`).join(', ');
+export const rujukan = di => di.split(' ').filter(Boolean).map(x => ({ k: x[0], nama: KITAB[x[0]]?.[0] || KITAB_LAIN[x[0]], lain: !KITAB[x[0]], no: x.slice(1).split(',').filter(Boolean) }));
+export const singkat = di => rujukan(di).map(r => r.lain ? r.nama : `${r.nama.replace(/^(Sahih|Sunan) (al-)?/, '')}${r.no.length ? ` ${r.no[0]}` : ''}`).join(', ');
+export const sebutRujukan = di => { const l = rujukan(di); return l[0]?.lain ? `Riwayat ${l.length > 1 ? `${l.slice(0, -1).map(r => r.nama).join(', ')} dan ${l[l.length - 1].nama}` : l[0].nama}` : l.map(r => `${r.nama}${r.no.length ? ` ${r.no[0]}` : ''}`).join(', '); };
 export const sebutKitab = di => { const l = rujukan(di).map(r => r.nama); return l.length > 1 ? `${l.slice(0, -1).join(', ')} dan ${l[l.length - 1]}` : l[0]; };
 const T = (u, t) => `<a class="tautan" href="${u}" target="_blank" rel="noopener">${t}</a>`;
 
@@ -62,7 +65,7 @@ export function layarHadits() {
   <main class="wadah tumpuk"><p class="kabar">${n ? `<b>${n}</b> dari ${J} hadis sudah Anda pahami.` : `Mulai dari ${J} hadis pilihan Imam an-Nawawi. Dengar bacaannya per penggal, kenali katanya, lalu latih.`}</p>${bilahNilai(n / J)}
     <div class="aksi">${b ? `<a class="btn" href="#hadis-${b[0]}">${n ? 'Lanjut' : 'Mulai'}: ${b[1]}</a>` : ''}<a class="btn kedua" href="#hadis-tes">Tes campuran</a></div>
     <section class="rak"><h2>Lebih banyak hadis</h2><ul>
-      <li><a href="#hadis-jelajah">${ik('cari', 26)}<span class="nama"><b>Jelajahi dan cari</b><small>${JUMLAH.toLocaleString('id-ID')} hadis berbahasa Indonesia, menurut tema dan kitab</small></span>${ik('lanjut', 20)}</a></li>
+      <li><a href="#hadis-jelajah">${ik('cari', 26)}<span class="nama"><b>Jelajahi dan cari</b><small>${JUMLAH.toLocaleString('id-ID')} hadis dengan arti per kata, ${SUARA.toLocaleString('id-ID')} dibacakan penutur asli</small></span>${ik('lanjut', 20)}</a></li>
       <li><a href="#hadis-kitab">${ik('hadits', 26)}<span class="nama"><b>Mengenal Kutubus Sittah</b><small>Enam kitab, tingkatannya, dan arti sahih atau hasan</small></span>${ik('lanjut', 20)}</a></li></ul></section>
     <section><h2>Hadis pilihan</h2><p>Dari al-Arba'in an-Nawawiyyah, kitab yang biasa dibaca lebih dulu di banyak halaqah dan pesantren.</p></section>
     ${KELOMPOK.map(([g, l]) => `<section class="kelompok-hadis"><h3>${g}</h3><ol class="daftar">${l.map(baris).join('')}</ol></section>`).join('')}
@@ -91,10 +94,10 @@ const TAMPILAN = [['perkata', 'Arti per kata'], ['terjemah', 'Terjemah'], ['teru
 // kalimat seperti An-Nawawi berkata, "Hadis hasan." diringkas menjadi satu kata, kalimat aslinya tetap ditampilkan
 const capDerajat = d => d.length < 22 ? d : /(^|\W)(ḥasan|hasan)\W/i.test(d) && !/sahih|ṣaḥīḥ|da'?if/i.test(d) ? 'Hasan' : 'Lihat keterangan';
 export const kartuRujukan = h => `<section class="rujukan"><div class="derajat"><small>Derajat menurut HadeethEnc</small><b>${capDerajat(h.derajat)}</b>${capDerajat(h.derajat) === h.derajat ? '' : `<small>${h.derajat}</small>`}</div>
-  <dl><div><dt>Kitab</dt><dd>${rujukan(h.di).map(r => `${r.nama}${r.no.length ? ` no.&nbsp;${r.no.join(' dan&nbsp;')}` : ''}`).join('<br>')}</dd></div>${h.dari ? `<div><dt>Dari sahabat</dt><dd>${h.dari}</dd></div>` : ''}${h.nilai ? `<div><dt>Penilaian ulama</dt><dd>${h.nilai.map(([p, n]) => `${p}: ${n}`).join('<br>')}</dd></div>` : ''}<div><dt>Menurut HadeethEnc</dt><dd>${h.hr}</dd></div></dl>
+  <dl><div><dt>${rujukan(h.di)[0]?.lain ? 'Diriwayatkan' : 'Kitab'}</dt><dd>${rujukan(h.di).map(r => `${r.nama}${r.no.length ? ` no.&nbsp;${r.no.join(' dan&nbsp;')}` : ''}`).join('<br>')}</dd></div>${h.dari ? `<div><dt>Dari sahabat</dt><dd>${h.dari}</dd></div>` : ''}${h.nilai ? `<div><dt>Penilaian ulama</dt><dd>${h.nilai.map(([p, n]) => `${p}: ${n}`).join('<br>')}</dd></div>` : ''}<div><dt>Menurut HadeethEnc</dt><dd>${h.hr}</dd></div></dl>
   ${h.beda ? `<p class="beda"><b>Penilaiannya berbeda-beda.</b> ${h.beda} <small>Dari Ibnu Rajab, Jami' al-'Ulum wal-Hikam.</small></p>` : ''}${h.catatan ? `<p>${h.catatan}</p>` : ''}${h.harakat ? `<p>Harakat yang tampaknya salah ketik di naskah sumber: ${h.harakat.map(([a, b]) => `<bdi lang="ar" class="ar-biasa">${a}</bdi> dibaca <bdi lang="ar" class="ar-biasa">${b}</bdi>`).join(', ')}.</p>` : ''}
   <p class="tautan-rujukan">${T(halamanHadis(h.id), 'Buka di HadeethEnc.com')}${rujukan(h.di).filter(r => r.no.length).slice(0, 1).map(r => T(`https://sunnah.com/${KITAB[r.k][1]}:${r.no[0]}`, 'Cocokkan di sunnah.com')).join('')}</p></section>`;
-export const teksBagikan = (h, judul) => `${judul}\n\n${h.ar}\n\n${h.arti}\n\n${h.di ? rujukan(h.di).map(r => `${r.nama}${r.no.length ? ` no. ${r.no.join(' dan ')}` : ''}`).join(', ') : h.hr}. Derajat: ${h.derajat}.\nTeks dan terjemah: HadeethEnc.com, ${halamanHadis(h.id)}`;
+export const teksBagikan = (h, judul) => `${judul}\n\n${h.ar}\n\n${h.arti}\n\n${h.di && !rujukan(h.di)[0]?.lain ? rujukan(h.di).map(r => `${r.nama}${r.no.length ? ` no. ${r.no.join(' dan ')}` : ''}`).join(', ') : h.hr.replace(/\.$/, '')}. Derajat: ${h.derajat}.\nTeks dan terjemah: HadeethEnc.com, ${halamanHadis(h.id)}`;
 // penjelasan dan faedah diambil dari HadeethEnc saat dibuka, lalu tersimpan di HP
 export const lipatPenjelasan = '<details class="lipat penjelasan"><summary>Penjelasan dan faedah ' + ik('lanjut', 18) + '</summary><div class="isi-penjelasan"><p class="ingat">Mengambil dari HadeethEnc.com...</p></div></details>';
 const alinea = t => t.split(/\n+/).filter(x => x.trim()).map(x => `<p>${x}</p>`).join(''), aman = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -103,34 +106,47 @@ export function pasangPenjelasan(id) {
   const d = $('.penjelasan'); if (!d) return; let sudah = false;
   d.addEventListener('toggle', async () => { if (!d.open || sudah) return; sudah = true; const isi = $('.isi-penjelasan', d); try { const [x] = await ambilHadis([id]); if (!x) throw 0; isi.innerHTML = isiPenjelasan(x); } catch { sudah = false; isi.innerHTML = '<p>Belum bisa diambil. Periksa internet, lalu buka lagi bagian ini.</p>'; } });
 }
-let teruskan = 0;
-export function layarHadis(n) {
-  const h = hadisNo(n), P = pecah(h), J = DAFTAR.map(x => x[0]), i = J.indexOf(h.n), lalu = J[i - 1], lanjut = J[i + 1], id = kini;
-  app.innerHTML = `<header class="panggung f-hadits"><div class="wadah"><div class="kepala">${kepala(`Hadis ${h.n}`, { balik: '#hadits', ke: `${i + 1} dari ${J.length}` })}</div>
-    <div class="kepala-hadis"><div><p class="tema-hadis">${h.tema}</p><p class="dari-hadis">Dari ${h.dari}</p></div><div class="panah-hadis">${lalu ? `<a href="#hadis-${lalu}" aria-label="Hadis sebelumnya">${ik('kembali')}</a>` : ''}${lanjut ? `<a href="#hadis-${lanjut}" aria-label="Hadis berikutnya">${ik('lanjut')}</a>` : ''}</div></div></div></header>
-  <main class="wadah isi baca hadis"><div class="ruas tampilan" role="group" aria-label="Pilihan tampilan">${TAMPILAN.map(([k, t]) => `<button type="button" data-aksi="tampilan" data-k="${k}">${t}</button>`).join('')}</div>
-    <div class="matan">${P.map((p, k) => `<button type="button" class="penggal${k < h.matan ? ' sanad' : ''}${h.baru.has(k) ? ' riwayat' : ''}" data-aksi="penggal" data-k="${k}"><span class="pk" lang="ar" dir="rtl">${kataHTML(p)}</span>${h.baca?.[k] ? `<span class="dibaca">Dibaca: <bdi lang="ar" dir="rtl">${h.baca[k]}</bdi></span>` : ''}</button>`).join('')}</div>
+/* ---------- membaca satu hadis, dipakai juga oleh halaman Jelajahi ---------- */
+let teruskan = '';
+// h: { P: penggal, matan: penggal pertama sesudah sanad, baru: penggal yang mengawali baris baru, baca: lafaz yang dibaca bila berbeda, arti, ... }
+// o: { judul, balik, ke, atas, bawah, lalu, lanjut, alamat, suara, tombol, usai, ingat, bagi }. suara: { nama, pilih, terbaca(k), bunyikan(a, b, opsi), siapkan() }, atau null bila hadisnya belum punya bacaan
+export function layarBacaan(h, o) {
+  const P = h.P, s = o.suara, panah = (ke, ikon, t) => ke ? `<a href="${ke}" aria-label="${t}">${ik(ikon)}</a>` : '';
+  app.innerHTML = `<header class="panggung f-hadits"><div class="wadah"><div class="kepala">${kepala(o.judul, { balik: o.balik, ke: o.ke })}</div>
+    <div class="kepala-hadis"><div>${o.atas ? `<p class="tema-hadis">${o.atas}</p>` : ''}<p class="dari-hadis">${o.bawah}</p></div><div class="panah-hadis">${panah(o.lalu, 'kembali', 'Hadis sebelumnya')}${panah(o.lanjut, 'lanjut', 'Hadis berikutnya')}</div></div></div></header>
+  <main class="wadah isi baca hadis${s ? '' : ' tanpa-suara'}"><div class="ruas tampilan" role="group" aria-label="Pilihan tampilan">${TAMPILAN.filter(([k]) => s || k !== 'terus').map(([k, t]) => `<button type="button" data-aksi="tampilan" data-k="${k}">${t}</button>`).join('')}</div>
+    <div class="matan">${P.map((p, k) => { const t = `class="penggal${k < h.matan ? ' sanad' : ''}${h.baru.has(k) ? ' riwayat' : ''}"`, isi = `<span class="pk" lang="ar" dir="rtl">${kataHTML(p)}</span>${h.baca?.[k] ? `<span class="dibaca">Dibaca: <bdi lang="ar" dir="rtl">${h.baca[k]}</bdi></span>` : ''}`; return s ? `<button type="button" ${t} data-aksi="penggal" data-k="${k}">${isi}</button>` : `<div ${t}>${isi}</div>`; }).join('')}</div>
     <section class="terjemah-hadis terjemah"><h2 class="kecil">Terjemah</h2>${alinea(aman(h.arti))}</section>
     ${kartuRujukan(h)}${lipatPenjelasan}
-    <div class="usai-bagian"><p class="kabar-bagian" aria-live="polite"></p><div class="aksi"><a class="btn" href="#hadis-${h.n}-latih">Latih hadis ini</a><button type="button" class="btn kedua" data-aksi="bagi">${ik('kirim', 20)}Bagikan</button></div></div>
-    <p class="ingat">Ketuk satu penggal untuk mendengarnya. Baris yang redup adalah sanad, yaitu siapa yang meriwayatkan. Arti per kata disusun Claude dan belum diperiksa ustadz.${h.baca ? ' Pembacanya mengikuti kitab al-Arba\'in. Kalau lafaznya sedikit berbeda dengan teks HadeethEnc, bedanya ditulis di bawah penggalnya.' : ''}</p></main>
-  <div class="pemutar f-hadits"><div class="wadah">${kendali(pilihPembaca())}</div></div>`;
+    <div class="usai-bagian"><p class="kabar-bagian" aria-live="polite"></p><div class="aksi">${o.tombol}<button type="button" class="btn kedua" data-aksi="bagi">${ik('kirim', 20)}Bagikan</button></div></div>
+    <p class="ingat">${o.ingat}</p></main>
+  ${s ? `<div class="pemutar f-hadits"><div class="wadah">${kendali(s.pilih)}</div></div>` : ''}`;
   const utama = $('.baca'), kotak = k => $(`.penggal[data-k="${k}"]`); let main = 0, disentuh = 0;
   const tandai = () => { utama.dataset.terjemah = S.set.terjemah ? 'ya' : 'tidak'; $$('.tampilan button').forEach(e => e.setAttribute('aria-pressed', !!S.set[e.dataset.k])); pasangKata(); };
   const nyala = k => { main = k; $$('.penggal.kini').forEach(e => e.classList.remove('kini')); const e = kotak(k); if (!e) return; e.classList.add('kini'); if (Date.now() - disentuh < 3500) return; const r = e.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 130) scrollTo({ top: Math.max(0, scrollY + r.top - innerHeight * .3), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
   const padam = () => $$('.penggal.kini').forEach(e => e.classList.remove('kini'));
   function utuh(a) {
     disentuh = 0; $('.kabar-bagian').textContent = '';
-    bunyikanHadis(h, a, P.length - 1, { tiap: nyala, selesai() { padam(); main = 0; const r = S.hadits[h.n] = S.hadits[h.n] || {}; r.d = (r.d || 0) + 1; r.t = tanggal(); simpan(); const baru = tuntas('kajian'); if (S.set.terus && lanjut) { teruskan = lanjut; return pergi(`#hadis-${lanjut}`); } $('.kabar-bagian').textContent = `Selesai didengar.${baru ? ' Pohon kurma hari ini sudah tumbuh.' : ' Sekarang coba latih.'}`; } }); nyala(a);
+    s.bunyikan(a, P.length - 1, { tiap: nyala, selesai() { padam(); main = 0; o.usai(); const baru = tuntas('kajian'); if (S.set.terus && o.terus) { teruskan = o.terus; return pergi(o.terus); } $('.kabar-bagian').textContent = `Selesai didengar.${baru ? ' Pohon kurma hari ini sudah tumbuh.' : o.sesudah || ''}`; } }); nyala(a);
   }
   pasangAksi({
     laju: gantiLaju, putar() { if (sedangMain()) { berhenti(); padam(); } else utuh(main); },
-    penggal(el) { const k = +el.dataset.k; if (sedangMain() && el.classList.contains('kini')) { berhenti(); return padam(); } if (!terbaca(h, k)) { berhenti(); padam(); return galat(`Penggal ini tidak dibaca di rekaman ${pembaca(kini()).nama}.`); } disentuh = Date.now(); bunyikanHadis(h, k, k, { selesai: padam }); nyala(k); },
-    tampilan(el) { const k = el.dataset.k; S.set[k] = !S.set[k]; simpan(); tandai(); }, async bagi() { $('.kabar-bagian').textContent = await bagikanTeks(`Hadis ${h.n}`, teksBagikan(h, `Hadis ${h.n}: ${h.tema}`)); }
+    penggal(el) { const k = +el.dataset.k; if (sedangMain() && el.classList.contains('kini')) { berhenti(); return padam(); } if (!s.terbaca(k)) { berhenti(); padam(); return galat(`Penggal ini tidak dibaca di rekaman ${s.nama()}.`); } disentuh = Date.now(); s.bunyikan(k, k, { selesai: padam }); nyala(k); },
+    tampilan(el) { const k = el.dataset.k; S.set[k] = !S.set[k]; simpan(); tandai(); }, async bagi() { $('.kabar-bagian').textContent = await bagikanTeks(...o.bagi()); }
   });
   for (const k of ['touchmove', 'wheel']) utama.addEventListener(k, () => { disentuh = Date.now(); }, { passive: true });
-  saatGanti(() => { padam(); siapkanHadis(h, id()).catch(() => {}); }); tandai(); pasangPenjelasan(h.id); siapkanHadis(h, id()).catch(() => {});
-  if (teruskan === h.n) { teruskan = 0; setTimeout(() => location.hash === `#hadis-${h.n}` && utuh(0), 400); } else teruskan = 0;
+  saatGanti(() => { padam(); s.siapkan().catch(() => {}); }); tandai(); pasangPenjelasan(h.id); s?.siapkan().catch(() => {});
+  if (s && teruskan === o.alamat) { teruskan = ''; setTimeout(() => location.hash === o.alamat && utuh(0), 400); } else teruskan = '';
+}
+export function layarHadis(n) {
+  const h = hadisNo(n), J = DAFTAR.map(x => x[0]), i = J.indexOf(h.n), lalu = J[i - 1], lanjut = J[i + 1]; pecah(h);
+  layarBacaan(h, {
+    judul: `Hadis ${h.n}`, balik: '#hadits', ke: `${i + 1} dari ${J.length}`, atas: h.tema, bawah: `Dari ${h.dari}`, alamat: `#hadis-${h.n}`, lalu: lalu && `#hadis-${lalu}`, lanjut: lanjut && `#hadis-${lanjut}`, terus: lanjut && `#hadis-${lanjut}`,
+    suara: { pilih: pilihPembaca(), nama: () => pembaca(kini()).nama, terbaca: k => terbaca(h, k), bunyikan: (a, b, opsi) => bunyikanHadis(h, a, b, opsi), siapkan: () => siapkanHadis(h, kini()) },
+    usai() { const r = S.hadits[h.n] = S.hadits[h.n] || {}; r.d = (r.d || 0) + 1; r.t = tanggal(); simpan(); }, sesudah: ' Sekarang coba latih.',
+    tombol: `<a class="btn" href="#hadis-${h.n}-latih">Latih hadis ini</a>`, bagi: () => [`Hadis ${h.n}`, teksBagikan(h, `Hadis ${h.n}: ${h.tema}`)],
+    ingat: `Ketuk satu penggal untuk mendengarnya. Baris yang redup adalah sanad, yaitu siapa yang meriwayatkan. Arti per kata disusun Claude dan belum diperiksa ustadz.${h.baca ? ' Pembacanya mengikuti kitab al-Arba\'in. Kalau lafaznya sedikit berbeda dengan teks HadeethEnc, bedanya ditulis di bawah penggalnya.' : ''}`
+  });
 }
 
 /* ---------- menyusun soal ---------- */
@@ -176,7 +192,7 @@ function uji({ judul, balik, buat, usai }) {
     $('.kepala').innerHTML = kepala(judul, { balik, ke: `${ke + 1} dari ${soal.length}`, langkah: ke, dari: soal.length });
     if (q.jenis === 'susun') { do kartu = acak(q.keping.map((a, i) => ({ a, i }))); while (kartu.every((k, i) => k.i === i)); gambar(); }
     else { q.acak = acak(q.opsi); $('.pentas').innerHTML = q.depan || ombak(26, ke + 3); $('.isi').innerHTML = `<h2>${q.tanya}</h2><div class="opsi">${q.acak.map((o, i) => `<button type="button" class="${q.arab ? 'opsi-arab' : ''}" data-aksi="jawab" data-x="${i}"><span${q.arab ? ' class="ar-biasa" lang="ar" dir="rtl"' : ''}>${o}</span></button>`).join('')}</div><div class="balasan" aria-live="polite"></div>`; }
-    q.bunyi();
+    $('.kendali').hidden = !q.bunyi; q.bunyi?.();
   }
   function gambar() {
     $('.pentas').innerHTML = `<div class="susunan" lang="ar" dir="rtl">${q.keping.map((_, i) => susun[i] ? `<button type="button" data-aksi="lepas" data-i="${i}">${susun[i].a}</button>` : '<i></i>').join('')}</div>`;
@@ -186,11 +202,11 @@ function uji({ judul, balik, buat, usai }) {
     if (beres) return; beres = true; if (tepat) betul++; if (q.kartu) nilaiKotak(S.katahadits, q.kartu, tepat);
     if (q.balik) { $('.pentas').innerHTML = q.balik; pasangKata(); }
     $('.balasan').innerHTML = `<p class="umpan ${tepat ? 'ya' : 'tidak'}">${tepat ? pujian() : 'Belum tepat.'} ${q.sesudah ? `<span>${q.sesudah}</span>` : ''}</p>${lanjut()}`;
-    if (!tepat || q.jenis === 'susun') q.bunyi(); scrollTo({ top: 0, behavior: 'smooth' });
+    if (!tepat || q.jenis === 'susun') q.bunyi?.(); scrollTo({ top: 0, behavior: 'smooth' });
   }
   const tutup = () => { $('.isi .kartu-kata')?.remove(); $$('.isi>h2,.isi>p').forEach(e => e.remove()); };
   function akhir() { berhenti(); const pohon = tuntas('kajian'), u = usai({ betul, dari: soal.length }); app.innerHTML = layarUsai({ fokus: 'hadits', judul, balik, pohon, ...u }); pasangAksi({ lagi: () => uji({ judul, balik, buat, usai }) }); scrollTo(0, 0); }
-  pasangAksi({ laju: gantiLaju, putar() { sedangMain() ? berhenti() : q.bunyi(); },
+  pasangAksi({ laju: gantiLaju, putar() { sedangMain() ? berhenti() : q.bunyi?.(); },
     jawab(el) { if (beres) return; const x = +el.dataset.x; tandaiOpsi(q.acak.indexOf(q.benar), x); selesai(q.acak[x] === q.benar); },
     ambil(el) { if (beres) return; const i = q.keping.findIndex((_, j) => !susun[j]); susun[i] = kartu[el.dataset.i]; gambar(); if (susun.filter(Boolean).length < q.keping.length) return;
       if (susun.every((k, j) => k.a === q.keping[j])) { tutup(); selesai(!salah); } else { salah = true; $$('.susunan button').forEach((b, j) => b.classList.toggle('salah', susun[j].a !== q.keping[j])); $('.balasan').innerHTML = '<p class="umpan tidak">Urutannya belum tepat.<span>Ketuk kata yang bertanda untuk mengembalikannya.</span></p><button type="button" class="btn kedua" data-aksi="menyerah">Lihat jawabannya</button>'; } },
@@ -203,6 +219,36 @@ function latih(n) {
   uji({ judul: `Latih hadis ${h.n}`, balik: `#hadis-${h.n}`, buat: () => soalHadis(h), usai({ betul, dari }) {
     const r = S.hadits[h.n] = S.hadits[h.n] || {}, f = betul / dari; r.b = Math.max(r.b || 0, +f.toFixed(2)); r.t = tanggal(); simpan();
     return { besar: `${betul} dari ${dari} tepat`, teks: f >= .8 ? `Hadis tentang ${h.tema.toLowerCase()} sudah Anda pahami. Kata-katanya masuk Ulangan pintar, supaya tidak lupa.` : 'Dengar sekali lagi sambil melihat artinya, lalu ulangi latihannya. Tandanya paham: delapan dari sepuluh tepat.', tombol: f >= .8 && lanjut ? [{ t: `Lanjut: ${lanjut[1]}`, ke: `#hadis-${lanjut[0]}` }, { t: 'Ulangi', aksi: 'lagi' }] : [{ t: 'Dengar lagi', ke: `#hadis-${h.n}` }, { t: 'Ulangi', aksi: 'lagi' }] };
+  } });
+}
+/* ---------- latihan untuk hadis di Jelajahi: soalnya disusun sendiri dari arti per katanya ---------- */
+// kata yang terlalu umum, nama orang, dan ucapan salawat tidak ditanyakan
+const UMUM = new Set('dari|di|dalam|ke|pada|dan|atau|atas|bahwa|tidak|bagi|untuk|dengan|oleh|akan|telah|adalah|maka|lalu|kemudian|yang|apa|siapa|ini|itu|dia|ia|beliau|mereka|kami|kita|aku|engkau|kalian|jika|apabila|ketika|hingga|kecuali|sungguh|sesungguhnya|karena sesungguhnya|wahai|rida|semoga rida|semoga bersalawat|bersalawat|memberi salam|berkata|bersabda|dia berkata|beliau bersabda|berfirman|mendengar|aku mendengar|rasul|nabi|ibnu|bin|binti|abu|ibu|keduanya|darinya|padanya|baginya|kepadanya|dengannya|atasnya|di dalamnya|tentang|seperti|sebagaimana|bersama|antara|sebelum|sesudah|tiada|tidak ada|bukan|ada|secara marfu\'|riwayat|meriwayatkan'.split('|'));
+const layak = ([w, m]) => m.length > 2 && !/^('?[A-Z]|(al|as|ar|az|an|ad|at|ats|ath|ash|asy|adh|azh|adz)-)/.test(m) && bersih(w).replace(/[\u064b-\u0652\u0670 ]/g, '').length > 2 && !/^(beliau|dia|aku|mereka)? ?(ber(kata|sabda|firman))/.test(m) && [m, m.replace(/^(dan|maka|lalu|yang) /, ''), inti(m)].every(x => !UMUM.has(x));
+const kataSoal = h => { const K = []; h.P.forEach((p, k) => { if (k >= h.matan) for (const w of p) if (layak(w)) { const q = { k, i: w[2], ar: bersih(w[0]), arti: w[1] }; if (!K.some(x => mirip(x, q))) K.push(q); } }); return K; };
+export const bisaDilatih = h => kataSoal(h).length > 3;
+export function latihLain(h, s, o) {
+  const P = h.P, M = P.map((p, k) => ({ p, k, n: p.length })).filter(x => x.k >= h.matan), pas = k => !h.baca?.[k], D1 = s?.d || [], K = kataSoal(h);
+  if (K.length < 4) return pergi(o.balik);
+  const bunyi = k => s && D1[k] > 2 ? () => s.bunyikan(k, k, {}) : null, lain = q => acak(K.filter(x => x !== q && !mirip(x, q))).slice(0, 2), utuh = (k, x) => arabBesar(kataHTML(P[k], x));
+  const J = {
+    kata: q => ({ bunyi: bunyi(q.k), depan: utuh(q.k, { sorot: q.i, arti: false }), balik: utuh(q.k, { sorot: q.i }), tanya: 'Kata yang menyala artinya apa?', opsi: [q.arti, ...lain(q).map(x => x.arti)], benar: q.arti }),
+    cari: q => ({ bunyi: bunyi(q.k), depan: utuh(q.k, { arti: false }), balik: utuh(q.k, { sorot: q.i }), tanya: `Kata mana yang artinya "${q.arti}"?`, arab: true, opsi: [q.ar, ...lain(q).map(x => x.ar)], benar: q.ar }),
+    isi: q => ({ bunyi: bunyi(q.k), depan: utuh(q.k, { kosong: q.i, arti: false }), balik: utuh(q.k, { sorot: q.i }), tanya: 'Dengarkan. Kata mana yang hilang?', arab: true, opsi: [q.ar, ...lain(q).map(x => x.ar)], benar: q.ar, sesudah: q.arti }),
+    dengar(x) { const t = tulis(x.p), L = [...new Set(acak(M.filter(y => y.k !== x.k)).map(y => tulis(y.p)))].filter(u => u !== t).slice(0, 2); return { bunyi: bunyi(x.k), balik: utuh(x.k), tanya: 'Penggal mana yang Anda dengar?', arab: true, opsi: [t, ...L], benar: t }; },
+    susun: x => ({ jenis: 'susun', bunyi: bunyi(x.k), balik: utuh(x.k), tanya: 'Susun kata sesuai yang Anda dengar', keping: x.p.map(w => bersih(w[0])) })
+  };
+  const buat = () => {
+    const Q = acak(K), L = Q.slice(0, s ? 4 : 5).map(J.kata); L.push(...[...Q.slice(s ? 4 : 5), ...Q].slice(0, s ? 2 : 3).map(J.cari));
+    if (s) {
+      L.push(...acak(K.filter(q => pas(q.k) && bunyi(q.k))).slice(0, 2).map(J.isi)); const enak = acak(M.filter(x => pas(x.k) && bunyi(x.k) && x.n <= 9)), sus = enak.find(x => x.n >= 3 && x.n <= 6 && new Set(x.p.map(w => bersih(w[0]))).size === x.n);
+      if (enak[0] && M.length > 2) L.push(J.dengar(enak[0])); if (sus) L.push(J.susun(sus));
+    }
+    return [L[0], ...acak(L.slice(1))];
+  };
+  uji({ judul: 'Latih hadis', balik: o.balik, buat, usai({ betul, dari }) {
+    const r = S.hadits[o.id] = S.hadits[o.id] || {}, f = betul / dari; r.b = Math.max(r.b || 0, +f.toFixed(2)); r.t = tanggal(); simpan();
+    return { besar: `${betul} dari ${dari} tepat`, teks: f >= .8 ? 'Kata-kata di hadis ini sudah Anda pahami.' : 'Baca sekali lagi sambil melihat artinya, lalu ulangi latihannya. Tandanya paham: delapan dari sepuluh tepat.', tombol: f >= .8 && o.lanjut ? [{ t: 'Hadis berikutnya', ke: o.lanjut }, { t: 'Ulangi', aksi: 'lagi' }] : [{ t: 'Baca lagi', ke: o.balik }, { t: 'Ulangi', aksi: 'lagi' }] };
   } });
 }
 function tes() {
@@ -218,7 +264,7 @@ function tes() {
 export function layarSatuHadis(a, b, sisa) {
   if (adaHadis(a)) { const h = DAFTAR.find(x => x[0] === +a); return void denganIsi('hadits', `Hadis ${h[0]}`, '#hadits', bukaHadis(), () => b[0] === 'latih' ? latih(h[0]) : layarHadis(h[0])); }
   if (a === 'tes') return void denganIsi('hadits', 'Tes campuran', '#hadits', bukaHadis(), tes);
-  if (['jelajah', 'tema', 'daftar', 'lihat', 'cari', 'kitab'].includes(a)) return void denganIsi('hadits', a === 'kitab' ? 'Mengenal Kutubus Sittah' : 'Jelajahi hadis', '#hadits', import('./hadits-jelajah.js'), m => m.layarJelajah(a, b, sisa));
+  if (['jelajah', 'tema', 'daftar', 'lihat', 'latih', 'cari', 'kitab'].includes(a)) return void denganIsi('hadits', a === 'kitab' ? 'Mengenal Kutubus Sittah' : 'Jelajahi hadis', '#hadits', import('./hadits-jelajah.js'), m => m.layarJelajah(a, b, sisa));
   layarHadits();
 }
 
