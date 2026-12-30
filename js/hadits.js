@@ -1,4 +1,5 @@
 // Al-Hadits: 39 hadis al-Arba'in an-Nawawiyyah yang ada di Kutubus Sittah. Matannya dibacakan manusia, dipelajari per penggal, lalu dilatih.
+import { gambar } from './gambar.js';
 import { app, $, $$, S, simpan, ik, acak, kepala, tandaiOpsi, pujian, tuntas, pasangAksi, pergi, nilaiKotak, bagikanTeks, tanggal } from './alat.js';
 import { siapkanPotongan, ambilPotongan, mainkan, berhenti, sedangMain, galat, WADAH } from './suara.js';
 import { kepalaFokus, panggung, kendali, gantiLaju, layarUsai, bilahNilai, ombak } from './bingkai.js';
@@ -65,8 +66,8 @@ export function layarHadits() {
   <main class="wadah tumpuk"><p class="kabar">${n ? `<b>${n}</b> dari ${J} hadis sudah Anda pahami.` : `Mulai dari ${J} hadis pilihan Imam an-Nawawi. Dengar bacaannya per penggal, kenali katanya, lalu latih.`}</p>${bilahNilai(n / J)}
     <div class="aksi">${b ? `<a class="btn" href="#hadis-${b[0]}">${n ? 'Lanjut' : 'Mulai'}: ${b[1]}</a>` : ''}<a class="btn kedua" href="#hadis-tes">Tes campuran</a></div>
     <section class="rak"><h2>Lebih banyak hadis</h2><ul>
-      <li><a href="#hadis-jelajah">${ik('cari', 26)}<span class="nama"><b>Jelajahi dan cari</b><small>${JUMLAH.toLocaleString('id-ID')} hadis dengan arti per kata, ${SUARA.toLocaleString('id-ID')} dibacakan penutur asli</small></span>${ik('lanjut', 20)}</a></li>
-      <li><a href="#hadis-kitab">${ik('hadits', 26)}<span class="nama"><b>Mengenal Kutubus Sittah</b><small>Enam kitab, tingkatannya, dan arti sahih atau hasan</small></span>${ik('lanjut', 20)}</a></li></ul></section>
+      <li><a href="#hadis-jelajah">${gambar('cari')}<span class="nama"><b>Jelajahi dan cari</b><small>${JUMLAH.toLocaleString('id-ID')} hadis dengan arti per kata, ${SUARA.toLocaleString('id-ID')} dibacakan penutur asli</small></span>${ik('lanjut', 20)}</a></li>
+      <li><a href="#hadis-kitab">${gambar('hadits')}<span class="nama"><b>Mengenal Kutubus Sittah</b><small>Enam kitab, tingkatannya, dan arti sahih atau hasan</small></span>${ik('lanjut', 20)}</a></li></ul></section>
     <section><h2>Hadis pilihan</h2><p>Dari al-Arba'in an-Nawawiyyah, kitab yang biasa dibaca lebih dulu di banyak halaqah dan pesantren.</p></section>
     ${KELOMPOK.map(([g, l]) => `<section class="kelompok-hadis"><h3>${g}</h3><ol class="daftar">${l.map(baris).join('')}</ol></section>`).join('')}
     <section class="simpan-surat"><h2>Dipakai tanpa internet</h2><p>Tulisan dan artinya tersimpan sendiri setelah dibuka. Suaranya bisa disimpan sekaligus.</p><div class="simpan-baris"><label><span class="tersembunyi">Pembaca yang disimpan</span><select id="simpan-pembaca">${PEMBACA.map(p => `<option value="${p.id}">${p.nama}, sekitar ${UKURAN[p.id]} MB</option>`).join('')}</select></label><button type="button" class="btn kedua" data-aksi="simpanSuara"></button></div><p class="kabar-simpan" aria-live="polite"></p></section>
@@ -77,7 +78,7 @@ export function layarHadits() {
     const id = pilih.value, p = pembaca(id), kabar = t => { const e = $('.kabar-simpan'); if (e) e.textContent = t; }; tombol.disabled = pilih.disabled = true; let jadi = 0;
     try {
       const L = await bukaHadis(), w = await caches.open(WADAH);
-      if (S.set.simpanHadis.includes(id)) { for (const h of L) await w.delete(alamatPotong(h, id)); S.set.simpanHadis = S.set.simpanHadis.filter(x => x !== id); simpan(); kabar(`Suara ${p.nama} dihapus dari HP ini.`); }
+      if (S.set.simpanHadis.includes(id)) { for (const h of L) await w.delete(alamatPotong(h, id)); S.set.simpanHadis = S.set.simpanHadis.filter(x => x !== id); simpan(); kabar(`Suara ${p.nama} dihapus dari perangkat ini.`); }
       else {
         const sisa = [...L]; await Promise.all([1, 2, 3].map(async () => { while (sisa.length) { const h = sisa.shift(), a = alamatPotong(h, id); if (!await w.match(a)) await w.put(a, new Response(await ambilPotongan(p.u, ...bita(h, id)), { headers: { 'Content-Type': 'audio/mpeg' } })); jadi++; tombol.textContent = `${jadi}/${L.length}`; } }));
         S.set.simpanHadis = [...S.set.simpanHadis, id]; simpan(); navigator.storage?.persist?.(); kabar(`Suara ${p.nama} tersimpan. Bisa dipakai tanpa internet.`);

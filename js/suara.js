@@ -108,6 +108,18 @@ let bicara = null;
 export const sedangMain = () => cekWaktu !== null || bicara !== null || $('.putar')?.getAttribute('aria-busy') === 'true';
 
 // opsi: { dari, sampai, laju, tiap, selesai, gagal, wajib }, atau fungsi yang dipanggil sesudah rekamannya siap dengan panjang rekaman itu
+// tombol putar dan jeda di layar kunci, earbud, dan papan ketik bermedia
+let hpSiap = false;
+function kendaliHp() {
+  const m = navigator.mediaSession; if (!m || !window.MediaMetadata) return;
+  try {
+    m.metadata = new MediaMetadata({ title: document.title.replace(/, Dengar Paham$/, ''), artist: 'Dengar Paham', artwork: [{ src: new URL('icons/ikon-512.png', document.baseURI).href, sizes: '512x512', type: 'image/png' }] });
+    if (hpSiap) return; hpSiap = true;
+    const tombol = () => app.querySelector('[data-aksi=putar]');
+    m.setActionHandler('pause', () => { const t = tombol(); if (t && sedangMain()) t.click(); else berhenti(); });
+    m.setActionHandler('play', () => { const t = tombol(); if (t && !sedangMain()) t.click(); });
+  } catch {}
+}
 export async function mainkan(janjiUrl, opsi = {}) {
   berhenti(); galat('');
   const s = sesi, nanti = typeof opsi === 'function'; let o = nanti ? {} : opsi; tandai('muat');
@@ -133,6 +145,7 @@ export async function mainkan(janjiUrl, opsi = {}) {
     return;
   }
   if (s !== sesi) { audio.pause(); return; }
+  kendaliHp();
   const { sampai = Infinity, tiap, selesai } = o; tandai('main');
   cekWaktu = () => {
     if (s !== sesi) return;

@@ -1,4 +1,5 @@
 // Modul "Nahwu dasar": tata bahasa fusha yang sama di semua negara Arab. 15 pelajaran, angka, beda fusha dan logat, standar resmi, dan ujian Hamzah.
+import { gambar } from './gambar.js';
 import { app, $, $$, S, simpan, ik, acak, kepala, pasangAksi, tanggal, hitungHari } from './alat.js';
 import { DAFTAR } from '../data/nahwu/indeks.js';
 import { ucapkan, qariId, suratNo, ayatDi, waktu, siapkanAyat, mainkan, berhenti, sedangMain } from './suara.js';
@@ -37,7 +38,7 @@ export const kalimatNahwu = async () => (await isi()).NAHWU.flatMap(l => [...l.c
 const BAGIAN = [['Kata dan kalimat pertama', 1, 5], ['Menyambung kata', 6, 10], ['Kalimat yang lebih panjang', 11, 15]];
 const barisPelajaran = n => { const [judul, bisa] = DAFTAR[n - 1], s = lulus(n), u = nilai(n).u; return `<li><a href="#nahwu-${n}"><span class="titik-n ${s ? 'terisi' : ''}">${n}</span><span class="nama"><b>${judul}</b><small>${bisa[0].toUpperCase() + bisa.slice(1)}</small></span>${s ? ik('benar', 22) : u ? bilahNilai(u, 'pendek') : ik('lanjut', 20)}</a></li>`; };
 const HALAMAN = [['#nahwu-standar', 'Adakah standar resmi?', 'Siapa yang menjaga bahasa Arab, dan ejaan yang boleh dua bentuk'], ['#nahwu-latin', 'Cara membaca huruf Latin', 'Tanda ḥ, ‘, dan ’, dan tulisan di papan jalan Saudi'], ['#nahwu-angka', 'Angka ١٢٣', 'Membaca harga, nomor kamar, dan nomor ayat'], ['#nahwu-beda', 'Fusha dan logat Jeddah', 'Yang berubah saat Anda pindah dari kelas ke taksi'], ['#nahwu-hamzah', 'Ujian Hamzah', 'Ujian resmi bahasa Arab dari Arab Saudi']];
-const barisHalaman = ([k, a, c]) => `<li><a class="baris-ke" href="${k}"><span class="nama"><b>${a}</b><small>${c}</small></span>${ik('lanjut', 20)}</a></li>`;
+const barisHalaman = ([k, a, c]) => `<li><a class="baris-ke" href="${k}">${gambar({ '#nahwu-standar': 'sumber', '#nahwu-latin': 'huruf', '#nahwu-angka': 'papan', '#nahwu-beda': 'percakapan', '#nahwu-hamzah': 'kampus', '#nahwu-uji': 'tes' }[k] || 'baca')}<span class="nama"><b>${a}</b><small>${c}</small></span>${ik('lanjut', 20)}</a></li>`;
 function layarUtama() {
   denganIsi(F, NAMA_NAHWU, '#kampus', isi(), ({ NAHWU }) => {
     const l = NAHWU[9], D = [[l.bedah.ar, l.bedah.k], [l.tukar.ar, l.tukar.k]], n = kini(), j = nahwuLulus(); let ke = 0;

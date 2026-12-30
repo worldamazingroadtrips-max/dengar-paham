@@ -1,4 +1,5 @@
 // Fokus 2 dan 4: percakapan sehari-hari dan percakapan kampus. Pelajari dulu, lalu praktik mendengar dan menjawab.
+import { gambar } from './gambar.js';
 import { app, $, $$, S, simpan, ik, acak, esc, kepala, tandaiOpsi, pujian, tuntas, pasangAksi, nilaiKotak, tanggal } from './alat.js';
 import { TOPIK, PENGUMUMAN } from '../data/percakapan.js';
 import { KEGIATAN, PENGUMUMAN_KAMPUS, KAMPUS } from '../data/kampus.js';
@@ -22,14 +23,14 @@ const rumah = f => f === 'kampus' ? '#kampus' : '#percakapan';
 const asalSuara = d => d.fsi ? `<p class="label-suara">${KET_SUARA} Naskah kursus FSI 1975.</p>` : labelBuatan;
 
 /* ---------- halaman utama percakapan dan kampus ---------- */
-const barisTopik = t => { const n = Math.max(...t.dialog.map(d => nilaiDialog(d.id))); return `<li><a href="${t.dialog.length > 1 ? '#topik-' + t.id : '#dialog-' + t.dialog[0].id}"><span class="nama"><b>${t.nama}</b><small>${n >= LULUS ? 'Sudah bisa ' + t.bisa : t.bisa[0].toUpperCase() + t.bisa.slice(1)}</small></span>${n ? bilahNilai(n, 'pendek') : ik('lanjut', 20)}</a></li>`; };
+const barisTopik = t => { const n = Math.max(...t.dialog.map(d => nilaiDialog(d.id))); return `<li><a href="${t.dialog.length > 1 ? '#topik-' + t.id : '#dialog-' + t.dialog[0].id}">${gambar(t.id)}<span class="nama"><b>${t.nama}</b><small>${n >= LULUS ? 'Sudah bisa ' + t.bisa : t.bisa[0].toUpperCase() + t.bisa.slice(1)}</small></span>${n ? bilahNilai(n, 'pendek') : ik('lanjut', 20)}</a></li>`; };
 export function layarPercakapan() {
   const b = berikutDialog('percakapan'), lulus = TOPIK.filter(lulusTopik).length;
   app.innerHTML = `${kepalaFokus('percakapan', 'Percakapan', 'Mendengar dan menjawab di jalan, toko, bandara, dan masjid.')}
   <main class="wadah tumpuk"><p class="kabar"><b>${lulus}</b> dari ${TOPIK.length} keadaan sudah bisa Anda hadapi.</p>${bilahNilai(lulus / TOPIK.length)}
     <div class="aksi">${b ? `<a class="btn" href="${b.ke}">${b.t.nama}: ${b.d.judul}</a>` : ''}</div>
     ${[1, 2, 3].map(m => `<section class="rak"><h2>Bulan ${m}</h2><ul>${topikBulan('percakapan', m).map(barisTopik).join('')}</ul></section>`).join('')}
-    <section class="rak"><h2>Latihan telinga</h2><ul><li><a class="baris-ke" href="#pengumuman-percakapan"><span class="nama"><b>Pengumuman bandara dan kereta</b><small>Bahasa Arab resmi, bicara lebih cepat</small></span>${ik('lanjut', 20)}</a></li><li><a class="baris-ke" href="#sekarang"><span class="nama"><b>Dulu dan sekarang, Jeddah dan Riyadh</b><small>Kata yang berubah sejak 1975, dan beda logat dua kota</small></span>${ik('lanjut', 20)}</a></li></ul></section>
+    <section class="rak"><h2>Latihan telinga</h2><ul><li><a class="baris-ke" href="#pengumuman-percakapan">${gambar('pengumuman')}<span class="nama"><b>Pengumuman bandara dan kereta</b><small>Bahasa Arab resmi, bicara lebih cepat</small></span>${ik('lanjut', 20)}</a></li><li><a class="baris-ke" href="#sekarang">${gambar('sekarang')}<span class="nama"><b>Dulu dan sekarang, Jeddah dan Riyadh</b><small>Kata yang berubah sejak 1975, dan beda logat dua kota</small></span>${ik('lanjut', 20)}</a></li></ul></section>
     <p class="ingat">Dialognya disusun Claude dalam logat Hijaz dan belum diperiksa penutur asli. Dua belas di antaranya memakai naskah kursus FSI tahun 1975, jadi sebagian harga dan barangnya sudah kuno.</p></main>`;
   pasangAksi({});
 }
@@ -38,10 +39,10 @@ export function layarKampus() {
   app.innerHTML = `${kepalaFokus('kampus', 'Kampus', 'Fusha untuk kuliah, dan logat untuk berteman.')}
   <main class="wadah tumpuk"><p class="kabar"><b>${lulus}</b> dari ${KEGIATAN.length} keadaan di kampus sudah bisa Anda hadapi.</p>${bilahNilai(lulus / KEGIATAN.length)}
     <div class="aksi">${b ? `<a class="btn" href="${b.ke}">${b.d.judul}</a>` : ''}</div><p class="tips">Kuliah, wawancara, dan pengumuman memakai fusha. Di kantin, di asrama, dan antar teman, orang Saudi memakai logat, jadi tiga keadaan itu punya dua versi. Akhir kalimatnya ditulis dalam bentuk berhenti, misalnya <i>al-maktabah</i>. Di tengah kalimat, bunyi akhirnya dibaca: <i>al-maktabatu</i>.</p>
-    <a class="nahwu-kini f-nahwu" href="${N.ke}">${ik('nahwu', 32)}<span class="nama"><small>${NAMA_NAHWU}</small><b>${N.nama}</b><small>${N.ket}</small></span>${ik('lanjut', 20)}</a>
+    <a class="nahwu-kini f-nahwu" href="${N.ke}">${gambar('nahwu')}<span class="nama"><small>${NAMA_NAHWU}</small><b>${N.nama}</b><small>${N.ket}</small></span>${ik('lanjut', 20)}</a>
     ${[[1, 'Bulan 1'], [2, 'Bulan 2'], [3, 'Bulan 3'], [4, 'Bulan 4 sampai 6']].map(([m, j]) => `<section class="rak"><h2>${j}</h2><ul>${KEGIATAN.filter(t => m === 4 ? t.bulan >= 4 : t.bulan === m).map(t => barisTopik({ ...t, fokus: 'kampus' })).join('')}</ul></section>`).join('')}
-    <section class="rak"><h2>Latihan telinga</h2><ul><li><a class="baris-ke" href="#pengumuman-kampus"><span class="nama"><b>Pengumuman dosen dan kampus</b><small>Ruang, jadwal ujian, dan tugas</small></span>${ik('lanjut', 20)}</a></li></ul></section>
-    <section class="rak"><h2>Menuju kuliah</h2><ul><li><a class="baris-ke" href="#nahwu-hamzah"><span class="nama"><b>Ujian Hamzah</b><small>Ujian resmi bahasa Arab dari Arab Saudi, dan cara menyiapkannya</small></span>${ik('lanjut', 20)}</a></li></ul></section>
+    <section class="rak"><h2>Latihan telinga</h2><ul><li><a class="baris-ke" href="#pengumuman-kampus">${gambar('pengumuman')}<span class="nama"><b>Pengumuman dosen dan kampus</b><small>Ruang, jadwal ujian, dan tugas</small></span>${ik('lanjut', 20)}</a></li></ul></section>
+    <section class="rak"><h2>Menuju kuliah</h2><ul><li><a class="baris-ke" href="#nahwu-hamzah">${gambar('tes')}<span class="nama"><b>Ujian Hamzah</b><small>Ujian resmi bahasa Arab dari Arab Saudi, dan cara menyiapkannya</small></span>${ik('lanjut', 20)}</a></li></ul></section>
     <section><h2>Sembilan kampus tujuan</h2><p>Ringkasan program bahasanya. Syarat dan jadwal bisa berubah, jadi baca lagi di situs resminya.</p><ul class="kampus-daftar">${KAMPUS.map(k => `<li><a href="${k.url}" target="_blank" rel="noopener"><b>${k.nama}</b><small>${k.program}</small>${ik('buka', 18)}</a></li>`).join('')}</ul></section></main>`;
   pasangAksi({});
 }

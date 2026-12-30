@@ -125,7 +125,7 @@ async function namaiLokasi() {
   } catch {}
 }
 export function mintaLokasi(diam) {
-  if (!navigator.geolocation) { kabarLokasi = 'HP ini tidak memberi lokasi. Pilih kota saja.'; segarkan(); return; }
+  if (!navigator.geolocation) { kabarLokasi = 'Perangkat ini tidak memberi lokasi. Pilih kota saja.'; segarkan(); return; }
   if (!diam) { kabarLokasi = 'cari'; segarkan(); }
   navigator.geolocation.getCurrentPosition(p => {
     const { latitude: lat, longitude: lon, accuracy } = p.coords, geser = !S.lok || jauh(S.lok.lat, S.lok.lon, lat, lon) > .3;
@@ -206,7 +206,7 @@ export function pemandangan(el, jenis = 'beranda') {
   const mx = jenis === 'beranda' ? W * .76 : W > 620 ? W * .7 : W - 104; isi += BANGUNAN[jenis](mx, b2(mx) + 3, gedung, lampu) + bukit(W, H, b2, tengah);
   // kebun kurma: satu pohon untuk tiap hari latihan
   if (jenis === 'beranda') {
-    const h = hariLatihan(), n = Math.min(h.length, Math.round(W / 15)), hariIni = h[h.length - 1] === tanggal(), batang = gelap ? '#0B1719' : '#6B5A41', daun = gelap ? ['#12302C', '#184038'] : ['#3E7A5E', '#53936F'];
+    const h = hariLatihan(), n = Math.min(h.length, Math.round(W / 15)), hariIni = h[h.length - 1] === tanggal(), batang = gelap ? '#5B4733' : '#6B5A41', daun = gelap ? ['#1F6B58', '#2F8F73'] : ['#3E7A5E', '#53936F'];
     // pohon lama mundur ke bukit belakang, pohon baru berdiri di depan
     const depan = Math.min(n, Math.max(5, Math.round(W / 44))), tempatX = i => W * (.05 + .9 * ((.31 + i * .618034) % 1));
     const letak = Array.from({ length: n }, (_, i) => { const d = i >= n - depan; return { i, d, x: tempatX(i), s: d ? .72 + ((i * .37) % 1) * .42 : .4 + ((i * .37) % 1) * .14 }; });
@@ -231,7 +231,8 @@ export function mulaiLangit() {
   setInterval(() => { if (document.visibilityState === 'visible') { const d = document.documentElement.dataset, t = d.tema; pasangTema(); if (d.tema !== t && gambar) gambar(); ambilCuaca(); } }, 5 * MENIT);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { segarkan(); lokasiDiam(); ambilCuaca(); } });
   addEventListener('online', () => ambilCuaca(kabarCuaca === 'gagal'));
-  let lebar = innerWidth; addEventListener('resize', () => { if (innerWidth !== lebar) { lebar = innerWidth; gambar && gambar(); } });
+  // digambar ulang bila ukuran langitnya berubah, misalnya jendela dibesarkan atau tablet diputar
+  let tunggu = 0; addEventListener('resize', () => { clearTimeout(tunggu); tunggu = setTimeout(() => { const e = document.querySelector('.langit .gambar'), s = e?.querySelector('svg'); if (gambar && (!e || !s || +s.getAttribute('width') !== e.clientWidth || +s.getAttribute('height') !== e.clientHeight)) gambar(); }, 60); });
   lokasiDiam(); ambilCuaca();
 }
 // Bila izin lokasi sudah pernah diberikan, ikuti perpindahan pengguna tanpa bertanya lagi

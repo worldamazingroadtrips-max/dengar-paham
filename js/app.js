@@ -1,5 +1,5 @@
 // Penggerak aplikasi: halaman, waktu latihan, dan pemasangan
-import { app, $, $$, S, simpan, ik, mulaiSimpanan, tambahWaktu, FOKUS, asal } from './alat.js';
+import { app, $, $$, S, simpan, mulaiSimpanan, tambahWaktu, FOKUS, asal } from './alat.js';
 import { petaKata, layarQuran, layarSurat, layarAyat, layarTes, layarSimak, layarSalat } from './quran.js';
 import { layarBaca, layarSuratLain } from './baca.js';
 import { layarCari } from './cari.js';
@@ -16,6 +16,8 @@ import { layarProgram } from './program.js';
 import { layarTesPekan } from './tes-pekan.js';
 import { layarTentang, versiSiap } from './tentang.js';
 import { mulaiLangit, pasangTema, saatBerubah } from './langit.js';
+import { isiMenu, layarBelajar, layarLainnya, detakMenu } from './hub.js';
+import { mulaiPapan, pasangUkuran } from './papan.js';
 import { lukis } from './bingkai.js';
 import { pasangKata } from './perkata.js';
 import { berhenti, stopMikrofon, sedangMain, WADAH, WADAH_LAMA } from './suara.js';
@@ -25,11 +27,13 @@ import { denganIsi } from './latihan.js';
 mulaiSimpanan(petaKata);
 
 const ada = s => /^\d+$/.test(s) && !!infoSurat(+s), nav = document.querySelector('.nav');
-const UTAMA = ['beranda', 'quran', 'hadits', 'percakapan', 'kajian', 'kampus', 'kursus'];
-$$('a', nav).forEach((a, i) => a.insertAdjacentHTML('afterbegin', ik(UTAMA[i], 25)));
+const UTAMA = ['beranda', 'quran', 'hadits', 'percakapan', 'kajian', 'kampus', 'kursus', 'belajar', 'lainnya'];
+// di HP hanya lima menu, dan modul bahasa ada di dalam Belajar. Di layar yang lebih lebar semua modul punya tombol sendiri.
+const DI_BELAJAR = ['percakapan', 'kajian', 'kampus', 'kursus', 'nahwu'], DI_LAINNYA = ['atur', 'tentang', 'sumber', 'target', 'langit'];
+nav.innerHTML = isiMenu(); pasangUkuran();
 // lebar isi di layar laptop. luas: daftar dan menu, dua kolom. baca: ayat dan hadis. kolom: bagian mengalir ke dua kolom. Yang lain latihan, tetap satu kolom.
-const LUAS = new Set(['', ...UTAMA, 'nahwu', 'kerap', 'sumber', 'kamus', 'surat', 'program']);
-const lebarnya = (h, a) => h === 'hadis' ? a === 'lihat' ? 'baca' : ['jelajah', 'tema', 'daftar', 'kitab', 'cari'].includes(a) ? 'luas' : '' : h === 'baca' || h === 'cari' ? 'baca' : h === 'atur' || h === 'target' ? 'kolom' : h === 'langit' ? h : h === 'nahwu' && a ? '' : LUAS.has(h) ? 'luas' : '';
+const LUAS = new Set(['', ...UTAMA, 'nahwu', 'kerap', 'sumber', 'kamus', 'surat', 'program', 'ungkapan', 'lampiran', 'topik', 'jadwal']);
+const lebarnya = (h, a) => h === 'hadis' ? a === 'lihat' || /^\d+$/.test(a) && !/latih/.test(location.hash) ? 'baca' : ['jelajah', 'tema', 'daftar', 'kitab', 'cari'].includes(a) ? 'luas' : '' : h === 'baca' ? 'baca' : h === 'cari' ? 'luas' : h === 'atur' || h === 'target' ? 'kolom' : h === 'langit' ? h : h === 'nahwu' && a ? '' : LUAS.has(h) ? 'luas' : '';
 let halaman = 'beranda', fokus = null;
 function buka() {
   berhenti(); stopMikrofon(); pasangKata();
@@ -48,24 +52,29 @@ function buka() {
     kursus: () => (layarKursus(), 'kursus'), pelajaran: () => (layarPelajaran(a, b), 'kursus'), pembuka: () => (layarPembuka(), 'kursus'), telinga: () => (layarTelinga(), 'kursus'), lampiran: () => (layarLampiran(a), 'kursus'), kamus: () => (layarKamus(), 'kursus'), sekarang: () => (layarSekarang(a), 'kursus'),
     hadits: () => (layarHadits(), 'hadits'), hadis: () => (layarSatuHadis(a, b), 'hadits'),
     kerap: () => (layarKerap(a), 'quran'), kata: () => (layarKata(a), 'quran'), katabaru: () => (layarKataBaru(a), 'quran'), ulangan: () => (layarUlangan(), 'quran'), bunyi: () => (layarBunyi(a), 'quran'), program: () => (layarProgram(), null), tespekan: () => (layarTesPekan(), 'quran'),
+    belajar: () => (layarBelajar(), 'belajar'), lainnya: () => (layarLainnya(), 'lain'),
     nahwu: () => (layarNahwu(a, b), 'nahwu'), kampus: () => (layarKampus(), 'kampus'), target: () => (layarTarget(), null), ujian: () => (layarUjian(a), 'quran'), langit: () => (layarLangit(), null), atur: () => (layarAtur(), null), tentang: () => (layarTentang(), null), sumber: () => (layarSumber(), null)
   };
-  halaman = L[h] ? h : 'beranda'; fokus = L[h] ? L[h]() : (layarBeranda(), null);
+  halaman = L[h] ? h : 'beranda'; app.dataset.lebar = lebarnya(L[h] ? h : '', a); // lebarnya dulu, supaya gambar langit tahu tinggi yang benar
+  fokus = L[h] ? L[h]() : (layarBeranda(), null);
   const utama = UTAMA.includes(halaman); nav.hidden = !utama; document.body.classList.toggle('ada-nav', utama);
-  $$('a', nav).forEach((x, i) => { const y = UTAMA[i] === halaman; x.classList.toggle('kini', y); y ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'); });
+  const induk = halaman === 'beranda' ? 'beranda' : DI_BELAJAR.includes(fokus) ? 'belajar' : DI_LAINNYA.includes(halaman) ? 'lainnya' : '';
+  $$('a', nav).forEach(x => { const k = x.dataset.k, y = k === halaman; x.classList.toggle('kini', y); x.classList.toggle('bagiannya', !y && (k === fokus || k === induk)); y ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'); });
   document.title = halaman === 'beranda' ? 'Dengar Paham' : `${$('h1')?.textContent || ''}, Dengar Paham`;
-  if (utama && halaman !== 'beranda') lukis();
-  app.dataset.lebar = lebarnya(h, a); $$('a', nav).forEach((x, i) => x.classList.toggle('bagiannya', !utama && UTAMA[i] === fokus));
-  app.className = `f-${fokus || 'quran'}`; void app.offsetWidth; app.classList.add('masuk');
+  document.body.dataset.halaman = halaman;
+  if (halaman !== 'beranda' && $('.langit .gambar')) lukis(); detakMenu();
+  app.className = `f-${fokus || (halaman === 'beranda' ? 'beranda' : 'quran')}`; void app.offsetWidth; app.classList.add('masuk');
   if (h !== 'cari') scrollTo(0, 0); if (h !== 'cari' && h !== 'baca') asal.cari = ''; if (sudahBuka) ($('[data-fokus]') || $('h1'))?.focus({ preventScroll: true }); sudahBuka = true;
 }
 let sudahBuka = false;
 addEventListener('hashchange', buka);
 saatBerubah(detik => {
+  detakMenu();
   if (halaman === 'beranda') detakBeranda(detik);
   else if (halaman === 'langit') { if (detik) detakBeranda(true); else if (document.activeElement?.id !== 'kota') { const y = scrollY; layarLangit(true); scrollTo(0, y); } }
   else if (UTAMA.includes(halaman)) lukis(detik);
 });
+mulaiPapan();
 pasangTema(); buka(); mulaiLangit(); // temanya dulu, supaya gambar langit memakai warna yang benar
 
 /* waktu latihan: dihitung saat halaman latihan terbuka dan masih dipakai atau berbunyi */

@@ -1,4 +1,5 @@
 // Jelajahi semua hadis berbahasa Indonesia di HadeethEnc.com: menurut tema, menurut kitab, dan pencarian. Juga halaman Mengenal Kutubus Sittah.
+import { gambar } from './gambar.js';
 import { app, $, $$, S, simpan, ik, esc, koma, kepala, pasangAksi, pergi, tanggal } from './alat.js';
 import { KITAB, KITAB_LAIN, rujukan, singkat, sebutRujukan, teksBagikan, layarBacaan, latihLain, bisaDilatih } from './hadits.js';
 import { ambilHadis, cariHadis } from './hadits-sumber.js';
@@ -14,7 +15,7 @@ const NAMA_TEMA = TEMA.flatMap(([, l]) => l), ARBAIN = new Map(DAFTAR.map(h => [
 const bersuara = h => !!h.r || ARBAIN.has(h.id), luar = h => /^[a-z]/.test(h.di), JUMLAH_SUARA = SEMUA.filter(bersuara).length, ke = h => ARBAIN.has(h.id) ? `#hadis-${ARBAIN.get(h.id)}` : `#hadis-lihat-${h.id}`;
 const lulus = h => (S.hadits[ARBAIN.get(h.id) || h.id]?.b || 0) >= .8;
 const jumlahTema = NAMA_TEMA.map((_, i) => SEMUA.filter(h => h.t.includes(i)).length), jumlahKitab = Object.fromEntries(Object.keys(KITAB).map(k => [k, SEMUA.filter(h => h.di.includes(k)).length]));
-const T = (u, t) => `<a class="tautan" href="${u}" target="_blank" rel="noopener">${t}</a>`, SUMBER = `<p class="ingat">Teks, terjemah, dan derajat dari ${T('https://hadeethenc.com/id/home', 'HadeethEnc.com')}, diambil saat dibuka lalu tersimpan di HP ini. Nomor kitab hanya ditampilkan bila cocok dengan teks kitabnya. Pengelompokan temanya mengikuti HadeethEnc, diringkas. Arti per kata disusun Claude dan belum diperiksa ustadz.</p>`;
+const T = (u, t) => `<a class="tautan" href="${u}" target="_blank" rel="noopener">${t}</a>`, SUMBER = `<p class="ingat">Teks, terjemah, dan derajat dari ${T('https://hadeethenc.com/id/home', 'HadeethEnc.com')}, diambil saat dibuka lalu tersimpan di perangkat ini. Nomor kitab hanya ditampilkan bila cocok dengan teks kitabnya. Pengelompokan temanya mengikuti HadeethEnc, diringkas. Arti per kata disusun Claude dan belum diperiksa ustadz.</p>`;
 // deret: hadis di daftar yang terakhir dibuka, untuk tombol sebelum, berikut, dan putar terus
 let asalDaftar = '#hadis-jelajah', deret = [];
 // Makkah dan Madinah: dipilih dari hadis tentang haji, umrah, dan kedua kota itu
@@ -39,8 +40,8 @@ const kepalaJelajah = (judul, balik, ke = '', sub = '') => `<header class="pangg
 function layarUtama() {
   asalDaftar = '#hadis-jelajah';
   app.innerHTML = `${kepalaJelajah('Jelajahi hadis', '#hadits', '', `${ribu(SEMUA.length)} hadis, semuanya dengan arti per kata, terjemah, dan penjelasan.`)}${kotakCari()}</div></header>
-  <main class="wadah tumpuk"><a class="kota-suci" href="#hadis-tema-kota">${ik('kampus', 30)}<span class="nama"><b>Makkah dan Madinah</b><small>${KOTA_SUCI.length} hadis untuk bekal umrah</small></span>${ik('lanjut', 20)}</a>
-    <section class="rak"><ul><li><a href="#hadis-daftar-suara">${ik('suara', 26)}<span class="nama"><b>Dengan bacaan manusia</b><small>${ribu(JUMLAH_SUARA)} hadis dibacakan penutur asli, penggal demi penggal</small></span>${ik('lanjut', 20)}</a></li></ul></section>
+  <main class="wadah tumpuk"><a class="kota-suci" href="#hadis-tema-kota">${gambar('salat')}<span class="nama"><b>Makkah dan Madinah</b><small>${KOTA_SUCI.length} hadis untuk bekal umrah</small></span>${ik('lanjut', 20)}</a>
+    <section class="rak"><ul><li><a href="#hadis-daftar-suara">${gambar('suara')}<span class="nama"><b>Dengan bacaan manusia</b><small>${ribu(JUMLAH_SUARA)} hadis dibacakan penutur asli, penggal demi penggal</small></span>${ik('lanjut', 20)}</a></li></ul></section>
     <section><h2>Menurut kitab</h2><ul class="petak-kitab">${Object.entries(KITAB).map(([k, [n]]) => `<li><a href="#hadis-daftar-${k}"><b>${n}</b><small>${ribu(jumlahKitab[k])} hadis</small></a></li>`).join('')}<li class="kitab-lain"><a href="#hadis-daftar-lain"><b>Kitab hadis lain</b><small>${SEMUA.filter(luar).length} hadis, dari Ahmad, Malik, Ibnu Hibban, dan lainnya</small></a></li></ul></section>
     ${TEMA.map(([g, l]) => `<section class="kelompok-hadis"><h3>${g}</h3><ul class="pil-tema">${l.map(t => { const i = NAMA_TEMA.indexOf(t); return `<li><a href="#hadis-tema-${i}">${t}<span>${jumlahTema[i]}</span></a></li>`; }).join('')}</ul></section>`).join('')}
     ${SUMBER}</main>`;

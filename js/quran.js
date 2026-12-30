@@ -1,4 +1,5 @@
 // Fokus 1: memahami bacaan Al-Qur'an dengan mendengar
+import { gambar } from './gambar.js';
 import { app, $, $$, S, simpan, ik, acak, koma, kepala, tandaiOpsi, pujian, tuntas, pasangAksi, nilaiKotak, hitungHari, hariKe, tanggal, waktunyaUlang } from './alat.js';
 import { SURAT, QARI } from '../data/quran.js';
 import { SIARAN } from '../data/kajian.js';
@@ -69,13 +70,13 @@ export function layarQuran() {
     <p class="kabar">Surat bulan ${bl}: <b>${kenal}</b> dari ${total} kata sudah dikenali, <b>${paham}</b> dari ${ayat} ayat sudah dipahami tanpa teks.</p>
     ${bilahNilai(kenal / total)}
     <div class="aksi">${b ? `<a class="btn" href="${b.ke}">${{ baru: 'Latih', mulai: 'Lanjutkan', ulang: 'Ulangi', tes: 'Tes' }[b.kode]} ${b.nama}${b.kode === 'tes' ? '' : ` ayat ${b.n}`}</a>` : lagi ? `<a class="btn" href="${lagi.ke}">${lagi.nama}</a>` : ''}${ulang || Object.keys(S.kerap).length ? `<a class="btn kedua" href="#ulangan">Ulangan pintar</a>` : ''}</div>
-    <ul class="dua-jalan"><li><a href="#kerap"><b>300 kata tersering</b><small>${S.ringkas.kenal ? `${koma(S.ringkas.persen)}% kata sudah Anda kenal` : 'Membuka 75% dari semua kata'}</small>${bilahNilai((S.ringkas.persen || 0) / 100)}</a></li><li><a href="#bunyi"><b>Latihan telinga</b><small>${telinga ? `${telinga} dari ${PASANGAN.length} pasang bunyi mirip sudah lulus` : 'Membedakan delapan pasang bunyi yang mirip'}</small>${bilahNilai(telinga / PASANGAN.length)}</a></li></ul>
+    <ul class="dua-jalan"><li><a href="#kerap">${gambar('kerap')}<b>300 kata tersering</b><small>${S.ringkas.kenal ? `${koma(S.ringkas.persen)}% kata sudah Anda kenal` : 'Membuka 75% dari semua kata'}</small>${bilahNilai((S.ringkas.persen || 0) / 100)}</a></li><li><a href="#bunyi">${gambar('bunyi')}<b>Latihan telinga</b><small>${telinga ? `${telinga} dari ${PASANGAN.length} pasang bunyi mirip sudah lulus` : 'Membedakan delapan pasang bunyi yang mirip'}</small>${bilahNilai(telinga / PASANGAN.length)}</a></li></ul>
     <div class="ruas pilih-daftar" role="group" aria-label="Daftar surat">${['juz30', 'semua', 'urut'].map(k => [k, DAFTAR[k]]).map(([k, [t]]) => `<button type="button" data-aksi="daftar" data-k="${k}">${t}</button>`).join('')}</div>
     <div class="daftar-surat tumpuk"></div>
     <section class="rak"><h2>Latihan lain</h2><ul>
-      <li><a class="baris-ke" href="#tes-semua"><span class="nama"><b>Tes campuran</b><small>Ayat acak dari surat yang sudah dilatih, qari acak</small></span>${ik('lanjut', 20)}</a></li>
-      <li><a class="baris-ke" href="#salat"><span class="nama"><b>Dengar di salat sungguhan</b><small>Siaran resmi dari Masjid Nabawi dan Masjidil Haram</small></span>${ik('lanjut', 20)}</a></li>
-      <li><a class="baris-ke" href="#nahwu"><span class="nama"><b>Nahwu dasar</b><small>Mengapa rabbuka, rabbaka, dan rabbika berbeda, dengan contoh ayat</small></span>${ik('lanjut', 20)}</a></li></ul></section>
+      <li><a class="baris-ke" href="#tes-semua">${gambar('tes')}<span class="nama"><b>Tes campuran</b><small>Ayat acak dari surat yang sudah dilatih, qari acak</small></span>${ik('lanjut', 20)}</a></li>
+      <li><a class="baris-ke" href="#salat">${gambar('salat')}<span class="nama"><b>Dengar di salat sungguhan</b><small>Siaran resmi dari Masjid Nabawi dan Masjidil Haram</small></span>${ik('lanjut', 20)}</a></li>
+      <li><a class="baris-ke" href="#nahwu">${gambar('nahwu', 'nahwu')}<span class="nama"><b>Nahwu dasar</b><small>Mengapa rabbuka, rabbaka, dan rabbika berbeda, dengan contoh ayat</small></span>${ik('lanjut', 20)}</a></li></ul></section>
     <p class="ingat">Arti per kata disusun Claude dan belum diperiksa ustadz. Terjemah tiap ayat dari Kementerian Agama RI. Bahasa Al-Qur'an adalah fusha. Untuk mengobrol, orang Saudi memakai logat daerahnya, yang ada di menu Percakapan dan Saudi Arabic Basic Course.</p>
   </main>`;
   if (S.terakhir.length && infoSurat(S.terakhir[0])) $('.dua-jalan').insertAdjacentHTML('beforebegin', lanjutBaca());
@@ -83,7 +84,7 @@ export function layarQuran() {
   isi(); pasangAksi({ cari: bukaCari, daftar(el) { S.set.daftar = el.dataset.k; simpan(); isi(); } });
 }
 
-const lanjutBaca = () => { const [s, b] = S.terakhir, x = infoSurat(s); return `<a class="simak lanjut-baca" href="#baca-${s}-${b}">${ik('buku', 30)}<span><b>Lanjutkan membaca ${x.nama}</b><small>${x.bagian > 1 ? `Bagian ${b} dari ${x.bagian}` : `${x.ayat} ayat`}, dengan arti tiap kata</small></span></a>`; };
+const lanjutBaca = () => { const [s, b] = S.terakhir, x = infoSurat(s); return `<a class="simak lanjut-baca" href="#baca-${s}-${b}">${gambar('baca')}<span><b>Lanjutkan membaca ${x.nama}</b><small>${x.bagian > 1 ? `Bagian ${b} dari ${x.bagian}` : `${x.ayat} ayat`}, dengan arti tiap kata</small></span></a>`; };
 
 /* ---------- satu surat ---------- */
 export function layarSurat(s) {
