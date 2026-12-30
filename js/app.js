@@ -27,6 +27,9 @@ mulaiSimpanan(petaKata);
 const ada = s => /^\d+$/.test(s) && !!infoSurat(+s), nav = document.querySelector('.nav');
 const UTAMA = ['beranda', 'quran', 'hadits', 'percakapan', 'kajian', 'kampus', 'kursus'];
 $$('a', nav).forEach((a, i) => a.insertAdjacentHTML('afterbegin', ik(UTAMA[i], 25)));
+// lebar isi di layar laptop. luas: daftar dan menu, dua kolom. baca: ayat dan hadis. kolom: bagian mengalir ke dua kolom. Yang lain latihan, tetap satu kolom.
+const LUAS = new Set(['', ...UTAMA, 'nahwu', 'kerap', 'sumber', 'kamus', 'surat', 'program']);
+const lebarnya = (h, a) => h === 'hadis' ? a === 'lihat' ? 'baca' : ['jelajah', 'tema', 'daftar', 'kitab', 'cari'].includes(a) ? 'luas' : '' : h === 'baca' || h === 'cari' ? 'baca' : h === 'atur' || h === 'target' ? 'kolom' : h === 'langit' ? h : h === 'nahwu' && a ? '' : LUAS.has(h) ? 'luas' : '';
 let halaman = 'beranda', fokus = null;
 function buka() {
   berhenti(); stopMikrofon(); pasangKata();
@@ -52,6 +55,7 @@ function buka() {
   $$('a', nav).forEach((x, i) => { const y = UTAMA[i] === halaman; x.classList.toggle('kini', y); y ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'); });
   document.title = halaman === 'beranda' ? 'Dengar Paham' : `${$('h1')?.textContent || ''}, Dengar Paham`;
   if (utama && halaman !== 'beranda') lukis();
+  app.dataset.lebar = lebarnya(h, a); $$('a', nav).forEach((x, i) => x.classList.toggle('bagiannya', !utama && UTAMA[i] === fokus));
   app.className = `f-${fokus || 'quran'}`; void app.offsetWidth; app.classList.add('masuk');
   if (h !== 'cari') scrollTo(0, 0); if (h !== 'cari' && h !== 'baca') asal.cari = ''; if (sudahBuka) ($('[data-fokus]') || $('h1'))?.focus({ preventScroll: true }); sudahBuka = true;
 }
