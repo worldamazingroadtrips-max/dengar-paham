@@ -2,7 +2,7 @@
 // Tulisan berharakat diubah menjadi deretan bunyi, lalu deretan itu dicocokkan dengan ciri suara tiap 10 milidetik (penyelarasan Viterbi).
 const HURUF = { 'ء': 0, 'أ': 0, 'إ': 0, 'ؤ': 0, 'ئ': 0, 'ٔ': 0, 'ب': 1, 'ت': 2, 'ث': 3, 'ج': 4, 'ح': 5, 'خ': 6, 'د': 7, 'ذ': 8, 'ر': 9, 'ز': 10, 'س': 11, 'ش': 12, 'ص': 13, 'ض': 14, 'ط': 15, 'ظ': 16, 'ع': 17, 'غ': 18, 'ف': 19, 'ق': 20, 'ك': 21, 'ل': 22, 'م': 23, 'ن': 24, 'ه': 25, 'و': 26, 'ي': 27 };
 const [a_, i_, u_, A_, I_, U_, DIAM] = [28, 29, 30, 31, 32, 33, 34], T_ = 2, H_ = 25, L_ = 22, N_ = 24, W_ = 26, Y_ = 27, HAMZAH = 0, SYAMSI = new Set([2, 3, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 22, 24]);
-export const BUNYI = 35, KEADAAN = 3;
+export const BUNYI = 35, KEADAAN = 3, ASING = 35; // ASING: ucapan yang tidak ada di tulisannya. Ditebus mahal, jadi hanya dipakai bila tulisannya memang tidak cocok.
 const HAR = { '\u064e': a_, '\u064f': u_, '\u0650': i_ }, TAN = { '\u064b': a_, '\u064c': u_, '\u064d': i_, '\u08f0': a_, '\u08f1': u_, '\u08f2': i_ }, PANJANG = { [a_]: A_, [i_]: I_, [u_]: U_ };
 // kata -> [bunyi, boleh dilewati?]. awal: kata pertama sesudah berhenti. akhir: pembaca berhenti di kata ini, jadi harakat ujungnya biasanya tidak dibaca.
 // kata yang di sumbernya sering ditulis tanpa harakat
@@ -72,21 +72,23 @@ export function ciri(pcm) {
   return { F, n, daya, puncak, hening };
 }
 
+export const HARGA = [5, 60]; // harga ucapan asing: tiap bingkai, dan sekali masuk
 /* ---------- mencocokkan ----------
    S: deretan [bunyi, boleh dilewati, nomor kata, dari, sampai], dari dan sampai membatasi bingkai yang boleh dipakainya.
    model: { r: rata-rata, v: seper ragam, g: tetapan } untuk tiap keadaan (bunyi x 3). Hasilnya letak awal dan akhir tiap bunyi. */
 export function cocokkan({ F: semua, n: panjang, hening }, S, model, t0 = 0, t1 = panjang) {
   const F = semua.subarray(t0 * DIM, t1 * DIM), n = t1 - t0, Q = S.length * KEADAAN, inf = -1e30, dulu = new Float64Array(Q + 1).fill(inf), kini = new Float64Array(Q + 1), jejak = new Int32Array(n * Q).fill(-1), nilai = new Float32Array(BUNYI * KEADAAN), cap = new Int32Array(BUNYI * KEADAAN).fill(-1);
   const pancar = (t, k) => { if (cap[k] === t) return nilai[k]; cap[k] = t; let s = model.g[k]; const a = t * DIM, b = k * DIM; for (let d = 0; d < DIM; d++) { const x = F[a + d] - model.r[b + d]; s -= x * x * model.v[b + d]; } return nilai[k] = Math.max(s, -90); };
-  const masuk = Array.from({ length: S.length }, (_, s) => { const L = []; let p = s - 1, c = 0; while (p >= 0) { L.push([p * KEADAAN + 2, c]); if (!S[p][1]) break; c -= S[p][0] === DIAM ? .2 : 1.5; p--; } if (p < 0) L.push([-1, c]); return L; });
+  const asing = t => { if (terbaik[0] === t) return terbaik[1]; let m = -90; for (let k = 0; k < (BUNYI - 1) * KEADAAN; k++) { const x = pancar(t, k); if (x > m) m = x; } terbaik[0] = t; return terbaik[1] = m - HARGA[0]; }, terbaik = [-1, 0];
+  const masuk = Array.from({ length: S.length }, (_, s) => { const L = []; let p = s - 1, c = 0; while (p >= 0) { L.push([p * KEADAAN + 2, c]); if (!S[p][1]) break; c -= S[p][0] === DIAM ? .2 : S[p][0] === ASING ? 0 : 1.5; p--; } if (p < 0) L.push([-1, c]); return L; });
   for (let t = 0; t < n; t++) {
     kini.fill(inf);
     for (let s = 0; s < S.length; s++) {
-      if (t + t0 < S[s][3] || t + t0 > S[s][4]) continue;
+      if (t + t0 < S[s][3] || t + t0 > S[s][4]) continue; const lain = S[s][0] === ASING;
       for (let e = 0; e < KEADAAN; e++) {
-        const q = s * KEADAAN + e; let b = dulu[q] + model.d[S[s][0] * KEADAAN + e], j = q;
-        if (e) { if (dulu[q - 1] > b) { b = dulu[q - 1]; j = q - 1; } } else for (const [p, c] of masuk[s]) { const x = p < 0 ? t ? inf : c : dulu[p] + c; if (x > b) { b = x; j = p; } }
-        if (b > inf / 2) { kini[q] = b + pancar(t, S[s][0] * KEADAAN + e) - (hening[t + t0] === (S[s][0] === DIAM ? 2 : 1) ? 9 : 0); jejak[t * Q + q] = j; }
+        const q = s * KEADAAN + e; let b = dulu[q] + (lain ? -.02 : model.d[S[s][0] * KEADAAN + e]), j = q;
+        if (e) { if (dulu[q - 1] > b) { b = dulu[q - 1]; j = q - 1; } } else for (const [p, c] of masuk[s]) { const x = (p < 0 ? t ? inf : c : dulu[p] + c) - (lain ? HARGA[1] : 0); if (x > b) { b = x; j = p; } }
+        if (b > inf / 2) { kini[q] = b + (lain ? asing(t) : pancar(t, S[s][0] * KEADAAN + e)) - (hening[t + t0] === (S[s][0] === DIAM ? 2 : 1) ? 9 : 0); jejak[t * Q + q] = j; }
       }
     }
     dulu.set(kini);
@@ -105,21 +107,21 @@ export function waktuKata(pcm, P, MODEL, { suai = true } = {}) {
   // penggal k sampai z, dicari mulai bingkai t0. Hasilnya: deretan bunyi, letaknya, dan nomor katanya.
   const jalan = (k, z, t0) => {
     const akhir = z === P.length - 1 ? C.n : Math.min(C.n, Math.round(P[z].z * 100) + LEWAT), S = [[DIAM, true, -1, 0, C.n]], W = [];
-    for (let j = k; j <= z; j++) { const p = P[j], a = Math.max(0, Math.round(p.a * 100) - LEWAT), b = Math.min(akhir - 1, Math.round(p.z * 100) + LEWAT); p.w.forEach((w, i) => { const ujung = i === p.w.length - 1; for (const [x, o] of bunyiKata(w, !i, ujung)) S.push([x, o, W.length, a, b]); S.push([DIAM, true, -1, a, ujung ? C.n : b]); W.push([j, i]); }); }
+    for (let j = k; j <= z; j++) { const p = P[j], a = Math.max(0, Math.round(p.a * 100) - LEWAT), b = Math.min(akhir - 1, Math.round(p.z * 100) + LEWAT); p.w.forEach((w, i) => { const ujung = i === p.w.length - 1; for (const [x, o] of bunyiKata(w, !i, ujung)) S.push([x, o, W.length, a, b]); S.push([DIAM, true, -1, a, ujung ? C.n : b], [ASING, true, -2, a, b], [DIAM, true, -1, a, ujung ? C.n : b]); W.push([j, i]); }); }
     const R = akhir - t0 > 3 ? cocokkan(C, S, M, t0, akhir) : null; return R && { R, S, W, t0 };
   };
   const kelompok = []; for (let k = 0; k < P.length;) { let z = k; while (z + 1 < P.length && (P[z + 1].z - P[k].a) * 100 < SEKALI) z++; kelompok.push([k, z]); k = z + 1; }
-  let nilai = 0, n = 0;
+  let nilai = 0, n = 0; H.asing = [];
   for (const putaran of suai ? [0, 1] : [1]) {
     let t0 = 0;
     for (const [k, z] of kelompok) {
       const j = jalan(k, Math.min(P.length - 1, z + 1), Math.max(0, Math.min(t0, Math.round(P[k].a * 100)), Math.round(P[k].a * 100) - 2 * LEWAT)); if (!j) continue; const { R, S, W } = j, T = W.map(() => [Infinity, -1]);
-      R.jalur.forEach((q, t) => { const s = S[Math.floor(q / KEADAAN)], e = s[0] * KEADAAN + q % KEADAAN; if (s[2] >= 0) { if (W[s[2]][0] > z) return; const w = T[s[2]]; if (t < w[0]) w[0] = t; w[1] = t + 1; } if (!putaran) { rasa[e]++; for (let d = 0; d < DIM; d++) jumlah[e * DIM + d] += C.F[(t + j.t0) * DIM + d]; } });
+      R.jalur.forEach((q, t) => { const s = S[Math.floor(q / KEADAAN)], e = s[0] * KEADAAN + q % KEADAAN; if (s[2] === -2) { if (putaran) { const y = (t + j.t0) / 100, l = H.asing[H.asing.length - 1]; if (l && y - l[1] < .05 && y >= l[1]) l[1] = y; else H.asing.push([y, y]); } return; } if (s[2] >= 0) { if (W[s[2]][0] > z) return; const w = T[s[2]]; if (t < w[0]) w[0] = t; w[1] = t + 1; } if (!putaran) { rasa[e]++; for (let d = 0; d < DIM; d++) jumlah[e * DIM + d] += C.F[(t + j.t0) * DIM + d]; } });
       if (putaran) { W.forEach(([a, b], i) => { if (T[i][1] > 0) H[a][b] = [(T[i][0] + j.t0) / 100, (T[i][1] + j.t0) / 100]; }); nilai += R.skor * R.jalur.length; n += R.jalur.length; }
       t0 = 0; for (let i = 0; i < T.length; i++) if (T[i][1] > 0) t0 = Math.max(t0, T[i][1] + j.t0);
     }
     // warna suara pembaca ini: rata-rata tiap bunyi digeser mendekati yang terdengar, lalu dicocokkan sekali lagi
     if (!putaran) for (let e = 0; e < rasa.length; e++) if (rasa[e]) for (let d = 0; d < DIM; d++) M.r[e * DIM + d] = (MODEL.r[e * DIM + d] * 25 + jumlah[e * DIM + d]) / (25 + rasa[e]);
   }
-  H.skor = n ? nilai / n : -99; return H;
+  H.asing = H.asing.filter(([a, z]) => z - a > .3); H.skor = n ? nilai / n : -99; return H;
 }

@@ -1,5 +1,5 @@
 // Suara: bacaan qari untuk ayat (dipotong per kata), suara buatan komputer untuk yang lain, dan mikrofon
-import { app, $, S, ik } from './alat.js';
+import { app, $, S, ik, simpan } from './alat.js';
 import { QARI, WAKTU, ULANG } from '../data/quran.js';
 import { suratNo, infoSurat, waktuSurat } from './mushaf.js';
 import { ukurBunyi } from './ukur.js';
@@ -42,6 +42,21 @@ function rentang(w, a, b) {
 
 // WADAH_LAMA: simpanan suara sebelum versi 5.2, dihapus saat aplikasi dibuka (app.js)
 export const WADAH = 'suara-dengar-paham', WADAH_BUATAN = 'suara-buatan-2', WADAH_KURSUS = 'suara-kursus-2', WADAH_LAMA = ['suara-penutur-asli', 'suara-buatan', 'suara-kursus'];
+// Quran Foundation membolehkan bacaan qari disimpan di perangkat paling lama satu pekan, kecuali bagi pengembang yang terdaftar.
+// kunci: nama qari (Al-Fatihah, Juz 30, dan ayat contoh) atau "surat:qari". Hadis IslamHouse dan suara buatan komputer tidak termasuk.
+const PEKAN = 7 * 864e5; const catatan = () => (S.set.simpanKapan ||= {}), qariTersimpan = () => [...S.set.simpan.filter(x => QARI.some(q => q.id === x)), ...S.set.simpanSurat];
+export const tandaiDisimpan = k => { catatan()[k] = Date.now(); };
+export const sampaiKapan = k => { const t = catatan()[k]; return t ? new Date(t + PEKAN).toLocaleDateString('id-ID', { day: 'numeric', month: 'long' }) : ''; };
+export async function bersihkanMurottal() {
+  const C = catatan(), ada = qariTersimpan(); let ubah = false;
+  for (const k of ada) if (!C[k] || C[k] > Date.now()) { C[k] = Date.now(); ubah = true; } for (const k in C) if (!ada.includes(k)) { delete C[k]; ubah = true; }
+  const basi = ada.filter(k => Date.now() - C[k] >= PEKAN); if (basi.length && window.caches) try {
+    const w = await caches.open(WADAH), sisa = S.set.simpanSurat.filter(k => !basi.includes(k));
+    for (const r of await w.keys()) { const q = QARI.find(x => [x.url, x.cadangan].some(u => u && r.url.startsWith(u))), s = +(r.url.match(/(\d{3})\d{3}\.mp3$/) || [])[1]; if (!q || !s || sisa.includes(`${s}:${q.id}`)) continue; if (basi.includes(`${s}:${q.id}`) || basi.includes(q.id)) await w.delete(r); }
+    S.set.simpan = S.set.simpan.filter(k => !basi.includes(k)); S.set.simpanSurat = sisa; for (const k of basi) delete C[k]; ubah = true;
+  } catch {}
+  if (ubah) simpan(); return basi;
+}
 const audio = new Audio(); audio.preload = 'auto';
 const siap = new Map();
 let sesi = 0, bingkai = 0, cekWaktu = null;

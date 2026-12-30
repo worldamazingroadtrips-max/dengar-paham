@@ -23,17 +23,21 @@ const kirim = (pcm, P) => new Promise((ya, tidak) => {
 const kira = (B, T) => B.flatMap(({ k, a, z }) => { const L = T[k].map(([w], i) => bunyiKata(w, !i, i === T[k].length - 1).reduce((s, [b]) => s + (b > 30 && b < 34 ? 2 : 1), 0)), j = L.reduce((s, x) => s + x, 0) || 1; let c = 0; return T[k].map(([, i], n) => { const t = a + (z - a) * c / j; c += L[n]; return [t, k, i]; }); });
 export function daftarKata(nama, B, T) { return hasil.get(nama) || kira(B, T); }
 const berjalan = new Map();
+// sebelum bunyi, tunggu hitungannya sebentar supaya kotaknya tepat sejak kata pertama. Kalau lama, suaranya tetap jalan dengan perkiraan.
+export const tungguKata = janji => Promise.race([janji, new Promise(r => setTimeout(r, 1500))]).catch(() => {});
 export function hitungKata(nama, B, T) {
   if (hasil.has(nama)) return Promise.resolve(true); if (berjalan.has(nama)) return berjalan.get(nama);
   const isi = bitaPotongan(nama); if (!isi || !window.Worker) return Promise.resolve(false);
   const janji = (async () => {
     const C = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 16000), pcm = (await C.decodeAudioData(isi.slice(0))).getChannelData(0).slice(), ada = B.filter(({ k }) => T[k].length);
-    const { H, skor } = await kirim(pcm, ada.map(({ k, a, z }) => ({ w: T[k].map(x => x[0]), a, z }))), duga = kira(ada, T), L = []; let c = 0;
+    const { H, skor, asing } = await kirim(pcm, ada.map(({ k, a, z }) => ({ w: T[k].map(x => x[0]), a, z }))), duga = kira(ada, T), L = []; let c = 0;
     ada.forEach(({ k }, j) => T[k].forEach(([, i], n) => { const x = H[j][n], d = duga[c++]; L.push([x ? x[0] : d[0], k, i]); }));
     for (let n = 1; n < L.length; n++) if (L[n][0] < L[n - 1][0]) L[n][0] = L[n - 1][0];
+    // ucapan yang tidak tertulis di layar: selama itu tidak ada kotak yang menyala
+    for (const [a, z] of asing) { let n = L.findIndex(x => x[0] >= z - .1); if (n < 0) n = L.length; const l = L[n - 1]; if (l && a > l[0]) L.splice(n, 0, [a, l[1], -2]); }
     if (hasil.size > 80) hasil.delete(hasil.keys().next().value); hasil.set(nama, L); L.skor = skor; return true;
   })().catch(() => false).finally(() => berjalan.delete(nama));
   berjalan.set(nama, janji); return janji;
 }
 // kata yang sedang dibaca pada detik t. Kata yang dibaca tetapi tidak tertulis di layar tidak menyalakan kotak lain.
-export function kataPada(L, t, a, z) { let h = null; for (const x of L) { if (x[1] < a || x[1] > z || x[2] < 0) continue; if (h && x[0] > t) break; h = x; } return h; }
+export function kataPada(L, t, a, z) { let h = null; for (const x of L) { if (x[1] < a || x[1] > z || x[2] === -1) continue; if (h && x[0] > t) break; if (!h && x[2] < 0) continue; h = x; } return h; }

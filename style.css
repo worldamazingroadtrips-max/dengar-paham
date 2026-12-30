@@ -16,7 +16,7 @@
 .f-beranda{--f:var(--rumah);--p1:#0A6A77;--p2:#063A45;--t1:#2EBDCB;--t2:#0B7886}.f-lain{--f:var(--lain);--p1:#435C69;--p2:#22333C;--t1:#8AA3B1;--t2:#4C6270}
 .panggung{--madu-teks:#F9DDA6;--a0:#DDE4CF;--a1:#FFD06A;--a2:#A6DBF7;--a3:#FFB4C6}
 .malam{--f:var(--madu);--p1:#1D3E4C;--p2:#12242F}
-*{box-sizing:border-box;margin:0}
+*{box-sizing:border-box;margin:0}.dibingkai #app,.dibingkai .nav{display:none!important}.dibingkai a{display:block;padding:40px 20px;text-align:center;font-weight:600;text-decoration:underline}
 html{-webkit-text-size-adjust:100%;scroll-padding:80px}
 body{background:var(--dasar);color:var(--tinta);font:400 17px/1.55 var(--isi);--f:var(--quran);-webkit-tap-highlight-color:transparent;overflow-x:hidden;transition:background .6s}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -112,7 +112,7 @@ ol,ul{list-style:none;padding:0}
 .baris.dalam .ar{padding-bottom:.66em}
 .kata .arti{display:block;padding-top:8px;font-size:clamp(12px,3.600vw,15px);line-height:1.28;color:rgba(255,255,255,.93)}
 .kata .garis{display:block;height:8px;border-radius:4px;background:linear-gradient(to left,var(--madu) calc(var(--p,0)*100%),rgba(255,255,255,.27) 0)}
-.kata.kini .ar,.kata.kini .arti{color:var(--madu-teks)}.kata.pilih{background:rgba(255,255,255,.11)}
+.kata.kini .ar,.kata.kini .arti{color:var(--madu-teks)}.kata.pilih{background:rgba(0,0,0,.22)}
 .polos .kata{flex:var(--d) 1 0;min-width:6px;padding:0}.polos .garis{height:52px;border-radius:7px}
 .polos .sorot .garis{background:linear-gradient(to left,var(--madu) calc(var(--p,0)*100%),rgba(255,255,255,.12) 0);box-shadow:inset 0 0 0 2.500px var(--madu)}.polos .redup .garis{background:linear-gradient(to left,rgba(255,255,255,.75) calc(var(--p,0)*100%),rgba(255,255,255,.2) 0)}
 .besar{font:500 clamp(27px,7.600vw,36px)/1.75 "Noto Naskh Arabic",serif;text-align:center}.panggung .besar:only-of-type{margin:0}.besar-ayat{font-size:clamp(25px,7vw,33px);line-height:2.15;text-align:center}.latin{line-height:1.45;color:var(--redup)}.panggung .latin{text-align:center;color:rgba(255,255,255,.93);margin-top:6px}
@@ -636,3 +636,6 @@ body{font-size:18px}h2{font-size:25px}
 .btn:not(.kedua):hover{filter:brightness(1.07)}.btn.kedua:hover{background:color-mix(in srgb,var(--f) 8%,var(--kartu))}
 .nav a:not(.merek):not(.nav-salat):hover{background:color-mix(in srgb,var(--t1) 11%,var(--kartu))}.nav a:hover .bingkai{transform:scale(1.06)}
 }
+
+/* ketentuan */
+.ketentuan h2{display:flex;align-items:center;gap:14px}.ketentuan h2 .bingkai{--b:50px}.ketentuan>*+*{margin-top:12px}.ketentuan p{line-height:1.6}.butir{gap:9px}.butir li::before{top:.68em}

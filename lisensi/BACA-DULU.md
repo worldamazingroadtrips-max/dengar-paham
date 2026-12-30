@@ -1,0 +1,24 @@
+# Bahan pihak lain dan lisensinya
+
+Aplikasi ini memuat bahan dari banyak pihak. Tiap bahan tetap milik pemegang haknya dan ikut lisensinya sendiri, walaupun berada di satu repositori. Berkas dengan lisensi berbeda sengaja dipisah.
+
+| Berkas | Bahan | Pemilik | Lisensi atau izin | Diubah? |
+| --- | --- | --- | --- | --- |
+| `data/quran.js`, `data/surat/`, `data/cari/arab.js`, `data/cari/terjemah.js` | Teks ayat dan terjemah Indonesia | Kementerian Agama RI, lewat QuranEnc.com versi 1.0.1 | Izin QuranEnc: boleh diterbitkan ulang asal tidak diubah, sumber dan versinya disebut | Teks dan terjemah tidak diubah |
+| `data/quran.js`, `data/surat/`, `data/kerap.js` (bagian waktu kata) | Waktu tiap kata pada bacaan qari | quran-word-timings, muslimappuz | CC BY 4.0 | Ya, disesuaikan dengan bunyi rekaman |
+| `data/cari/akar.js`, `data/kerap.js` (jumlah dan bentuk), susunan arti per kata di `data/surat/` dan `data/cari/arti.js` | Akar kata, jumlah kata, dan susunan bentuk kata | Quranic Arabic Corpus v0.4, (C) 2011 Kais Dukes, https://corpus.quran.com | GNU General Public License. Teksnya: `GPL-3.0.txt` | Ya. Ini hasil hitungan dan ringkasan, bukan salinan korpusnya. Arti Indonesianya disusun Claude |
+| `data/cari/kata-dasar.js` | Kata dasar bahasa Indonesia | Kateglo, lewat PySastrawi (MIT) | CC BY-NC-SA 3.0, tidak untuk tujuan komersial | Ya, dikoreksi dan disusun ulang |
+| `data/cari/kata-sah.js` | Kata yang sering dipakai | wordfreq, Robyn Speer | CC BY-SA 4.0 | Ya, dipilih sebagian |
+| `data/hadis/arbain.js` (ar, arti, judul, hr, derajat) dan yang diambil saat dibuka | Teks, terjemah, derajat, penjelasan hadis | HadeethEnc.com | Boleh dipakai di aplikasi lain asal tidak diubah dan sumbernya disebut | Tidak |
+| `data/hadis/bacaan.js` | Letak hadis di rekaman | Dihitung untuk aplikasi ini. Rekamannya milik IslamHouse.com dan tidak disalin ke sini | Rekaman: izin IslamHouse.com | Tidak ada rekaman di sini |
+| `suara/` | Suara buatan komputer | Dibuat dengan Supertonic 3, Supertone Inc. | Modelnya OpenRAIL-M, tidak disertakan. Lihat `suara/KETERANGAN.txt` | Ya, diolah supaya jernih |
+| `js/adhan.js` | Penghitung waktu salat | Batoul Apps | MIT, `adhan-MIT.txt` | Tidak |
+| `js/ingat.js` | Rumus FSRS-6 | Open Spaced Repetition | MIT, `fsrs-MIT.txt` | Ditulis ulang |
+| `fonts/` | El Messiri, Readex Pro, Amiri Quran, Noto Naskh Arabic | Pembuat masing-masing | SIL Open Font License 1.1, teksnya di `fonts/` | Ya, dikecilkan. Nama terlarangnya hanya "RevReading Lexend", dan tidak dipakai |
+| `data/kursus/` | Saudi Arabic Basic Course, 1975 | Margaret K. Omar, Foreign Service Institute | Karya pemerintah Amerika Serikat, domain publik di sana | Ya, diringkas, diterjemahkan, ditambah |
+
+Layanan yang dipakai saat aplikasi berjalan: Quran Foundation (QuranicAudio, EveryAyah), IslamHouse.com, HadeethEnc.com, Open-Meteo.com (CC BY 4.0, nonkomersial), BigDataCloud, GeoNames, dan pemutar YouTube.
+
+Kode dan isi lain di repositori ini belum diberi lisensi terbuka. Hak pada pembuatnya, sejauh diakui hukum untuk karya yang disusun dengan bantuan AI.
+
+Merasa bahan Anda dipakai tidak semestinya? Tulis di https://github.com/worldamazingroadtrips-max/dengar-paham/issues. Bahannya dinonaktifkan dulu, lalu diperiksa.

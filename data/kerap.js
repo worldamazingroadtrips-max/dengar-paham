@@ -1,5 +1,8 @@
 // Dibuat otomatis oleh src/korpus/tulis_kerap.py. Jangan disunting tangan.
-// 300 kata dasar yang paling sering muncul di Al-Qur'an. Jumlah dan bentuk kata dihitung dari Quranic Arabic Corpus (morfologi v0.4), http://corpus.quran.com, lisensi GNU.
+// 300 kata dasar yang paling sering muncul di Al-Qur'an.
+// Quranic Arabic Corpus (morfologi, versi 0.4), hak cipta (C) 2011 Kais Dukes, GNU General Public License. https://corpus.quran.com
+// Berkas ini BUKAN salinan korpusnya. Isinya hasil hitungan dari sana: jumlah dan bentuk 300 kata tersering. Diubah Desember 2026 untuk aplikasi Dengar Paham.
+// Disebarkan dengan GNU General Public License versi 3, lihat lisensi/GPL-3.0.txt.
 // Arti kata dasar, arti per kata, dan pengait kata Indonesia: disusun Claude, belum diperiksa ustadz.
 // Teks ayat dan terjemah: Kementerian Agama RI lewat QuranEnc.com, indonesian_affairs v1.0.1.
 // KERAP: [tampil, arti, sudah dikenal, jumlah di Al-Qur'an, bentuk [tulisan, arti, jumlah], contoh [surat, ayat, nomor kata], jenis, kelompok kata di 22 surat, akar, nomor kata seakar]

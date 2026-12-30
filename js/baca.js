@@ -1,7 +1,7 @@
 // Semua 114 surat: daftarnya, halaman surat panjang, dan halaman baca sambil mendengar dengan arti tiap kata
 import { gambar } from './gambar.js';
 import { app, $, $$, S, simpan, ik, kepala, tuntas, pasangAksi, pergi, bagikanTeks, asal } from './alat.js';
-import { suratNo, qariId, waktu, ujungkan, nyala, turun, kataPada, putarPenggal, siapkanAyat, mainkan, berhenti, sedangMain, alamatAyat, WADAH } from './suara.js';
+import { suratNo, qariId, waktu, ujungkan, nyala, turun, kataPada, putarPenggal, siapkanAyat, mainkan, berhenti, sedangMain, alamatAyat, tandaiDisimpan, sampaiKapan, WADAH } from './suara.js';
 import { SEMUA_SURAT, infoSurat, bagianSurat, bagianDari, juzDari, akhirJuz, awalJuz, isiJuz, waktuMentah } from './mushaf.js';
 import { kendali, gantiLaju } from './bingkai.js';
 import { lipat, pasangKata } from './perkata.js';
@@ -53,7 +53,7 @@ export function layarSuratLain(s) {
     ${satu ? '' : `<ol class="peta-bagian" aria-hidden="true">${B.map((_, i) => `<li class="${sudah.has(i + 1) ? 'sudah' : i + 1 === lanjut ? 'kini' : ''}"></li>`).join('')}</ol>`}
     <div class="aksi"><a class="btn" href="#baca-${s}-${lanjut}">Baca ${rentangAyat(B[lanjut - 1]).toLowerCase()}</a>${latih ? `<a class="btn kedua" href="#ayat-${s}-${latih.n}">Latih ayat ${latih.n}</a>` : ''}</div></div></header>
   <main class="wadah tumpuk"><section><h2>${satu ? 'Isinya' : 'Semua bagian'}</h2><p>${juzSurat(s)}. Tiap ayat bisa didengar, dibaca dengan arti tiap kata, lalu dilatih.</p><ol class="daftar">${B.map(([a, b], i) => { const awal = x.ayat.slice(a - 1, b).find(y => y.n > 1 && juzDari(s, y.n) !== juzDari(s, y.n - 1)); return `<li class="${sudah.has(i + 1) ? 'paham' : ''}"><a href="#baca-${s}-${i + 1}"><span class="tanda"></span><span class="nama"><b>${rentangAyat([a, b])}</b><small>${cuplik(x.ayat[a - 1].arti)}</small>${awal ? `<em>Juz ${juzDari(s, awal.n)} mulai di ayat ${awal.n}</em>` : ''}</span>${ik('lanjut', 20)}</a></li>`; }).join('')}</ol></section>
-    <section class="simpan-surat"><h2>Dipakai tanpa internet</h2><p>Tulisan dan artinya tersimpan sendiri setelah surat ini dibuka. Suaranya bisa disimpan untuk satu qari.</p>${pilihQariSimpan(s)}<p class="kabar-simpan" aria-live="polite"></p></section>
+    <section class="simpan-surat"><h2>Dipakai tanpa internet</h2><p>Tulisan dan artinya tersimpan sendiri setelah surat ini dibuka. Suaranya bisa disimpan untuk satu qari, paling lama 7 hari sesuai izin Quran Foundation. Sesudah itu terhapus sendiri, dan bisa disimpan lagi.</p>${pilihQariSimpan(s)}<p class="kabar-simpan" aria-live="polite"></p></section>
     <section><h2>Belum diperiksa ustadz</h2><p>Terjemah tiap ayat dari Kementerian Agama RI. Arti per kata disusun Claude dengan bantuan program, dari data tata bahasa Al-Qur'an dan terjemah itu, jadi masih mungkin ada yang keliru.</p><div class="aksi"><button type="button" class="btn kedua" data-aksi="lembar">Kirim arti per kata ke ustadz</button></div><p class="kabar-lembar" aria-live="polite"></p></section></main>`;
   pasangAksi({ simpanSurat: el => simpanSurat(el, s), async lembar() { $('.kabar-lembar').textContent = await bagikanTeks(`Arti per kata ${x.nama}`, `Mohon diperiksa: arti per kata surat ${x.nama} (aplikasi Dengar Paham)\n\n${lembarSurat(x)}`); } });
   const q = $('#qari-simpan'); if (q) q.onchange = () => tandaiSimpan(s);
@@ -72,7 +72,7 @@ async function simpanSurat(el, s) {
   try {
     const w = await caches.open(WADAH);
     await Promise.all([1, 2, 3, 4].map(async () => { while (sisa.length) { const u = sisa.shift(); if (!await w.match(u)) { const r = await fetch(u); if (!r.ok) throw new Error(u); await w.put(u, r); } n++; el.textContent = `${n}/${D.length}`; } }));
-    S.set.simpanSurat = [...S.set.simpanSurat, k]; simpan(); navigator.storage?.persist?.(); el.textContent = 'Hapus'; kabar(`${nama} tersimpan. Bisa dipakai tanpa internet.`);
+    S.set.simpanSurat = [...S.set.simpanSurat, k]; tandaiDisimpan(k); simpan(); navigator.storage?.persist?.(); el.textContent = 'Hapus'; kabar(`${nama} tersimpan sampai ${sampaiKapan(k)}. Bisa dipakai tanpa internet.`);
   } catch { sisa.length = 0; el.textContent = 'Lanjutkan'; kabar(`Baru ${n} dari ${D.length} ayat tersimpan. Periksa internet, lalu ketuk Lanjutkan.`); }
   el.disabled = pilih.disabled = false;
 }

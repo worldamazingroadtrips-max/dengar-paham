@@ -69,6 +69,14 @@ const bawaan = () => ({
   cari: [],                             // pencarian terakhir di Al-Qur'an, paling banyak delapan
   program: {}                           // program 30 atau 90 hari: mulai, lama, tes pekanan, dan catatan harian
 });
+// Isi dari luar (berkas cadangan, atau simpanan browser yang dipakai bersama alamat lain) hanya boleh berupa angka, tulisan pendek, dan daftar. Tanda < dan > dibuang supaya tidak pernah menjadi kode halaman.
+const TERLARANG = new Set(['__proto__', 'constructor', 'prototype']), polosan = t => t.replace(/[<>]/g, '');
+function jinak(x, d = 0) {
+  if (typeof x === 'number') return Number.isFinite(x) ? x : 0; if (typeof x === 'string') return polosan(x).slice(0, 4000); if (typeof x === 'boolean' || x === null) return x; if (typeof x !== 'object' || d > 7) return null;
+  if (Array.isArray(x)) return x.slice(0, 20000).map(y => jinak(y, d + 1)); const o = {}; for (const k of Object.keys(x).slice(0, 50000)) if (!TERLARANG.has(k) && k.length < 200 && !/[<>"&]/.test(k)) o[k] = jinak(x[k], d + 1); return o;
+}
+// pilihan yang jenisnya tidak cocok dengan bawaannya diabaikan
+const pilihanSah = (awal, s) => { const o = {}; for (const k in s || {}) if (awal[k] === undefined ? ['string', 'number', 'boolean', 'object'].includes(typeof s[k]) : typeof awal[k] === typeof s[k] && Array.isArray(awal[k]) === Array.isArray(s[k])) o[k] = typeof s[k] === 'string' ? s[k].replace(/["&]/g, '').slice(0, 60) : s[k]; return o; };
 const gabung = (a, j) => { for (const k in a) if (j && j[k] !== undefined && j[k] !== null) a[k] = k === 'set' ? { ...a.set, ...j.set } : j[k]; return a; };
 export let S = bawaan();
 export const adaKemajuan = () => Object.keys(S.latih).length + Object.keys(S.hari).length > 0;
@@ -76,7 +84,7 @@ export function simpan() { try { localStorage.setItem(KUNCI, JSON.stringify(S));
 export function mulaiSimpanan(petaKata) {
   let j = null, l = null;
   try { j = JSON.parse(localStorage.getItem(KUNCI)); } catch {}
-  if (j) { S = gabung(bawaan(), j); return; }
+  if (j && typeof j === 'object') { S = rapikanIsi(jinak(j)); return; }
   try { l = JSON.parse(localStorage.getItem(LAMA)); } catch {}
   S = bawaan();
   if (!l) return;
@@ -90,13 +98,15 @@ export function mulaiSimpanan(petaKata) {
   S.mulai = Object.keys(S.hari).sort()[0] || '';
   simpan();
 }
+// tiap bagian harus sejenis dengan bawaannya; yang tidak cocok dibuang, sisanya tetap terpakai
+function rapikanIsi(j) { const a = bawaan(), p = {}; for (const k in a) { const x = j[k]; if (x === undefined || x === null) continue; if (a[k] !== null && (typeof x !== typeof a[k] || Array.isArray(x) !== Array.isArray(a[k]))) continue; p[k] = k === 'set' ? pilihanSah(a.set, x) : x; } return gabung(a, p); }
 export const cadangan = () => JSON.stringify({ aplikasi: 'dengar-paham', versi: 2, tanggal: tanggal(), isi: { ...S, cuaca: null, lok: null } });
 export function pulihkan(teks) {
-  let j; try { j = JSON.parse(teks); } catch { return false; }
+  let j; try { if (teks.length > 5e6) return false; j = JSON.parse(teks); } catch { return false; }
   if (j?.aplikasi !== 'dengar-paham' || typeof j.isi !== 'object' || !j.isi) return false;
-  const { lok, cuaca } = S, { simpan: simpanan, simpanSurat, simpanHadis } = S.set, awal = bawaan();
+  const { lok, cuaca } = S, { simpan: simpanan, simpanSurat, simpanHadis, simpanKapan } = S.set, awal = bawaan();
   for (const k in awal) if (j.isi[k] && typeof j.isi[k] !== typeof (awal[k] ?? {})) return false;
-  S = gabung(awal, j.isi); Object.assign(S, { lok, cuaca }); Object.assign(S.set, { simpan: simpanan, simpanSurat, simpanHadis }); simpan(); return true;
+  S = rapikanIsi(jinak(j.isi)); Object.assign(S, { lok, cuaca }); Object.assign(S.set, { simpan: simpanan, simpanSurat, simpanHadis, simpanKapan }); simpan(); return true;
 }
 export function hapusSemua() { const { set, lok, cuaca } = S; S = bawaan(); Object.assign(S, { set, lok, cuaca }); simpan(); try { localStorage.removeItem(LAMA); } catch {} }
 

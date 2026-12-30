@@ -1,5 +1,5 @@
 // Penggerak aplikasi: halaman, waktu latihan, dan pemasangan
-import { app, $, $$, S, simpan, mulaiSimpanan, tambahWaktu, FOKUS, asal } from './alat.js';
+import { app, $, $$, S, simpan, kepala, mulaiSimpanan, tambahWaktu, FOKUS, asal } from './alat.js';
 import { petaKata, layarQuran, layarSurat, layarAyat, layarTes, layarSimak, layarSalat } from './quran.js';
 import { layarBaca, layarSuratLain } from './baca.js';
 import { layarCari } from './cari.js';
@@ -14,26 +14,31 @@ import { layarUlangan } from './ulangan.js';
 import { layarBunyi } from './bunyi.js';
 import { layarProgram } from './program.js';
 import { layarTesPekan } from './tes-pekan.js';
+import { layarKetentuan } from './ketentuan.js';
 import { layarTentang, versiSiap } from './tentang.js';
-import { mulaiLangit, pasangTema, saatBerubah } from './langit.js';
+import { mulaiLangit, pasangTema, saatBerubah, METODE } from './langit.js';
 import { isiMenu, layarBelajar, layarLainnya, detakMenu } from './hub.js';
 import { mulaiPapan, pasangUkuran } from './papan.js';
 import { lukis } from './bingkai.js';
 import { pasangKata } from './perkata.js';
-import { berhenti, stopMikrofon, sedangMain, WADAH, WADAH_LAMA } from './suara.js';
+import { berhenti, stopMikrofon, sedangMain, bersihkanMurottal, qariId, WADAH, WADAH_LAMA } from './suara.js';
 import { suratNo, suratPokok, infoSurat, muatSurat } from './mushaf.js';
 import { denganIsi } from './latihan.js';
 
 mulaiSimpanan(petaKata);
+// pilihan yang tidak dikenal, misalnya dari simpanan yang rusak, kembali ke bawaannya
+if (!qariId(S.set.qari)) S.set.qari = 'husary'; if (!METODE[S.set.metode]) S.set.metode = 'auto'; if (!['langit', 'terang', 'gelap'].includes(S.set.tema)) S.set.tema = 'langit'; if (![.75, 1, 1.25].includes(S.set.laju)) S.set.laju = 1; if (![1, 1.12, 1.25].includes(S.set.huruf)) S.set.huruf = 1; if (S.program && ![30, 90].includes(S.program.lama)) S.program = {};
+if (S.lok) try { if (!Number.isFinite(S.lok.lat) || !Number.isFinite(S.lok.lon)) throw 0; if (S.lok.tz) new Intl.DateTimeFormat('id', { timeZone: S.lok.tz }); } catch { S.lok = null; S.cuaca = null; }
+if (S.cuaca) try { if (typeof S.cuaca.waktu !== 'number') throw 0; new Intl.DateTimeFormat('id', { timeZone: S.cuaca.tz }); } catch { S.cuaca = null; }
 
 const ada = s => /^\d+$/.test(s) && !!infoSurat(+s), nav = document.querySelector('.nav');
 const UTAMA = ['beranda', 'quran', 'hadits', 'percakapan', 'kajian', 'kampus', 'kursus', 'belajar', 'lainnya'];
 // di HP hanya lima menu, dan modul bahasa ada di dalam Belajar. Di layar yang lebih lebar semua modul punya tombol sendiri.
-const DI_BELAJAR = ['percakapan', 'kajian', 'kampus', 'kursus', 'nahwu'], DI_LAINNYA = ['atur', 'tentang', 'sumber', 'target', 'langit'];
+const DI_BELAJAR = ['percakapan', 'kajian', 'kampus', 'kursus', 'nahwu'], DI_LAINNYA = ['atur', 'tentang', 'sumber', 'target', 'langit', 'ketentuan'];
 nav.innerHTML = isiMenu(); pasangUkuran();
 // lebar isi di layar laptop. luas: daftar dan menu, dua kolom. baca: ayat dan hadis. kolom: bagian mengalir ke dua kolom. Yang lain latihan, tetap satu kolom.
 const LUAS = new Set(['', ...UTAMA, 'nahwu', 'kerap', 'sumber', 'kamus', 'surat', 'program', 'ungkapan', 'lampiran', 'topik', 'jadwal']);
-const lebarnya = (h, a) => h === 'hadis' ? a === 'lihat' || /^\d+$/.test(a) && !/latih/.test(location.hash) ? 'baca' : ['jelajah', 'tema', 'daftar', 'kitab', 'cari'].includes(a) ? 'luas' : '' : h === 'baca' ? 'baca' : h === 'cari' ? 'luas' : h === 'atur' || h === 'target' ? 'kolom' : h === 'langit' ? h : h === 'nahwu' && a ? '' : LUAS.has(h) ? 'luas' : '';
+const lebarnya = (h, a) => h === 'hadis' ? a === 'lihat' || /^\d+$/.test(a) && !/latih/.test(location.hash) ? 'baca' : ['jelajah', 'tema', 'daftar', 'kitab', 'cari'].includes(a) ? 'luas' : '' : h === 'baca' ? 'baca' : h === 'cari' ? 'luas' : ['atur', 'target', 'ketentuan'].includes(h) ? 'kolom' : h === 'langit' ? h : h === 'nahwu' && a ? '' : LUAS.has(h) ? 'luas' : '';
 let halaman = 'beranda', fokus = null;
 function buka() {
   berhenti(); stopMikrofon(); pasangKata();
@@ -53,10 +58,12 @@ function buka() {
     hadits: () => (layarHadits(), 'hadits'), hadis: () => (layarSatuHadis(a, b), 'hadits'),
     kerap: () => (layarKerap(a), 'quran'), kata: () => (layarKata(a), 'quran'), katabaru: () => (layarKataBaru(a), 'quran'), ulangan: () => (layarUlangan(), 'quran'), bunyi: () => (layarBunyi(a), 'quran'), program: () => (layarProgram(), null), tespekan: () => (layarTesPekan(), 'quran'),
     belajar: () => (layarBelajar(), 'belajar'), lainnya: () => (layarLainnya(), 'lain'),
-    nahwu: () => (layarNahwu(a, b), 'nahwu'), kampus: () => (layarKampus(), 'kampus'), target: () => (layarTarget(), null), ujian: () => (layarUjian(a), 'quran'), langit: () => (layarLangit(), null), atur: () => (layarAtur(), null), tentang: () => (layarTentang(), null), sumber: () => (layarSumber(), null)
+    nahwu: () => (layarNahwu(a, b), 'nahwu'), kampus: () => (layarKampus(), 'kampus'), target: () => (layarTarget(), null), ujian: () => (layarUjian(a), 'quran'), langit: () => (layarLangit(), null), atur: () => (layarAtur(), null), tentang: () => (layarTentang(), null), ketentuan: () => (layarKetentuan(), null), sumber: () => (layarSumber(), null)
   };
-  halaman = L[h] ? h : 'beranda'; app.dataset.lebar = lebarnya(L[h] ? h : '', a); // lebarnya dulu, supaya gambar langit tahu tinggi yang benar
-  fokus = L[h] ? L[h]() : (layarBeranda(), null);
+  const kenal = Object.hasOwn(L, h); halaman = kenal ? h : 'beranda'; app.dataset.lebar = lebarnya(kenal ? h : '', a); // lebarnya dulu, supaya gambar langit tahu tinggi yang benar
+  try { fokus = kenal ? L[h]() : (layarBeranda(), null); } catch (e) { // satu halaman yang gagal tidak boleh membuat aplikasi kosong
+    console.error(e); fokus = null; app.innerHTML = `<header class="panggung malam"><div class="wadah">${kepala('Halaman ini belum bisa dibuka')}</div></header><main class="wadah isi"><p>Muat ulang aplikasinya. Kalau masih sama, ambil ulang berkasnya lewat halaman Tentang. Catatan belajar Anda tidak dihapus.</p><div class="aksi"><a class="btn" href="#tentang">Buka Tentang</a><a class="btn kedua" href="#quran">Al-Qur'an</a></div></main>`;
+  }
   const utama = UTAMA.includes(halaman); nav.hidden = !utama; document.body.classList.toggle('ada-nav', utama);
   const induk = halaman === 'beranda' ? 'beranda' : DI_BELAJAR.includes(fokus) ? 'belajar' : DI_LAINNYA.includes(halaman) ? 'lainnya' : '';
   $$('a', nav).forEach(x => { const k = x.dataset.k, y = k === halaman; x.classList.toggle('kini', y); x.classList.toggle('bagiannya', !y && (k === fokus || k === induk)); y ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'); });
@@ -74,6 +81,7 @@ saatBerubah(detik => {
   else if (halaman === 'langit') { if (detik) detakBeranda(true); else if (document.activeElement?.id !== 'kota') { const y = scrollY; layarLangit(true); scrollTo(0, y); } }
   else if (UTAMA.includes(halaman)) lukis(detik);
 });
+if (window.top !== window.self) throw new Error('Dengar Paham hanya bisa dibuka di halamannya sendiri');
 mulaiPapan();
 pasangTema(); buka(); mulaiLangit(); // temanya dulu, supaya gambar langit memakai warna yang benar
 
@@ -84,12 +92,13 @@ setInterval(() => { const f = { kursus: 'percakapan', nahwu: 'kampus', hadits: '
 
 // suara lama diganti suara baru di versi 5.2, jadi simpanannya di HP dihapus supaya tidak memakan tempat
 if (S.set.simpan.includes('asli')) { S.set.simpan = S.set.simpan.filter(x => x !== 'asli'); simpan(); }
+bersihkanMurottal(); document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && bersihkanMurottal());
 if (window.caches) for (const n of WADAH_LAMA) caches.delete(n).catch(() => {});
 /* suara Al-Mu'aiqly yang dulu tersimpan dihapus: qari ini belum masuk daftar izin simpan */
 if (window.caches) caches.open(WADAH).then(async w => { for (const r of await w.keys()) if (r.url.includes('MaherAlMuaiqly')) await w.delete(r); }).catch(() => {});
 // simpanan aplikasi berganti selagi halaman lama terbuka = versi baru sudah siap dipakai. Pemasangan pertama tidak dihitung.
 if (navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListener('controllerchange', versiSiap);
-if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r => {
+if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => {
   const cek = () => document.visibilityState === 'visible' && r.update().catch(() => {}); // aplikasi yang lama terbuka tetap dapat versi baru
   cek(); document.addEventListener('visibilitychange', cek);
 }).catch(() => {}));

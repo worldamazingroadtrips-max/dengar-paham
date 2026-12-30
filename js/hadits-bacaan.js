@@ -1,6 +1,6 @@
 // Bacaan manusia untuk hadis di Jelajahi. Rekamannya milik IslamHouse.com dan diputar dari sana: yang diambil hanya bagian hadis itu.
 import { siapkanPotongan, ambilPotongan, mainkan, WADAH } from './suara.js';
-import { daftarKata, hitungKata, kataPada } from './hadits-kata.js';
+import { daftarKata, hitungKata, kataPada, tungguKata } from './hadits-kata.js';
 import { REKAMAN, BACAAN, LAFAZ } from '../data/hadis/bacaan.js';
 
 const LEBIH = .6; let peta = null;
@@ -37,7 +37,7 @@ export const tersimpan = async () => {
 export const lengkap = (b, ada) => b.bagian.every(p => ada.has(p.nama));
 function bunyikanBagian(p, a, z, { tiap, selesai, teks }) {
   const T = [0]; for (const x of p.d) T.push(T[T.length - 1] + x / 10); let dasar = 0, lalu = ''; const kata = t => { const x = teks && kataPada(daftarKata(simpanan(p), letakPenggal(p, dasar), teks), t, a + p.a, z + p.a); return x && [x[1] - p.a, x[2]]; };
-  mainkan(siapkanBagian(p).then(([u, d]) => { dasar = d; return u; }), () => ({ wajib: !dasar,
+  mainkan(siapkanBagian(p).then(async ([u, d]) => { dasar = d; if (teks && d) await tungguKata(hitungKata(simpanan(p), letakPenggal(p, d), teks)); return u; }), () => ({ wajib: !dasar,
     dari: Math.max(0, (p.mulai + T[a] - dasar) * 1000), sampai: (p.mulai + T[z + 1] - dasar) * 1000, selesai,
     tiap: tiap && (t => { if (t === Infinity) return; const c = t / 1000 + dasar - p.mulai + .06, w = kata(t / 1000 + .03); let k = a; while (k < z && T[k + 1] <= c) k++; const [q, i] = w || [k, -1]; if (`${q}.${i}` !== lalu) { lalu = `${q}.${i}`; tiap(q, i); } })
   }));

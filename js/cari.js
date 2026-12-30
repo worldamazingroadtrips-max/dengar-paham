@@ -18,8 +18,8 @@ let I = null, R = null, M = null; // I: terjemah, R: tulisan Arab, M: arti per k
 const siap = {}, sekali = (k, f) => siap[k] = siap[k] || f().catch(e => { delete siap[k]; throw e; });
 // memberi layar kesempatan bergerak di sela pekerjaan berat
 const jeda = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
-const siapTeks = () => sekali('teks', async () => { const [t, k] = await Promise.all([berkas('cari/terjemah'), berkas('cari/kamus')]); await jeda(); I = await susunIndeks({ ...t, ...k }, jeda); });
-const siapArab = () => sekali('arab', async () => { const a = await berkas('cari/arab'); await jeda(); R = await susunArab(a, jeda); });
+const siapTeks = () => sekali('teks', async () => { const X = await Promise.all(['terjemah', 'kamus', 'kata-dasar', 'kata-sah'].map(x => berkas(`cari/${x}`))); await jeda(); I = await susunIndeks(Object.assign({}, ...X), jeda); });
+const siapArab = () => sekali('arab', async () => { const [a, b] = await Promise.all([berkas('cari/arab'), berkas('cari/akar')]); await jeda(); R = await susunArab({ ...a, ...b }, jeda); });
 const siapArti = () => sekali('arti', async () => { M = (await berkas('cari/arti')).KATA.split('\n'); });
 
 /* ---------- keadaan halaman, diingat supaya tombol kembali membawa ke tempat yang sama ---------- */
@@ -172,7 +172,7 @@ export function layarCari(kode = '') {
     <form role="search" class="kolom-cari">${ik('cari', 22)}<label><span class="tersembunyi">Kata, kalimat, surat, atau ayat</span><input type="search" id="kata-cari" value="${esc(q)}" placeholder="Kata, kalimat, atau ayat" dir="auto" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" ${q ? '' : 'data-fokus'}></label><button type="button" class="bersihkan" data-aksi="bersihkan" aria-label="Hapus tulisan" ${q ? '' : 'hidden'}>${ik('keliru', 20)}</button></form></div></header>
   <main class="wadah isi"><div class="galat" role="alert" hidden></div><div class="hasil-cari"></div></main>`;
   const kotak = $('#kata-cari'), hapus = $('.bersihkan'), kini = () => { hapus.hidden = !kotak.value; };
-  kotak.oninput = () => { kini(); clearTimeout(jam); jam = setTimeout(() => cari(kotak.value), I ? 160 : 260); };
+  kotak.oninput = () => { kini(); clearTimeout(jam); jam = setTimeout(() => kotak.isConnected && location.hash.startsWith('#cari') && cari(kotak.value), I ? 160 : 260); };
   $('.kolom-cari').onsubmit = e => { e.preventDefault(); clearTimeout(jam); kotak.blur(); ingat(kotak.value); if (rapi(kotak.value) !== K.q || !H) cari(kotak.value); };
   const isi = q => { kotak.value = q; kini(); clearTimeout(jam); cari(q); };
   pasangAksi({

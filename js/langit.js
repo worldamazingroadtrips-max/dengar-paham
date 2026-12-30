@@ -69,7 +69,7 @@ export function ikonCuaca(k, siang = true, u = 26) {
   return `<svg width="${u}" height="${u}" viewBox="0 0 24 24" aria-hidden="true">${isi}</svg>`;
 }
 const jauh = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
-const bulat = x => Math.round(x * 1000) / 1000;
+const bulat = x => Math.round(x * 100) / 100; // sekitar 1 km: cukup untuk cuaca dan nama tempat, tanpa menunjuk rumah
 export const rapi = t => String(t || '').replace(/[<>&"'`]/g, '').slice(0, 60); // nama tempat dari layanan luar tidak boleh membawa kode
 async function ambilJson(u, kali = 2) { for (let i = 0; ; i++) { try { const r = await fetch(u, { signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined }); if (!r.ok) throw new Error(r.status); return await r.json(); } catch (e) { if (i >= kali) throw e; await new Promise(z => setTimeout(z, 1200 * (i + 1))); } } }
 let sedangCuaca = null;

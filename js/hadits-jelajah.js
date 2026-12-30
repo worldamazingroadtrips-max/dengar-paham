@@ -26,7 +26,7 @@ export function layarJelajah(a, b) {
   if (a === 'kitab') return b[0] === 'uji' ? ujiKitab() : layarKitab();
   if (a === 'lihat') return layarLihat(+b[0]);
   if (a === 'latih') return layarLatih(+b[0]);
-  if (a === 'cari') return layarCari(decodeURIComponent(location.hash.slice(12)));
+  if (a === 'cari') { let q = ''; try { q = decodeURIComponent(location.hash.slice(12)); } catch {} return layarCari(q); }
   if (a === 'tema' && b[0] === 'kota') return layarDaftar('Makkah dan Madinah', KOTA_SUCI.map(i => NO.get(i)).filter(Boolean), 'Untuk bekal umrah: salat di Masjid Nabawi, Quba, talbiyah, dan tawaf.');
   if (a === 'tema' && NAMA_TEMA[+b[0]]) return layarDaftar(NAMA_TEMA[+b[0]], SEMUA.filter(h => h.t.includes(+b[0])));
   if (a === 'daftar' && b[0] === 'lain') return layarDaftar('Kitab hadis lain', SEMUA.filter(luar), 'Di luar enam kitab: Musnad Ahmad, al-Muwaththa\' Malik, Sahih Ibnu Hibban, al-Hakim, al-Baihaqi, dan lainnya. Derajatnya tetap menurut HadeethEnc.');

@@ -60,6 +60,7 @@ export function layarLainnya() {
     <section><h2>Aplikasi</h2><ul class="deret-petak">
     ${petak({ ke: '#atur', g: 'atur', f: 'lain', nama: 'Pengaturan', ket: 'Ukuran huruf, tema, qari, dan simpan suara' })}
     ${petak({ ke: '#tentang', g: 'tentang', f: 'percakapan', nama: 'Tentang', ket: `Versi ${VERSI} dan sejarahnya` })}
-    ${petak({ ke: '#sumber', g: 'sumber', f: 'kampus', nama: 'Sumber dan izin', ket: 'Asal bahan, dan lembar periksa untuk ustadz' })}</ul></section></main>`;
+    ${petak({ ke: '#sumber', g: 'sumber', f: 'kampus', nama: 'Sumber dan izin', ket: 'Asal bahan, dan lembar periksa untuk ustadz' })}
+    ${petak({ ke: '#ketentuan', g: 'hukum', f: 'hadits', nama: 'Ketentuan dan privasi', ket: 'Penyangkalan, data Anda, dan hak cipta' })}</ul></section></main>`;
   pasangAksi({});
 }
