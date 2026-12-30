@@ -154,8 +154,7 @@ export function layarBeranda() {
     <section class="kebun"><h2>Kebun kurma Anda</h2><ol class="pekan-kebun" aria-hidden="true">${pekan}</ol><p>${h.length ? `<b>${h.length} pohon kurma</b> di kebun Anda, satu untuk tiap hari latihan.${r > 1 ? ` Sudah ${r} hari berturut-turut.` : ''}${hariKe(tanggal()).tumbuh ? '' : ' Tunas hari ini menunggu satu latihan.'}` : 'Selesaikan satu latihan, dan pohon kurma pertama tumbuh di kebun Anda.'}</p></section>
     <a class="target-kini" href="#target">${bulan(capai(t), 62)}<span class="nama"><small>Target ${t.nama.toLowerCase()}</small><b>${t.singkat}</b><small>${t.isi.filter(x => x[2] && x[2]() >= .8).length} dari ${t.isi.length} sudah tercapai</small></span>${ik('lanjut', 22)}</a>
     <figure class="ayat-hari"><p class="ar" lang="ar" dir="rtl">${a.ar}</p><blockquote>${a.arti}</blockquote><figcaption>${a.dari}</figcaption></figure>
-    ${pemasang ? '<div class="pasang"><p>Pasang di perangkat ini supaya terbuka seperti aplikasi.</p><button type="button" class="btn" data-aksi="pasang">Pasang</button></div>' : ''}
-    <p class="kaki"><a class="tautan" href="#tentang">Tentang dan sejarah versi</a><br><a class="tautan" href="#sumber">Sumber, izin, dan lembar periksa</a><br><a class="tautan" href="#ketentuan">Ketentuan, privasi, dan penyangkalan</a></p></aside></main>`;
+    ${pemasang ? '<div class="pasang"><p>Pasang di perangkat ini supaya terbuka seperti aplikasi.</p><button type="button" class="btn" data-aksi="pasang">Pasang</button></div>' : ''}</aside></main>`;
   detakBeranda();
   pasangAksi({ lokasi: () => mintaLokasi(), menit(el) { S.set.menit = +el.dataset.m; simpan(); layarBeranda(); }, async pasang() { const p = pemasang; pemasang = null; await p.prompt(); layarBeranda(); } });
 }
