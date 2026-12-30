@@ -228,7 +228,7 @@ export function segarkan() { pasangTema(); gambar && gambar(); }
 export function mulaiLangit() {
   pasangTema();
   setInterval(() => { if (document.visibilityState === 'visible') gambar && gambar(true); }, 1000);
-  setInterval(() => { if (document.visibilityState === 'visible') { pasangTema(); ambilCuaca(); } }, 5 * MENIT);
+  setInterval(() => { if (document.visibilityState === 'visible') { const d = document.documentElement.dataset, t = d.tema; pasangTema(); if (d.tema !== t && gambar) gambar(); ambilCuaca(); } }, 5 * MENIT);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { segarkan(); lokasiDiam(); ambilCuaca(); } });
   addEventListener('online', () => ambilCuaca(kabarCuaca === 'gagal'));
   let lebar = innerWidth; addEventListener('resize', () => { if (innerWidth !== lebar) { lebar = innerWidth; gambar && gambar(); } });

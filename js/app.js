@@ -15,7 +15,7 @@ import { layarBunyi } from './bunyi.js';
 import { layarProgram } from './program.js';
 import { layarTesPekan } from './tes-pekan.js';
 import { layarTentang, versiSiap } from './tentang.js';
-import { mulaiLangit, saatBerubah } from './langit.js';
+import { mulaiLangit, pasangTema, saatBerubah } from './langit.js';
 import { lukis } from './bingkai.js';
 import { pasangKata } from './perkata.js';
 import { berhenti, stopMikrofon, sedangMain, WADAH, WADAH_LAMA } from './suara.js';
@@ -66,7 +66,7 @@ saatBerubah(detik => {
   else if (halaman === 'langit') { if (detik) detakBeranda(true); else if (document.activeElement?.id !== 'kota') { const y = scrollY; layarLangit(true); scrollTo(0, y); } }
   else if (UTAMA.includes(halaman)) lukis(detik);
 });
-buka(); mulaiLangit();
+pasangTema(); buka(); mulaiLangit(); // temanya dulu, supaya gambar langit memakai warna yang benar
 
 /* waktu latihan: dihitung saat halaman latihan terbuka dan masih dipakai atau berbunyi */
 let sentuh = Date.now(); for (const k of ['pointerdown', 'keydown', 'scroll']) addEventListener(k, () => { sentuh = Date.now(); }, { passive: true });
