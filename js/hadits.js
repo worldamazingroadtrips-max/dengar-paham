@@ -5,6 +5,7 @@ import { siapkanPotongan, ambilPotongan, mainkan, berhenti, sedangMain, galat, W
 import { kepalaFokus, panggung, kendali, gantiLaju, layarUsai, bilahNilai, ombak } from './bingkai.js';
 import { denganIsi, berkas } from './latihan.js';
 import { lipat, pasangKata } from './perkata.js';
+import { kataDibaca, daftarKata, hitungKata, kataPada } from './hadits-kata.js';
 import { ambilHadis, halamanHadis } from './hadits-sumber.js';
 import { DAFTAR, JUMLAH, SUARA, UKURAN } from '../data/hadis/daftar.js';
 
@@ -46,12 +47,14 @@ const bita = (h, id) => { const w = h[id], p = pembaca(id); return [Math.max(p.a
 const alamatPotong = (h, id) => new URL(`hadis/${id}-${h.n}.mp3`, document.baseURI).href;
 // hasilnya [alamat bunyi, detik rekaman pada awal bunyi itu]. Kalau potongannya gagal diambil, rekamannya diputar langsung dari situsnya.
 export const siapkanHadis = (h, id = kini()) => { const [a, z] = bita(h, id), p = pembaca(id); return siapkanPotongan(alamatPotong(h, id), p.u, a, z).then(u => [u, (a - p.awal) / LAJU]).catch(e => { if (navigator.onLine === false) throw e; return [p.u, 0]; }); };
-// bunyikan penggal a sampai b. tiap(k): nomor penggal yang sedang dibaca
+const teksHadis = h => h.teks ||= kataDibaca(pecah(h), h.baca), letakPenggal = (h, id, dasar) => pecah(h).map((_, k) => ({ k, a: h[id][0] + h[id][1 + k * 2] / 100 - dasar, z: h[id][0] + h[id][2 + k * 2] / 100 - dasar })).filter(x => x.z - x.a > .2);
+export const siapkanKata = (h, id = kini()) => siapkanHadis(h, id).then(([, d]) => d ? hitungKata(alamatPotong(h, id), letakPenggal(h, id, d), teksHadis(h)) : false);
+// bunyikan penggal a sampai b. tiap(k, i): nomor penggal dan nomor kotak kata yang sedang dibaca
 export function bunyikanHadis(h, a = 0, b = pecah(h).length - 1, { id = kini(), tiap, selesai } = {}) {
-  const w = h[id], mulai = k => w[1 + k * 2], akhir = k => w[2 + k * 2]; let dasar = 0, lalu = -1;
+  const w = h[id], mulai = k => w[1 + k * 2], akhir = k => w[2 + k * 2]; let dasar = 0, lalu = '';
   mainkan(siapkanHadis(h, id).then(([u, d]) => { dasar = d; return u; }), () => ({ wajib: !dasar,
     dari: Math.max(0, (w[0] + mulai(a) / 100 - dasar - .06) * 1000), sampai: (w[0] + akhir(b) / 100 - dasar + .14) * 1000, selesai,
-    tiap: tiap && (t => { if (t === Infinity) return; const c = (t / 1000 + dasar - w[0]) * 100 + 8; let k = a; while (k < b && mulai(k + 1) <= c) k++; if (k !== lalu) { lalu = k; tiap(k); } })
+    tiap: tiap && (t => { if (t === Infinity) return; const c = (t / 1000 + dasar - w[0]) * 100 + 8; let k = a; while (k < b && mulai(k + 1) <= c) k++; const x = kataPada(daftarKata(alamatPotong(h, id), letakPenggal(h, id, dasar), teksHadis(h)), t / 1000 + .03, a, b), [q, i] = x ? [x[1], x[2]] : [k, -1]; if (`${q}.${i}` !== lalu) { lalu = `${q}.${i}`; tiap(q, i); } })
   }));
 }
 const pilihPembaca = () => `<label class="qari" for="pembaca"><span class="tersembunyi">Pembaca</span><select id="pembaca">${PEMBACA.map(p => `<option value="${p.id}" ${p.id === kini() ? 'selected' : ''}>${p.nama}</option>`).join('')}</select></label>`;
@@ -124,15 +127,16 @@ export function layarBacaan(h, o) {
   ${s ? `<div class="pemutar f-hadits"><div class="wadah">${kendali(s.pilih)}</div></div>` : ''}`;
   const utama = $('.baca'), kotak = k => $(`.penggal[data-k="${k}"]`); let main = 0, disentuh = 0;
   const tandai = () => { utama.dataset.terjemah = S.set.terjemah ? 'ya' : 'tidak'; $$('.tampilan button').forEach(e => e.setAttribute('aria-pressed', !!S.set[e.dataset.k])); pasangKata(); };
-  const nyala = k => { main = k; $$('.penggal.kini').forEach(e => e.classList.remove('kini')); const e = kotak(k); if (!e) return; e.classList.add('kini'); if (Date.now() - disentuh < 3500) return; const r = e.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 130) scrollTo({ top: Math.max(0, scrollY + r.top - innerHeight * .3), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
-  const padam = () => $$('.penggal.kini').forEach(e => e.classList.remove('kini'));
+  // seperti di Al-Qur'an: yang menyala hanya kata yang sedang dibaca
+  const nyala = (k, i = -1) => { main = k; padam(); const g = kotak(k); if (!g) return; g.classList.add('kini'); const e = g.querySelectorAll('.kt')[i] || g; if (e !== g) e.classList.add('kini'); if (Date.now() - disentuh < 3500) return; const r = e.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 130) scrollTo({ top: Math.max(0, scrollY + r.top - innerHeight * .3), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  const padam = () => $$('.matan .kini').forEach(e => e.classList.remove('kini'));
   function utuh(a) {
     disentuh = 0; $('.kabar-bagian').textContent = '';
     s.bunyikan(a, P.length - 1, { tiap: nyala, selesai() { padam(); main = 0; o.usai(); const baru = tuntas('kajian'); if (S.set.terus && o.terus) { teruskan = o.terus; return pergi(o.terus); } $('.kabar-bagian').textContent = `Selesai didengar.${baru ? ' Pohon kurma hari ini sudah tumbuh.' : o.sesudah || ''}`; } }); nyala(a);
   }
   pasangAksi({
     laju: gantiLaju, putar() { if (sedangMain()) { berhenti(); padam(); } else utuh(main); },
-    penggal(el) { const k = +el.dataset.k; if (sedangMain() && el.classList.contains('kini')) { berhenti(); return padam(); } if (!s.terbaca(k)) { berhenti(); padam(); return galat(`Penggal ini tidak dibaca di rekaman ${s.nama()}.`); } disentuh = Date.now(); s.bunyikan(k, k, { selesai: padam }); nyala(k); },
+    penggal(el) { const k = +el.dataset.k; if (sedangMain() && el.classList.contains('kini')) { berhenti(); return padam(); } if (!s.terbaca(k)) { berhenti(); padam(); return galat(`Penggal ini tidak dibaca di rekaman ${s.nama()}.`); } disentuh = Date.now(); s.bunyikan(k, k, { tiap: nyala, selesai: padam }); nyala(k); },
     tampilan(el) { const k = el.dataset.k; S.set[k] = !S.set[k]; simpan(); tandai(); }, async bagi() { $('.kabar-bagian').textContent = await bagikanTeks(...o.bagi()); }
   });
   for (const k of ['touchmove', 'wheel']) utama.addEventListener(k, () => { disentuh = Date.now(); }, { passive: true });
@@ -143,7 +147,7 @@ export function layarHadis(n) {
   const h = hadisNo(n), J = DAFTAR.map(x => x[0]), i = J.indexOf(h.n), lalu = J[i - 1], lanjut = J[i + 1]; pecah(h);
   layarBacaan(h, {
     judul: `Hadis ${h.n}`, balik: '#hadits', ke: `${i + 1} dari ${J.length}`, atas: h.tema, bawah: `Dari ${h.dari}`, alamat: `#hadis-${h.n}`, lalu: lalu && `#hadis-${lalu}`, lanjut: lanjut && `#hadis-${lanjut}`, terus: lanjut && `#hadis-${lanjut}`,
-    suara: { pilih: pilihPembaca(), nama: () => pembaca(kini()).nama, terbaca: k => terbaca(h, k), bunyikan: (a, b, opsi) => bunyikanHadis(h, a, b, opsi), siapkan: () => siapkanHadis(h, kini()) },
+    suara: { pilih: pilihPembaca(), nama: () => pembaca(kini()).nama, terbaca: k => terbaca(h, k), bunyikan: (a, b, opsi) => bunyikanHadis(h, a, b, opsi), siapkan: () => siapkanKata(h, kini()) },
     usai() { const r = S.hadits[h.n] = S.hadits[h.n] || {}; r.d = (r.d || 0) + 1; r.t = tanggal(); simpan(); }, sesudah: ' Sekarang coba latih.',
     tombol: `<a class="btn" href="#hadis-${h.n}-latih">Latih hadis ini</a>`, bagi: () => [`Hadis ${h.n}`, teksBagikan(h, `Hadis ${h.n}: ${h.tema}`)],
     ingat: `Ketuk satu penggal untuk mendengarnya. Baris yang redup adalah sanad, yaitu siapa yang meriwayatkan. Arti per kata disusun Claude dan belum diperiksa ustadz.${h.baca ? ' Pembacanya mengikuti kitab al-Arba\'in. Kalau lafaznya sedikit berbeda dengan teks HadeethEnc, bedanya ditulis di bawah penggalnya.' : ''}`

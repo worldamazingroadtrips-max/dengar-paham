@@ -73,11 +73,14 @@ export async function ambilPotongan(alamat, dari, sampai) {
   const c = new AbortController(), j = setTimeout(() => c.abort(), 25000);
   try { const r = await fetch(alamat, { signal: c.signal, headers: { Range: `bytes=${dari}-${sampai}` } }); if (r.status !== 206) { c.abort(); throw new Error('situsnya tidak memberi potongan'); } return await r.arrayBuffer(); } finally { clearTimeout(j); }
 }
+// isi potongannya diingat, supaya waktu tiap katanya bisa dihitung (js/hadits-kata.js)
+const isiPotongan = new Map(); export const bitaPotongan = nama => isiPotongan.get(nama);
 export function siapkanPotongan(nama, alamat, dari, sampai) {
   if (!siap.has(nama)) {
     const janji = (async () => {
       let b = null; try { const r = await (await caches.open(WADAH)).match(nama); if (r) b = await r.arrayBuffer(); } catch {}
-      return URL.createObjectURL(new Blob([b || await ambilPotongan(alamat, dari, sampai)], { type: 'audio/mpeg' }));
+      b = b || await ambilPotongan(alamat, dari, sampai); if (isiPotongan.size > 12) isiPotongan.delete(isiPotongan.keys().next().value); isiPotongan.set(nama, b);
+      return URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }));
     })();
     siap.set(nama, janji); janji.catch(() => siap.delete(nama));
   }

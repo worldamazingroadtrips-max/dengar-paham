@@ -3,6 +3,7 @@ import { gambar } from './gambar.js';
 import { app, $, $$, S, simpan, ik, esc, koma, kepala, pasangAksi, pergi, tanggal } from './alat.js';
 import { KITAB, KITAB_LAIN, rujukan, singkat, sebutRujukan, teksBagikan, layarBacaan, latihLain, bisaDilatih } from './hadits.js';
 import { ambilHadis, cariHadis } from './hadits-sumber.js';
+import { kataDibaca } from './hadits-kata.js';
 import { siapkanArti, susunHadis } from './hadits-isi.js';
 import { bacaan, siapkanBacaan, bunyikanBacaan, simpanBacaan, hapusBacaan, tersimpan, lengkap, besar } from './hadits-bacaan.js';
 import { ujian } from './latihan.js';
@@ -118,7 +119,7 @@ async function muatHadis(id, judul, lanjut) {
   const h = NO.get(id), alamat = location.hash, tampil = isi => { app.innerHTML = `${kepalaJelajah(judul(h), asalDaftar)}<p class="dari-hadis">${sebutRujukan(h.di)}</p></div></header><main class="wadah isi lihat-hadis">${isi}</main>`; };
   tampil('<p class="ingat">Mengambil dari HadeethEnc.com...</p>'); pasangAksi({});
   let x; try { [x] = await ambilHadis([id]); if (!x) throw 0; } catch { if (location.hash === alamat) { tampil('<p>Hadis ini belum bisa diambil. Periksa internet, lalu coba lagi.</p><div class="aksi"><button type="button" class="btn" data-aksi="ulang">Coba lagi</button></div>'); pasangAksi({ ulang: () => muatHadis(id, judul, lanjut) }); } return; }
-  const A = await siapkanArti(id); if (location.hash !== alamat) return; const B = h.r ? bacaan(id) : null, H = susunHadis(x, A, B); H.di = h.di;
+  const A = await siapkanArti(id); if (location.hash !== alamat) return; const B = h.r ? bacaan(id) : null, H = susunHadis(x, A, B); H.di = h.di; if (B && H.lama) B.teks = kataDibaca(H.P, H.baca);
   lanjut(H, h, H.lama ? { n: B.n, bunyikan: (a, b, o) => bunyikanBacaan(B, a, b, o), siapkan: () => siapkanBacaan(B), nama: B.nama, kitab: B.kitab, d: B.d, gabungan: B.bagian.length > 1 } : null, !!A);
 }
 const namaHadis = h => h.t.length ? NAMA_TEMA[h.t[0]] : 'Hadis';

@@ -1,5 +1,6 @@
 // Bacaan manusia untuk hadis di Jelajahi. Rekamannya milik IslamHouse.com dan diputar dari sana: yang diambil hanya bagian hadis itu.
 import { siapkanPotongan, ambilPotongan, mainkan, WADAH } from './suara.js';
+import { daftarKata, hitungKata, kataPada } from './hadits-kata.js';
 import { REKAMAN, BACAAN, LAFAZ } from '../data/hadis/bacaan.js';
 
 const LEBIH = .6; let peta = null;
@@ -23,7 +24,10 @@ const simpanan = p => new URL(`hadis/${p.nama}`, document.baseURI).href;
 export const besar = b => b.bagian.reduce((s, p) => { const [a, z] = bita(p); return s + z - a; }, 0);
 // hasilnya [alamat bunyi, detik rekaman pada awal bunyi itu]. Kalau potongannya gagal diambil, rekamannya diputar langsung dari situsnya.
 const siapkanBagian = p => { const [a, z] = bita(p); return siapkanPotongan(simpanan(p), alamat(p), a, z).then(u => [u, (a - awal(p)) / laju(p)]).catch(e => { if (navigator.onLine === false) throw e; return [alamat(p), 0]; }); };
-export const siapkanBacaan = b => Promise.all(b.bagian.map(siapkanBagian));
+// penggal yang dibaca di satu bagian, beserta detik awal dan akhirnya di potongan rekamannya. dasar: detik rekaman pada awal potongan itu.
+const letakPenggal = (p, dasar) => { let t = p.mulai - dasar; return p.d.map((d, i) => { const a = t; t += d / 10; return { k: i + p.a, a, z: t, ada: d > 2 }; }).filter(x => x.ada); };
+// b.teks: kata tiap penggal (kataDibaca), dipasang halaman yang menampilkan hadisnya
+export const siapkanBacaan = b => Promise.all(b.bagian.map(async p => { const [u, d] = await siapkanBagian(p); if (b.teks && d) hitungKata(simpanan(p), letakPenggal(p, d), b.teks); return [u, d]; }));
 export async function simpanBacaan(b) { const w = await caches.open(WADAH); for (const p of b.bagian) if (!await w.match(simpanan(p))) await w.put(simpanan(p), new Response(await ambilPotongan(alamat(p), ...bita(p)), { headers: { 'Content-Type': 'audio/mpeg' } })); }
 export async function hapusBacaan(b) { const w = await caches.open(WADAH); for (const p of b.bagian) await w.delete(simpanan(p)); }
 // nama semua bacaan yang ada di HP. Bacaan lama yang rekamannya sudah diganti dibuang. Simpanan 39 hadis pilihan (nomor 1 sampai 42, js/hadits.js) tidak disentuh.
@@ -31,16 +35,16 @@ export const tersimpan = async () => {
   const ada = new Set(); try { const w = await caches.open(WADAH); for (const r of await w.keys()) { const m = /\/hadis\/([a-z]-(\d{3,})(?:-\d+)?\.mp3)$/.exec(r.url); if (!m) continue; if (bacaan(m[2])?.bagian.some(p => p.nama === m[1])) ada.add(m[1]); else await w.delete(r); } } catch {} return ada;
 };
 export const lengkap = (b, ada) => b.bagian.every(p => ada.has(p.nama));
-function bunyikanBagian(p, a, z, { tiap, selesai }) {
-  const T = [0]; for (const x of p.d) T.push(T[T.length - 1] + x / 10); let dasar = 0, lalu = -1;
+function bunyikanBagian(p, a, z, { tiap, selesai, teks }) {
+  const T = [0]; for (const x of p.d) T.push(T[T.length - 1] + x / 10); let dasar = 0, lalu = ''; const kata = t => { const x = teks && kataPada(daftarKata(simpanan(p), letakPenggal(p, dasar), teks), t, a + p.a, z + p.a); return x && [x[1] - p.a, x[2]]; };
   mainkan(siapkanBagian(p).then(([u, d]) => { dasar = d; return u; }), () => ({ wajib: !dasar,
     dari: Math.max(0, (p.mulai + T[a] - dasar) * 1000), sampai: (p.mulai + T[z + 1] - dasar) * 1000, selesai,
-    tiap: tiap && (t => { if (t === Infinity) return; const c = t / 1000 + dasar - p.mulai + .06; let k = a; while (k < z && T[k + 1] <= c) k++; if (k !== lalu) { lalu = k; tiap(k); } })
+    tiap: tiap && (t => { if (t === Infinity) return; const c = t / 1000 + dasar - p.mulai + .06, w = kata(t / 1000 + .03); let k = a; while (k < z && T[k + 1] <= c) k++; const [q, i] = w || [k, -1]; if (`${q}.${i}` !== lalu) { lalu = `${q}.${i}`; tiap(q, i); } })
   }));
 }
-// bunyikan penggal a sampai z, satu bagian sesudah yang lain. tiap(k): nomor penggal yang sedang dibaca
+// bunyikan penggal a sampai z, satu bagian sesudah yang lain. tiap(k, i): nomor penggal dan nomor kotak kata yang sedang dibaca
 export function bunyikanBacaan(b, a = 0, z = b.n.length - 1, { tiap, selesai } = {}) {
   const L = b.bagian.filter(p => p.z >= a && p.a <= z && b.d.slice(Math.max(a, p.a), Math.min(z, p.z) + 1).some(Boolean));
-  const mulai = i => { const p = L[i]; bunyikanBagian(p, Math.max(a, p.a) - p.a, Math.min(z, p.z) - p.a, { tiap: tiap && (k => tiap(k + p.a)), selesai: i + 1 < L.length ? () => mulai(i + 1) : selesai }); };
+  const mulai = i => { const p = L[i]; bunyikanBagian(p, Math.max(a, p.a) - p.a, Math.min(z, p.z) - p.a, { teks: b.teks, tiap: tiap && ((k, i) => tiap(k + p.a, i)), selesai: i + 1 < L.length ? () => mulai(i + 1) : selesai }); };
   if (L.length) mulai(0);
 }

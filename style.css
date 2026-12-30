@@ -386,7 +386,7 @@ section>p:not([class])+p:not([class]){margin-top:10px}
 .matan{display:grid;gap:4px;margin:18px -12px 0}
 .penggal{display:block;width:100%;padding:9px 12px 12px;border:0;border-radius:18px;background:none;text-align:right;transition:background .2s}.penggal .pk{gap:8px 9px;font:500 clamp(23px,6.500vw,28px)/1.85 "Noto Naskh Arabic",serif}.penggal .kt{padding:0 2px}
 .penggal.sanad .pk{font-size:20px;color:var(--redup)}.penggal.riwayat{position:relative;margin-top:28px}.penggal.riwayat::before{content:"";position:absolute;top:-15px;left:50%;width:64px;height:2px;margin-left:-32px;border-radius:1px;background:var(--garis)}
-.dibaca{display:block;margin-top:7px;text-align:left;font-size:14px;line-height:1.5;color:var(--redup)}.dibaca bdi{font:500 17px/1.7 "Noto Naskh Arabic",serif;color:var(--tinta)}.penggal.kini{background:color-mix(in srgb,var(--madu) 24%,transparent)}.penggal.kini .kt small{color:var(--tinta);border-color:var(--madu)}.penggal.kini.sanad .pk{color:var(--tinta)}
+.dibaca{display:block;margin-top:7px;text-align:left;font-size:14px;line-height:1.5;color:var(--redup)}.dibaca bdi{font:500 17px/1.7 "Noto Naskh Arabic",serif;color:var(--tinta)}.penggal .kt{border-radius:10px;transition:background .12s}.penggal .kt.kini{background:color-mix(in srgb,var(--madu) 40%,transparent)}.penggal .kt.kini small{color:var(--tinta);border-color:var(--madu)}.penggal.kini.sanad .pk{color:var(--tinta)}
 @media(hover:hover){button.penggal:not(.kini):hover{background:color-mix(in srgb,var(--f) 7%,transparent)}}
 [data-perkata=tidak] .penggal .pk{line-height:2.1}
 .isi .terjemah-hadis{margin-top:26px}.terjemah-hadis p{margin-top:8px;font-size:17px;line-height:1.66}.terjemah.terjemah-hadis{font-size:inherit}

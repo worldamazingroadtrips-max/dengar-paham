@@ -67,13 +67,15 @@ export function ciri(pcm) {
   const urut = Float32Array.from(daya).sort(), puncak = urut[Math.floor(n * .95)] || 0, ada = Uint8Array.from(daya, d => d > puncak - 32 ? 1 : 0); let j = 0; for (const x of ada) j += x;
   for (let k = 0; k < CIRI; k++) { let r = 0, v = 0; for (let t = 0; t < n; t++) if (ada[t]) r += F[t * DIM + k]; r /= j || 1; for (let t = 0; t < n; t++) if (ada[t]) v += (F[t * DIM + k] - r) ** 2; v = Math.sqrt(v / (j || 1)) || 1; for (let t = 0; t < n; t++) F[t * DIM + k] = Math.max(-6, Math.min(6, (F[t * DIM + k] - r) / v)); }
   for (let t = 0; t < n; t++) for (let k = 0; k < CIRI; k++) { const g = d => F[Math.max(0, Math.min(n - 1, t + d)) * DIM + k]; F[t * DIM + CIRI + k] = (g(1) - g(-1) + 2 * (g(2) - g(-2)) + 3 * (g(3) - g(-3))) / 9; }
-  return { F, n, daya, puncak };
+  // jeda napas: hening paling sedikit 0,2 detik. Di situ tidak boleh ada kata, dan di bagian yang nyaring tidak boleh ada jeda.
+  const lantai = urut[Math.floor(n * .04)] || 0, ambang = Math.min(puncak - 20, Math.max(puncak - 34, lantai + 7)), hening = new Uint8Array(n); for (let t = 0, m = -1; t <= n; t++) { if (t < n && daya[t] < ambang) { if (m < 0) m = t; } else { if (m >= 0 && t - m >= 20) hening.fill(1, m + 2, t - 1); m = -1; } } for (let t = 0; t < n; t++) if (daya[t] > puncak - 11) hening[t] = 2;
+  return { F, n, daya, puncak, hening };
 }
 
 /* ---------- mencocokkan ----------
    S: deretan [bunyi, boleh dilewati, nomor kata, dari, sampai], dari dan sampai membatasi bingkai yang boleh dipakainya.
    model: { r: rata-rata, v: seper ragam, g: tetapan } untuk tiap keadaan (bunyi x 3). Hasilnya letak awal dan akhir tiap bunyi. */
-export function cocokkan({ F: semua, n: panjang }, S, model, t0 = 0, t1 = panjang) {
+export function cocokkan({ F: semua, n: panjang, hening }, S, model, t0 = 0, t1 = panjang) {
   const F = semua.subarray(t0 * DIM, t1 * DIM), n = t1 - t0, Q = S.length * KEADAAN, inf = -1e30, dulu = new Float64Array(Q + 1).fill(inf), kini = new Float64Array(Q + 1), jejak = new Int32Array(n * Q).fill(-1), nilai = new Float32Array(BUNYI * KEADAAN), cap = new Int32Array(BUNYI * KEADAAN).fill(-1);
   const pancar = (t, k) => { if (cap[k] === t) return nilai[k]; cap[k] = t; let s = model.g[k]; const a = t * DIM, b = k * DIM; for (let d = 0; d < DIM; d++) { const x = F[a + d] - model.r[b + d]; s -= x * x * model.v[b + d]; } return nilai[k] = Math.max(s, -90); };
   const masuk = Array.from({ length: S.length }, (_, s) => { const L = []; let p = s - 1, c = 0; while (p >= 0) { L.push([p * KEADAAN + 2, c]); if (!S[p][1]) break; c -= S[p][0] === DIAM ? .2 : 1.5; p--; } if (p < 0) L.push([-1, c]); return L; });
@@ -84,7 +86,7 @@ export function cocokkan({ F: semua, n: panjang }, S, model, t0 = 0, t1 = panjan
       for (let e = 0; e < KEADAAN; e++) {
         const q = s * KEADAAN + e; let b = dulu[q] + model.d[S[s][0] * KEADAAN + e], j = q;
         if (e) { if (dulu[q - 1] > b) { b = dulu[q - 1]; j = q - 1; } } else for (const [p, c] of masuk[s]) { const x = p < 0 ? t ? inf : c : dulu[p] + c; if (x > b) { b = x; j = p; } }
-        if (b > inf / 2) { kini[q] = b + pancar(t, S[s][0] * KEADAAN + e); jejak[t * Q + q] = j; }
+        if (b > inf / 2) { kini[q] = b + pancar(t, S[s][0] * KEADAAN + e) - (hening[t + t0] === (S[s][0] === DIAM ? 2 : 1) ? 9 : 0); jejak[t * Q + q] = j; }
       }
     }
     dulu.set(kini);
