@@ -2,31 +2,45 @@
 import { siapkanPotongan, ambilPotongan, mainkan, WADAH } from './suara.js';
 import { REKAMAN, BACAAN, LAFAZ } from '../data/hadis/bacaan.js';
 
-export { REKAMAN };
 const LEBIH = .6; let peta = null;
 const baris = id => { if (!peta) { peta = new Map(); for (const b of BACAAN.split('\n')) if (b) peta.set(+b.slice(0, b.indexOf(' ')), b); } return peta.get(+id); };
-export const adaBacaan = id => !!baris(id);
-// { rek, f: berkas, mulai: detik, n: banyak kata tiap penggal, d: lama tiap penggal dalam sepersepuluh detik, baca: { nomor penggal: lafaz yang dibaca } }
+const gabung = L => L.length > 1 ? `${L.slice(0, -1).join(', ')}${L.length > 2 ? ',' : ''} dan ${L[L.length - 1]}` : L[0];
+// { nama: pembacanya, kitab, n: banyak kata tiap penggal, d: lama tiap penggal dalam sepersepuluh detik (0: tidak dibacakan), baca: { nomor penggal: lafaz yang dibaca }, bagian }
+// bagian: letaknya di rekaman, { rek, f: berkas, mulai: detik, d, a dan z: penggal pertama dan terakhirnya, nama: nama simpanannya di HP }.
+// Biasanya satu. Hadis yang teksnya gabungan beberapa riwayat punya beberapa bagian, masing-masing dari riwayatnya sendiri.
 export function bacaan(id) {
-  const b = baris(id); if (!b) return null; const [, asal, mulai, p] = b.split(' '), n = [], d = [];
-  for (const [, x, y] of p.matchAll(/([a-z])(\d+)/g)) { n.push(x.charCodeAt(0) - 96); d.push(+y); }
-  return { id: +id, rek: asal[0], f: +asal.slice(1), mulai: mulai / 10, n, d, baca: LAFAZ[id] || null };
+  const b = baris(id); if (!b) return null; const X = b.split(' '), n = [], d = [], bagian = [];
+  for (let i = 1; i < X.length; i += 3) {
+    const a = n.length, rek = X[i][0]; for (const [, x, y] of X[i + 2].matchAll(/([a-z])(\d+)/g)) { n.push(x.charCodeAt(0) - 96); d.push(+y); }
+    bagian.push({ rek, f: +X[i].slice(1), mulai: X[i + 1] / 10, d: d.slice(a), a, z: n.length - 1, nama: `${rek}-${id}${i > 1 ? `-${(i + 2) / 3}` : ''}.mp3` });
+  }
+  const R = bagian.map(p => REKAMAN[p.rek]), N = [...new Set(R.map(r => r.nama).filter(Boolean))]; return { nama: N.length ? gabung(R.every(r => r.nama) ? N : [...N, 'pembaca lain']) : '', kitab: gabung([...new Set(R.map(r => r.kitab))]), n, d, baca: LAFAZ[id] || null, bagian };
 }
-const alamat = b => REKAMAN[b.rek].u.replace(/#+/, m => String(b.f + 1).padStart(m.length, '0')), lama = b => b.d.reduce((a, x) => a + x, 0) / 10;
-const awal = b => { const R = REKAMAN[b.rek]; return Array.isArray(R.awal) ? R.awal[b.f] : R.awal; }, laju = b => { const R = REKAMAN[b.rek]; return R.lajuLain?.[b.f] || R.laju; };
-const bita = b => { const a = awal(b), l = laju(b); return [Math.max(a, Math.floor(a + (b.mulai - LEBIH) * l)), Math.ceil(a + (b.mulai + lama(b) + LEBIH) * l)]; };
-const nama = b => new URL(`hadis/${b.rek}-${b.id}.mp3`, document.baseURI).href;
-export const besar = b => { const [a, z] = bita(b); return z - a; };
+const alamat = p => REKAMAN[p.rek].u.replace(/#+/, m => String(p.f + 1).padStart(m.length, '0')), lama = p => p.d.reduce((a, x) => a + x, 0) / 10;
+const awal = p => { const R = REKAMAN[p.rek]; return Array.isArray(R.awal) ? R.awal[p.f] : R.awal; }, laju = p => { const R = REKAMAN[p.rek]; return R.lajuLain?.[p.f] || R.laju; };
+const bita = p => { const a = awal(p), l = laju(p); return [Math.max(a, Math.floor(a + (p.mulai - LEBIH) * l)), Math.ceil(a + (p.mulai + lama(p) + LEBIH) * l)]; };
+const simpanan = p => new URL(`hadis/${p.nama}`, document.baseURI).href;
+export const besar = b => b.bagian.reduce((s, p) => { const [a, z] = bita(p); return s + z - a; }, 0);
 // hasilnya [alamat bunyi, detik rekaman pada awal bunyi itu]. Kalau potongannya gagal diambil, rekamannya diputar langsung dari situsnya.
-export const siapkanBacaan = b => { const [a, z] = bita(b); return siapkanPotongan(nama(b), alamat(b), a, z).then(u => [u, (a - awal(b)) / laju(b)]).catch(e => { if (navigator.onLine === false) throw e; return [alamat(b), 0]; }); };
-export async function simpanBacaan(b) { const w = await caches.open(WADAH), a = nama(b); if (!await w.match(a)) await w.put(a, new Response(await ambilPotongan(alamat(b), ...bita(b)), { headers: { 'Content-Type': 'audio/mpeg' } })); }
-export const hapusBacaan = async b => (await caches.open(WADAH)).delete(nama(b));
-export const tersimpan = async () => { try { return new Set((await (await caches.open(WADAH)).keys()).map(r => /\/hadis\/[a-z]-(\d+)\.mp3$/.exec(r.url)?.[1]).filter(Boolean).map(Number)); } catch { return new Set(); } };
-// bunyikan penggal a sampai z. tiap(k): nomor penggal yang sedang dibaca
-export function bunyikanBacaan(b, a = 0, z = b.n.length - 1, { tiap, selesai } = {}) {
-  const T = [0]; for (const x of b.d) T.push(T[T.length - 1] + x / 10); let dasar = 0, lalu = -1;
-  mainkan(siapkanBacaan(b).then(([u, d]) => { dasar = d; return u; }), () => ({ wajib: !dasar,
-    dari: Math.max(0, (b.mulai + T[a] - dasar) * 1000), sampai: (b.mulai + T[z + 1] - dasar) * 1000, selesai,
-    tiap: tiap && (t => { if (t === Infinity) return; const c = t / 1000 + dasar - b.mulai + .06; let k = a; while (k < z && T[k + 1] <= c) k++; if (k !== lalu) { lalu = k; tiap(k); } })
+const siapkanBagian = p => { const [a, z] = bita(p); return siapkanPotongan(simpanan(p), alamat(p), a, z).then(u => [u, (a - awal(p)) / laju(p)]).catch(e => { if (navigator.onLine === false) throw e; return [alamat(p), 0]; }); };
+export const siapkanBacaan = b => Promise.all(b.bagian.map(siapkanBagian));
+export async function simpanBacaan(b) { const w = await caches.open(WADAH); for (const p of b.bagian) if (!await w.match(simpanan(p))) await w.put(simpanan(p), new Response(await ambilPotongan(alamat(p), ...bita(p)), { headers: { 'Content-Type': 'audio/mpeg' } })); }
+export async function hapusBacaan(b) { const w = await caches.open(WADAH); for (const p of b.bagian) await w.delete(simpanan(p)); }
+// nama semua bacaan yang ada di HP. Bacaan lama yang rekamannya sudah diganti dibuang. Simpanan 39 hadis pilihan (nomor 1 sampai 42, js/hadits.js) tidak disentuh.
+export const tersimpan = async () => {
+  const ada = new Set(); try { const w = await caches.open(WADAH); for (const r of await w.keys()) { const m = /\/hadis\/([a-z]-(\d{3,})(?:-\d+)?\.mp3)$/.exec(r.url); if (!m) continue; if (bacaan(m[2])?.bagian.some(p => p.nama === m[1])) ada.add(m[1]); else await w.delete(r); } } catch {} return ada;
+};
+export const lengkap = (b, ada) => b.bagian.every(p => ada.has(p.nama));
+function bunyikanBagian(p, a, z, { tiap, selesai }) {
+  const T = [0]; for (const x of p.d) T.push(T[T.length - 1] + x / 10); let dasar = 0, lalu = -1;
+  mainkan(siapkanBagian(p).then(([u, d]) => { dasar = d; return u; }), () => ({ wajib: !dasar,
+    dari: Math.max(0, (p.mulai + T[a] - dasar) * 1000), sampai: (p.mulai + T[z + 1] - dasar) * 1000, selesai,
+    tiap: tiap && (t => { if (t === Infinity) return; const c = t / 1000 + dasar - p.mulai + .06; let k = a; while (k < z && T[k + 1] <= c) k++; if (k !== lalu) { lalu = k; tiap(k); } })
   }));
+}
+// bunyikan penggal a sampai z, satu bagian sesudah yang lain. tiap(k): nomor penggal yang sedang dibaca
+export function bunyikanBacaan(b, a = 0, z = b.n.length - 1, { tiap, selesai } = {}) {
+  const L = b.bagian.filter(p => p.z >= a && p.a <= z && b.d.slice(Math.max(a, p.a), Math.min(z, p.z) + 1).some(Boolean));
+  const mulai = i => { const p = L[i]; bunyikanBagian(p, Math.max(a, p.a) - p.a, Math.min(z, p.z) - p.a, { tiap: tiap && (k => tiap(k + p.a)), selesai: i + 1 < L.length ? () => mulai(i + 1) : selesai }); };
+  if (L.length) mulai(0);
 }

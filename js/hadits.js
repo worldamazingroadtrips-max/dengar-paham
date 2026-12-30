@@ -109,13 +109,13 @@ export function pasangPenjelasan(id) {
 /* ---------- membaca satu hadis, dipakai juga oleh halaman Jelajahi ---------- */
 let teruskan = '';
 // h: { P: penggal, matan: penggal pertama sesudah sanad, baru: penggal yang mengawali baris baru, baca: lafaz yang dibaca bila berbeda, arti, ... }
-// o: { judul, balik, ke, atas, bawah, lalu, lanjut, alamat, suara, tombol, usai, ingat, bagi }. suara: { nama, pilih, terbaca(k), bunyikan(a, b, opsi), siapkan() }, atau null bila hadisnya belum punya bacaan
+// o: { judul, balik, ke, atas, bawah, lalu, lanjut, alamat, suara, tombol, usai, ingat, bagi }. suara: { nama, pilih, terbaca(k), diam(k): perlu ditandai tidak dibacakan, bunyikan(a, b, opsi), siapkan() }, atau null bila hadisnya belum punya bacaan
 export function layarBacaan(h, o) {
   const P = h.P, s = o.suara, panah = (ke, ikon, t) => ke ? `<a href="${ke}" aria-label="${t}">${ik(ikon)}</a>` : '';
   app.innerHTML = `<header class="panggung f-hadits"><div class="wadah"><div class="kepala">${kepala(o.judul, { balik: o.balik, ke: o.ke })}</div>
     <div class="kepala-hadis"><div>${o.atas ? `<p class="tema-hadis">${o.atas}</p>` : ''}<p class="dari-hadis">${o.bawah}</p></div><div class="panah-hadis">${panah(o.lalu, 'kembali', 'Hadis sebelumnya')}${panah(o.lanjut, 'lanjut', 'Hadis berikutnya')}</div></div></div></header>
   <main class="wadah isi baca hadis${s ? '' : ' tanpa-suara'}"><div class="ruas tampilan" role="group" aria-label="Pilihan tampilan">${TAMPILAN.filter(([k]) => s || k !== 'terus').map(([k, t]) => `<button type="button" data-aksi="tampilan" data-k="${k}">${t}</button>`).join('')}</div>
-    <div class="matan">${P.map((p, k) => { const t = `class="penggal${k < h.matan ? ' sanad' : ''}${h.baru.has(k) ? ' riwayat' : ''}"`, isi = `<span class="pk" lang="ar" dir="rtl">${kataHTML(p)}</span>${h.baca?.[k] ? `<span class="dibaca">Dibaca: <bdi lang="ar" dir="rtl">${h.baca[k]}</bdi></span>` : ''}`; return s ? `<button type="button" ${t} data-aksi="penggal" data-k="${k}">${isi}</button>` : `<div ${t}>${isi}</div>`; }).join('')}</div>
+    <div class="matan">${P.map((p, k) => { const t = `class="penggal${k < h.matan ? ' sanad' : ''}${h.baru.has(k) ? ' riwayat' : ''}"`, isi = `<span class="pk" lang="ar" dir="rtl">${kataHTML(p)}</span>${h.baca?.[k] ? `<span class="dibaca">Dibaca: <bdi lang="ar" dir="rtl">${h.baca[k]}</bdi></span>` : s?.diam?.(k) ? '<span class="dibaca">Tidak dibacakan di rekamannya</span>' : ''}`; return s ? `<button type="button" ${t} data-aksi="penggal" data-k="${k}">${isi}</button>` : `<div ${t}>${isi}</div>`; }).join('')}</div>
     <section class="terjemah-hadis terjemah"><h2 class="kecil">Terjemah</h2>${alinea(aman(h.arti))}</section>
     ${kartuRujukan(h)}${lipatPenjelasan}
     <div class="usai-bagian"><p class="kabar-bagian" aria-live="polite"></p><div class="aksi">${o.tombol}<button type="button" class="btn kedua" data-aksi="bagi">${ik('kirim', 20)}Bagikan</button></div></div>

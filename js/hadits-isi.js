@@ -50,7 +50,7 @@ export function susunHadis(x, A, B) {
   if (A) { const g = A[1].split('|'); L = letak(A[0], tanda); g.forEach((m, i) => { const j = L ? L[i] : i; if (j >= 0 && !(m === '+' && L && L[i + 1] !== j + 1)) G[j] = m; }); }
   const matan = awalMatan(W), h = { ...x, W, baru: new Set(), P: [], lama: null, baca: null, berubah: !!L };
   let N = null;
-  if (B) { let i = 0; const batas = B.n.map(n => { i += n; if (!L) return i; let k = i - 1; while (k >= 0 && L[k] < 0) k--; return k < 0 ? 0 : L[k] + 1; }); batas[batas.length - 1] = W.length; if (batas.every((z, k) => z > (batas[k - 1] || 0))) { N = batas.map((z, k) => z - (batas[k - 1] || 0)); h.lama = B.d; h.baca = B.baca; h.mulai = B.mulai; h.rek = B.rek; h.f = B.f; } }
+  if (B) { let i = 0; const batas = B.n.map(n => { i += n; if (!L) return i; let k = i - 1; while (k >= 0 && L[k] < 0) k--; return k < 0 ? 0 : L[k] + 1; }); batas[batas.length - 1] = W.length; if (batas.every((z, k) => z > (batas[k - 1] || 0))) { N = batas.map((z, k) => z - (batas[k - 1] || 0)); h.lama = B.d; h.baca = B.baca; } }
   N = N || penggalTulisan(W, matan); let i = 0;
   // kata yang artinya menyatu dengan kata berikutnya tidak dipisah oleh batas penggal
   for (let k = 0, z = 0; k < N.length; k++) { z += N[k]; const H = []; let tunda = [], a = i; if (W[i]?.[1]) h.baru.add(k); while (i < W.length && (i < z || tunda.length)) { if (!tunda.length) a = i; tunda.push(W[i][0]); const m = G[i++]; if (m === '+' && i < W.length) continue; H.push([tunda.join(' '), m === '+' ? '' : m, a]); tunda = []; } h.P.push(H); }

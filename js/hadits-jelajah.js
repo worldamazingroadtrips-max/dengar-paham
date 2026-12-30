@@ -3,7 +3,7 @@ import { app, $, $$, S, simpan, ik, esc, koma, kepala, pasangAksi, pergi, tangga
 import { KITAB, KITAB_LAIN, rujukan, singkat, sebutRujukan, teksBagikan, layarBacaan, latihLain, bisaDilatih } from './hadits.js';
 import { ambilHadis, cariHadis } from './hadits-sumber.js';
 import { siapkanArti, susunHadis } from './hadits-isi.js';
-import { REKAMAN, bacaan, siapkanBacaan, bunyikanBacaan, simpanBacaan, hapusBacaan, tersimpan, besar } from './hadits-bacaan.js';
+import { bacaan, siapkanBacaan, bunyikanBacaan, simpanBacaan, hapusBacaan, tersimpan, lengkap, besar } from './hadits-bacaan.js';
 import { ujian } from './latihan.js';
 import { TEMA, INDEKS } from '../data/hadis/indeks.js';
 import { DAFTAR } from '../data/hadis/daftar.js';
@@ -88,7 +88,7 @@ const MB = n => koma(n / 1e6, n < 1e7 ? 1 : 0), kotakSimpan = L => L.length > 1 
 const rekamanDaftar = L => L.filter(h => h.r && !ARBAIN.has(h.id)).map(h => bacaan(h.id)).filter(Boolean), isiSimpan = L => { const R = rekamanDaftar(L); return `${ribu(L.length)} hadis${R.length ? `, ${ribu(R.length)} bacaan, sekitar ${MB(R.reduce((a, b) => a + besar(b), 0) + L.length * 5e3)} MB` : ''}`; };
 function aksiSimpan(L) {
   let jalan = false; const R = rekamanDaftar(L), tombol = () => $('[data-aksi=simpanDaftar]'), ket = t => { const e = $('.ket-simpan'); if (e) e.textContent = t; };
-  tersimpan().then(async ada => { if (!tombol() || jalan) return; const kurang = R.filter(b => !ada.has(b.id)).length; if (R.length && !kurang) { tombol().textContent = 'Hapus suara'; ket('Bacaan di daftar ini tersimpan di HP.'); } });
+  tersimpan().then(async ada => { if (!tombol() || jalan) return; const kurang = R.filter(b => !lengkap(b, ada)).length; if (R.length && !kurang) { tombol().textContent = 'Hapus suara'; ket('Bacaan di daftar ini tersimpan di HP.'); } });
   return { async simpanDaftar() {
     if (jalan) { jalan = false; return; } const b = tombol(); if (b.textContent === 'Hapus suara') { for (const x of R) await hapusBacaan(x).catch(() => {}); b.textContent = 'Simpan'; return ket(isiSimpan(L)); }
     jalan = true; b.textContent = 'Berhenti'; let n = 0; const semua = L.length + R.length, maju = () => ket(`${ribu(n)} dari ${ribu(semua)} tersimpan`);
@@ -118,7 +118,7 @@ async function muatHadis(id, judul, lanjut) {
   tampil('<p class="ingat">Mengambil dari HadeethEnc.com...</p>'); pasangAksi({});
   let x; try { [x] = await ambilHadis([id]); if (!x) throw 0; } catch { if (location.hash === alamat) { tampil('<p>Hadis ini belum bisa diambil. Periksa internet, lalu coba lagi.</p><div class="aksi"><button type="button" class="btn" data-aksi="ulang">Coba lagi</button></div>'); pasangAksi({ ulang: () => muatHadis(id, judul, lanjut) }); } return; }
   const A = await siapkanArti(id); if (location.hash !== alamat) return; const B = h.r ? bacaan(id) : null, H = susunHadis(x, A, B); H.di = h.di;
-  lanjut(H, h, H.lama ? { n: B.n, bunyikan: (a, b, o) => bunyikanBacaan(B, a, b, o), siapkan: () => siapkanBacaan(B), rek: REKAMAN[B.rek], d: B.d } : null, !!A);
+  lanjut(H, h, H.lama ? { n: B.n, bunyikan: (a, b, o) => bunyikanBacaan(B, a, b, o), siapkan: () => siapkanBacaan(B), nama: B.nama, kitab: B.kitab, d: B.d, gabungan: B.bagian.length > 1 } : null, !!A);
 }
 const namaHadis = h => h.t.length ? NAMA_TEMA[h.t[0]] : 'Hadis';
 function layarLihat(id) {
@@ -127,10 +127,10 @@ function layarLihat(id) {
     const i = deret.indexOf(id), tetangga = k => i >= 0 && NO.has(deret[i + k]) ? ke(NO.get(deret[i + k])) : '', terus = i < 0 ? null : deret.slice(i + 1).map(x => NO.get(x)).find(x => x?.r && !ARBAIN.has(x.id)), r = S.hadits[id];
     layarBacaan(H, {
       judul: namaHadis(h), balik: asalDaftar, ke: i >= 0 && deret.length > 1 ? `${ribu(i + 1)} dari ${ribu(deret.length)}` : '', atas: '', bawah: sebutRujukan(h.di), alamat: `#hadis-lihat-${id}`, lalu: tetangga(-1), lanjut: tetangga(1), terus: terus && ke(terus),
-      suara: B && { pilih: `<span class="nama-pembaca">${B.rek.nama || 'Penutur asli'}<small>${B.rek.kitab}</small></span>`, nama: () => B.rek.nama || B.rek.kitab, terbaca: k => B.d[k] > 2, bunyikan: B.bunyikan, siapkan: B.siapkan },
+      suara: B && { pilih: `<span class="nama-pembaca">${B.nama || 'Penutur asli'}<small>${B.kitab}</small></span>`, nama: () => B.nama || B.kitab, terbaca: k => B.d[k] > 2, diam: k => !(B.d[k] > 2), bunyikan: B.bunyikan, siapkan: B.siapkan },
       usai() { const r = S.hadits[id] = S.hadits[id] || {}; r.d = (r.d || 0) + 1; r.t = tanggal(); simpan(); }, sesudah: ' Sekarang coba latih.',
       tombol: adaArti && bisaDilatih(H) ? `<a class="btn" href="#hadis-latih-${id}">${r?.b ? `Latih lagi, nilai terbaik ${Math.round(r.b * 100)}%` : 'Latih hadis ini'}</a>` : '', bagi: () => ['Hadis', teksBagikan(H, H.judul)],
-      ingat: `${B ? `Ketuk satu penggal untuk mendengarnya. ${B.rek.nama ? `Dibacakan ${B.rek.nama}` : 'Dibacakan penutur asli yang namanya tidak ditulis di sumbernya,'} dari kitab ${B.rek.kitab}, rekaman IslamHouse.com. Lafaz di kitab itu kadang sedikit berbeda dengan teks HadeethEnc, dan bedanya ditulis di bawah penggalnya.` : 'Hadis ini belum punya rekaman penutur asli. Matan hadis tidak dibacakan suara komputer, supaya tidak salah ucap.'} Baris yang redup adalah sanad. ${adaArti ? 'Arti per kata disusun Claude dan belum diperiksa ustadz.' : 'Arti per katanya belum bisa diambil. Periksa internet, lalu buka lagi.'}`
+      ingat: `${B ? `Ketuk satu penggal untuk mendengarnya. ${B.nama ? `Dibacakan ${B.nama}` : 'Dibacakan penutur asli yang namanya tidak ditulis di sumbernya,'} dari ${B.kitab.startsWith('Kitab') ? '' : 'kitab '}${B.kitab}, rekaman IslamHouse.com.${B.gabungan ? ' Teks hadis ini gabungan beberapa riwayat, jadi tiap bagiannya dibacakan dari riwayatnya masing-masing.' : ''} Lafaz di kitab itu kadang sedikit berbeda dengan teks HadeethEnc, dan bedanya ditulis di bawah penggalnya.` : 'Hadis ini belum punya rekaman penutur asli. Matan hadis tidak dibacakan suara komputer, supaya tidak salah ucap.'} Baris yang redup adalah sanad. ${adaArti ? 'Arti per kata disusun Claude dan belum diperiksa ustadz.' : 'Arti per katanya belum bisa diambil. Periksa internet, lalu buka lagi.'}`
     });
   });
 }
