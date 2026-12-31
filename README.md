@@ -12,7 +12,8 @@ Isinya tujuh bagian:
 4. **Kajian**: ungkapan, pertanyaan, dan jadwal di halaqah.
 5. **Kampus**: percakapan di kampus Arab Saudi, dalam fusha. Asrama, kantin, dan teman sekelas juga punya versi logat.
 6. **Saudi Arabic Basic Course**: 50 pelajaran logat Hijaz dari buku Foreign Service Institute (1975), ditulis ulang dalam bahasa Indonesia, dengan percakapan, kata baru, latihan ganti kata, penjelasan, praktik, uji, kamus, dan lampiran. Halaman **Zaman sekarang** berisi kata yang berubah sejak 1975 dan beda Jeddah dengan Riyadh.
-7. **Nahwu dasar**: tata bahasa fusha dalam 15 pelajaran pendek, dengan contoh ayat yang dibacakan qari, kekeliruan yang sering terjadi, dan latihan. Ada juga halaman angka, beda fusha dengan logat, standar dan ejaan bahasa Arab, serta ujian Hamzah. Dibuka dari Beranda, Al-Qur'an, Kajian, atau Kampus.
+7. **Nahwu Bergambar**: ilmu nahwu dari nol sampai lanjut dalam 42 pelajaran bergambar, tiga tingkat, dengan bagan kalimat, latihan mengurai, mesin i'rab, detektif i'rab, dan peta kedudukan.
+8. **Nahwu dasar**: tata bahasa fusha dalam 15 pelajaran pendek, dengan contoh ayat yang dibacakan qari, kekeliruan yang sering terjadi, dan latihan. Ada juga halaman angka, beda fusha dengan logat, standar dan ejaan bahasa Arab, serta ujian Hamzah. Dibuka dari Beranda, Al-Qur'an, Kajian, atau Kampus.
 
 Empat alat memakai bahan dari semua bagian itu:
 
@@ -60,6 +61,7 @@ Tiap bahan pihak lain ikut lisensinya sendiri. Daftarnya di [lisensi/BACA-DULU.m
 | Jarak Ulangan pintar | Rumus FSRS-6 dan angka bawaannya dari [Open Spaced Repetition](https://github.com/open-spaced-repetition), lisensi MIT |
 | Isi menu Saudi Arabic Basic Course | Buku [Saudi Arabic Basic Course: Urban Hijazi Dialect](https://archive.org/details/Fsi-SaudiArabicBasicCourse-UrbanHijaziDialect-StudentText) karya Margaret K. Omar, Foreign Service Institute, 1975. Karya pemerintah Amerika Serikat, domain publik. Diringkas, diterjemahkan, dan ditambah latihan |
 | Pemakaian zaman sekarang | Penelitian tentang logat Saudi tahun 2009 sampai 2026, Kementerian Pendidikan Saudi, dan Saudipedia. Daftarnya ada di halaman Zaman sekarang |
+| Isi Nahwu Bergambar | Urutan bab dan sebagian rumus hafalan dari *Ilmu Nahwu untuk Pemula*, Abu Razin dan Ummu Razin, Pustaka BISA, 2015 (boleh diperbanyak untuk tujuan nonkomersial). Penjelasan, contoh, bagan, dan materi lanjutnya ditulis baru. Keadaan kata di ayat dicocokkan dengan [Quranic Arabic Corpus](https://corpus.quran.com/) 0.4. Datanya di `data/irab/`. |
 | Isi Nahwu dasar | Nahwu fusha klasik yang diajarkan di semua negara Arab, diringkas. Sumber tentang lembaga bahasa dan ejaan ada di halaman Adakah standar resmi? |
 | Naskah 12 percakapan (taksi, pasar, bank, bandara, dan lainnya) | Saudi Arabic Basic Course, Urban Hijazi Dialect (Foreign Service Institute, 1975), domain publik |
 | Suara percakapan, kampus, ungkapan kajian, Nahwu dasar, dan Saudi Arabic Basic Course | Suara buatan komputer, dibuat dengan [Supertonic 3](https://github.com/supertone-inc/supertonic) dari Supertone. Tidak dipakai untuk ayat atau hadis, dan tidak meniru siapa pun. Keterangannya di `suara/KETERANGAN.txt` |

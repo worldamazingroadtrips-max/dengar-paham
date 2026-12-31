@@ -63,6 +63,7 @@ export function ujian(o) {
     else if (q.jenis === 'pasangan') { putar('Dengar lagi'); $('.pentas').innerHTML = ombak(26, ke + 3); $('.isi').innerHTML = `<h2>Mana yang Anda dengar?</h2><p>${q.ket}</p>${pilihan(q.acak.map(x => `${ar(x[0])}<small>${x[1]}, ${x[2]}</small>`), 'opsi-arab')}`; suara(); }
     else if (q.jenis === 'pilih') { berhenti(); putar(''); $('.pentas').innerHTML = q.arti ? giliran('Bahasa Arabnya', q.arti) : `<p class="giliran">${q.tanya}</p>`; $('.isi').innerHTML = `<h2${q.arti ? '' : ' class="tersembunyi"'}>${q.arti ? q.perintah || 'Kalimat mana yang tepat?' : 'Pilih jawabannya'}</h2>${opsiArab()}`; }
     else if (q.jenis === 'isi') { berhenti(); putar(''); $('.pentas').innerHTML = giliran('Lengkapi kalimatnya', q.arti) + `<p class="besar rumpang" lang="ar" dir="rtl">${q.isi[0]} <i></i> ${q.isi[1]}</p>`; $('.isi').innerHTML = `<h2>Kata mana yang tepat?</h2>${opsiArab()}`; }
+    else if (q.jenis === 'ketuk') { q.acak = q.opsi; putar('Dengar lagi'); $('.pentas').innerHTML = giliran('Ketuk katanya', q.tanya); $('.isi').innerHTML = `<h2>${q.maksud}</h2><div class="opsi ketuk" dir="rtl">${q.opsi.map((x, i) => `<button type="button" data-aksi="jawab" data-x="${i}"><span class="ar-biasa" lang="ar">${x}</span></button>`).join('')}</div><div class="balasan" aria-live="polite"></div>`; suara(); }
     else if (q.ar) { putar('Dengar lagi'); $('.pentas').innerHTML = besar(q.ar, false); $('.isi').innerHTML = `<h2>${q.tanya}</h2>${pilihan(q.acak.map(x => `<span>${x}</span>`))}`; suara(); }
     else { berhenti(); putar(''); $('.pentas').innerHTML = `<p class="giliran">${q.tanya}</p>`; $('.isi').innerHTML = `<h2 class="tersembunyi">Pilih jawabannya</h2>${pilihan(q.acak.map(x => `<span>${x}</span>`))}`; }
   }
@@ -72,7 +73,7 @@ export function ujian(o) {
   }
   const lanjut = () => `<button type="button" class="btn lebar" data-aksi="lanjut">${ke + 1 < soal.length ? 'Lanjut' : 'Lihat hasil'}</button>`;
   function selesai(tepat) {
-    if (beres) return; beres = true; if (tepat) betul++;
+    if (beres) return; beres = true; if (tepat) betul++; o.tiap?.(q, tepat);
     if (q.ar) { putar('Dengar lagi'); $('.pentas').innerHTML = `${besar(q.ar, true)}<p class="latin">${q.latin}</p>`; }
     const arti = q.arti || (tepat || q.sebab ? '' : `Jawabannya: ${q.benar}`);
     $('.balasan').innerHTML = `<p class="umpan ${tepat ? 'ya' : 'tidak'}">${tepat ? pujian() : 'Belum tepat.'} ${arti ? `<span>${arti}</span>` : ''}${q.sebab ? `<span class="sebab">${q.sebab}</span>` : ''}</p>${lanjut()}`;
@@ -83,7 +84,7 @@ export function ujian(o) {
     app.innerHTML = layarUsai({ fokus, judul, balik, pohon, ...u }); if (u.gambar) $('.usai .kepala').insertAdjacentHTML('afterend', u.gambar); pasangAksi({ lagi }); scrollTo(0, 0);
   }
   pasangAksi({ laju: gantiLaju, putar() { sedangMain() ? berhenti() : suara(); },
-    jawab(el) { if (beres) return; const x = +el.dataset.x, tepat = q.acak[x] === q.benar; tandaiOpsi(q.acak.indexOf(q.benar), x); selesai(tepat); },
+    jawab(el) { if (beres) return; const x = +el.dataset.x, tepat = q.jenis === 'ketuk' ? x === q.letak : q.acak[x] === q.benar; tandaiOpsi(q.jenis === 'ketuk' ? q.letak : q.acak.indexOf(q.benar), x); selesai(tepat); },
     ambil(el) { if (beres) return; const i = q.keping.findIndex((_, j) => !susun[j]); susun[i] = kartu[el.dataset.i]; gambarSusun(); if (susun.filter(Boolean).length < q.keping.length) return;
       if (susun.every((k, j) => k.a === q.keping[j].a)) { $('.isi .kartu-kata').remove(); $$('.isi>h2,.isi>p').forEach(e => e.remove()); selesai(!salah); } else { salah = true; $$('.susunan button').forEach((b, j) => b.classList.toggle('salah', susun[j].a !== q.keping[j].a)); $('.balasan').innerHTML = `<p class="umpan tidak">Urutannya belum tepat.<span>Ketuk kata yang bertanda untuk mengembalikannya.</span></p><button type="button" class="btn kedua" data-aksi="menyerah">Lihat jawabannya</button>`; } },
     lepas(el) { if (beres) return; delete susun[el.dataset.i]; gambarSusun(); }, menyerah() { $('.isi .kartu-kata').remove(); $$('.isi>h2,.isi>p').forEach(e => e.remove()); selesai(false); },
