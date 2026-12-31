@@ -16,12 +16,13 @@ import { bunyiLulus } from './bunyi.js';
 import { berikutnya, sisa, jamDi } from './langit.js';
 import { VERSI } from './tentang.js';
 import { kalenderKini, nomorIni, tulisH } from './kalender.js';
+import { NAMA_RADIO, kartuRadio } from './radio.js';
 import { adaUmmAlQura } from './hisab.js';
 
 // kunci, alamat, tulisan, gambar, warna, tempatnya: hp (hanya bilah bawah), lebar (hanya tablet ke atas), kosong (dua-duanya)
 const MENU = [
   ['beranda', 'Beranda', 'beranda', 'beranda', ''], ['quran', 'Al-Qur\'an', 'quran', 'quran', ''], ['hadits', 'Al-Hadits', 'hadits', 'hadits', ''],
-  ['doa', "Do'a", 'doa', 'doa', 'lebar'], ['utilitas', 'Utilitas', 'utilitas', 'utilitas', 'lebar'],
+  ['doa', "Do'a", 'doa', 'doa', 'lebar'], ['utilitas', 'Utilitas', 'utilitas', 'utilitas', 'lebar'], ['radio', '<i class="panjang">Radio Online</i><i class="singkat">Radio</i>', 'radio', 'radio', 'lebar'],
   ['belajar', 'Belajar', 'belajar', 'belajar', 'hp'],
   ['percakapan', 'Percakapan', 'percakapan', 'percakapan', 'lebar'], ['kajian', 'Kajian', 'kajian', 'kajian', 'lebar'], ['kampus', 'Kampus', 'kampus', 'kampus', 'lebar'],
   ['kursus', '<i class="panjang">Saudi Arabic Basic Course</i><i class="singkat">Saudi Course</i>', 'kursus', 'kursus', 'lebar'], ['irab', 'Nahwu', 'nahwu', 'nahwu', 'lebar'], ['sharaf', 'Sharaf', 'sharaf', 'sharaf', 'lebar'],
@@ -59,6 +60,7 @@ export function layarBelajar() {
 export function layarLainnya() {
   app.innerHTML = `${kepalaFokus('percakapan', 'Lainnya', 'Kiblat, kalender, target, pengaturan, dan sumber.')}
   <main class="wadah tumpuk"><section><h2>Utilitas</h2><ul class="deret-petak">
+    ${petak({ ke: '#radio', g: 'radio', f: 'radio', nama: NAMA_RADIO, ket: kartuRadio().nama })}
     ${petak({ ke: '#kiblat', g: 'kiblat-u', f: 'utilitas', nama: 'Arah Kiblat', ket: 'Kompas, matahari, dan peta' })}
     ${petak({ ke: '#kalender', g: 'kalender-u', f: 'kajian', nama: 'Kalender Hijriah', ket: adaUmmAlQura ? `Hari ini ${tulisH(kalenderKini().hijri(nomorIni()))}` : 'Hari puasa dan hari penting' })}
     ${petak({ ke: '#masjid', g: 'masjid-u', f: 'percakapan', nama: 'Masjid Terdekat', ket: 'Jarak, arah, dan rutenya' })}

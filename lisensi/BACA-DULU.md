@@ -18,6 +18,7 @@ Aplikasi ini memuat bahan dari banyak pihak. Tiap bahan tetap milik pemegang hak
 | `js/adhan.js` | Penghitung waktu salat | Batoul Apps | MIT, `adhan-MIT.txt` | Tidak |
 | `js/magnet.js` | World Magnetic Model 2025, lewat magvar 2.2.0 | NOAA dan BGS (data umum), Darren Yeates (kode) | MIT, `magvar-MIT.txt` | Ya, diringkas |
 | `js/leaflet.js`, `leaflet.css` | Leaflet 1.9.4 | Volodymyr Agafonkin, CloudMade | BSD-2-Clause, `leaflet-BSD-2.txt` | Hanya aturan bergambar di CSS yang dibuang |
+| `pustaka/hls.light.min.mjs` | hls.js 1.7.5 | Dailymotion dan penyumbang | Apache-2.0, `hls-Apache-2.0.txt` | Tidak, hanya baris penunjuk peta kode yang dibuang |
 | `js/ingat.js` | Rumus FSRS-6 | Open Spaced Repetition | MIT, `fsrs-MIT.txt` | Ditulis ulang |
 | `fonts/` | El Messiri, Readex Pro, Amiri Quran, Noto Naskh Arabic | Pembuat masing-masing | SIL Open Font License 1.1, teksnya di `fonts/` | Ya, dikecilkan. Nama terlarangnya hanya "RevReading Lexend", dan tidak dipakai |
 | `data/kursus/` | Saudi Arabic Basic Course, 1975 | Margaret K. Omar, Foreign Service Institute | Karya pemerintah Amerika Serikat, domain publik di sana | Ya, diringkas, diterjemahkan, ditambah |

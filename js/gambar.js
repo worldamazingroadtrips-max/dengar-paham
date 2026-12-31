@@ -21,6 +21,7 @@ const LUKIS = {
   nahwu: grs('M8 19.5c0 8.7 6 12 16 12s16-3.3 16-12', W, 5.6) + bul(24, 40.5, 3.4, G) + grs('M19 12.5l11-5.5', G, 4.2),
   sharaf: kot(4.5, 7, 11, 11, 3) + kot(18.5, 4, 11, 11, 3, G) + kot(32.5, 7, 11, 11, 3) + grs('M10 21v3.5M24 18v6.5M38 21v3.5', G, 2.8) + isi('M4 27.500h40v8.500a7 7 0 0 1-7 7H11a7 7 0 0 1-7-7z') + kot(8.5, 31, 8.5, 7.5, 2, D) + kot(19.8, 31, 8.5, 7.5, 2, D) + kot(31, 31, 8.5, 7.5, 2, D),
   // Modul Do'a: tangan menengadah, dan satu gambar untuk tiap keadaan
+  radio: grs('M15 15 36 5.500', W, 2.800) + bul(37, 5, 2.400, G) + kot(5, 14.500, 38, 27, 6.500) + bul(16.500, 28, 7.800, D) + bul(16.500, 28, 3.600, G) + kot(27.500, 19.500, 12, 6.500, 2, G) + grs('M33 19.500v6.500', D, 2) + bul(30.500, 33.500, 2.500, D) + bul(37, 33.500, 2.500, D) + kot(10, 41, 5, 3.500, 1.500, P) + kot(33, 41, 5, 3.500, 1.500, P),
   // modul Utilitas
   utilitas: bul(24, 24, 20.500) + grs('M24 7.500v3M24 37.500v3M7.500 24h3M37.500 24h3', D, 2.8) + isi('M34.500 13.500 28 28l-14.500 6.500L20 20z', P) + isi('M34.500 13.500 28 28l-8-8z', G) + bul(24, 24, 2.600, D),
   'kalender-u': kot(5, 9, 38, 34, 7) + isi('M12 9h24a7 7 0 0 1 7 7v4H5v-4a7 7 0 0 1 7-7z', G) + kot(12.500, 4, 4.600, 10, 2.300, P) + kot(30.900, 4, 4.600, 10, 2.300, P) + isi('M29.500 35.500A9 9 0 1 1 25 22.300a7.300 7.300 0 0 0 4.500 13.200z', D) + bintang(32.500, 28, 3.600),
@@ -116,5 +117,5 @@ export const gambar = (n, f = '', kelas = '') => `<span class="bingkai ${f ? `f-
 
 // gambar besar yang samar di panggung latihan, dipasang sekali sebagai variabel gaya
 const lepas = t => t.replace(/var\(--[a-z0-9]+,?([^)]*)\)/g, '#17323C');
-for (const n of ['quran', 'hadits', 'percakapan', 'kajian', 'kampus', 'kursus', 'nahwu', 'sharaf', 'doa', 'utilitas'])
+for (const n of ['quran', 'hadits', 'percakapan', 'kajian', 'kampus', 'kursus', 'nahwu', 'sharaf', 'doa', 'utilitas', 'radio'])
   document.documentElement.style.setProperty(`--hias-${n}`, `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">${lepas(LUKIS[n])}</svg>`)}")`);

@@ -127,7 +127,7 @@ export const sedangMain = () => cekWaktu !== null || bicara !== null || $('.puta
 
 // opsi: { dari, sampai, laju, tiap, selesai, gagal, wajib }, atau fungsi yang dipanggil sesudah rekamannya siap dengan panjang rekaman itu
 // tombol putar dan jeda di layar kunci, earbud, dan papan ketik bermedia
-let hpSiap = false;
+let hpSiap = false; export const lepasHp = () => { hpSiap = false; }, suaraLain = () => dispatchEvent(new Event('suara-lain')); // radio berhenti bila ada suara lain
 function kendaliHp() {
   const m = navigator.mediaSession; if (!m || !window.MediaMetadata) return;
   try {
@@ -139,7 +139,7 @@ function kendaliHp() {
   } catch {}
 }
 export async function mainkan(janjiUrl, opsi = {}) {
-  berhenti(); galat('');
+  berhenti(); suaraLain(); galat('');
   const s = sesi, nanti = typeof opsi === 'function'; let o = nanti ? {} : opsi; tandai('muat');
   try {
     const u = await janjiUrl; if (s !== sesi) return;
@@ -242,7 +242,7 @@ let suaraArab = null;
 const cariSuara = () => { const v = window.speechSynthesis?.getVoices() || []; suaraArab = v.find(x => /^ar[-_]SA/i.test(x.lang)) || v.find(x => /^ar/i.test(x.lang)) || null; };
 if (window.speechSynthesis) { cariSuara(); speechSynthesis.addEventListener?.('voiceschanged', cariSuara); }
 function suaraHP(teks, selesai) {
-  if (!window.speechSynthesis) return false; cariSuara(); if (!suaraArab) return false;
+ suaraLain();  if (!window.speechSynthesis) return false; cariSuara(); if (!suaraArab) return false;
   berhenti(); galat('');
   const s = sesi, u = new SpeechSynthesisUtterance(teks.replace(/\.\.\./g, ' ').replace(/[«»]/g, ''));
   u.lang = suaraArab.lang; u.voice = suaraArab; u.rate = .85 * S.set.laju; bicara = u;
@@ -260,7 +260,7 @@ export const adaMikrofon = () => !!Pengenal;
 let rekam = null;
 export function stopMikrofon() { if (rekam) { const r = rekam; rekam = null; try { r.abort(); } catch {} } }
 export function dengarkan({ sementara, selesai, gagal }) {
-  berhenti(); stopMikrofon();
+  berhenti(); suaraLain(); stopMikrofon();
   const r = rekam = new Pengenal(); let ada = false;
   r.lang = 'ar-SA'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
   r.onresult = e => {

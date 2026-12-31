@@ -62,6 +62,7 @@ const bawaan = () => ({
   hadits: {},                           // Al-Hadits, per nomor hadis: nilai latihan terbaik (b) dan berapa kali selesai didengar (d)
   katahadits: {},                       // kata dari hadis, kunci "nomor hadis:nomor kata": catatan ulangan pintar
   doa: {},                              // Do'a: u catatan hafalan per doa, z dzikir hari ini
+  radio: {},                            // Radio Online: favorit, radio terakhir, volume, hemat kuota, dan kbps yang pernah terukur
   utilitas: {},                         // Utilitas: acuan dan koreksi kalender, jarak cari masjid, ketinggian terakhir
   sharaf: {},                           // Sharaf Bergambar: sama seperti irab
   irab: {},                             // Nahwu Bergambar: nilai terbaik per pelajaran, dan jumlah salah per pelajaran

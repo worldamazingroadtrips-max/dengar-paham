@@ -1,6 +1,13 @@
 // Sejarah versi. Baris paling atas adalah versi berkas-berkas ini, dan isinya sama dengan versi.json.
 // Aplikasi yang sudah terpasang membaca versi.json untuk mengetahui ada versi baru, jadi setiap perubahan perlu nomor baru di sini.
 export const RIWAYAT = [
+  { v: '11.1', t: '2026-12-31', nama: 'Radio Online', isi: [
+    'Modul baru: 20 radio sunnah dari Indonesia, Arab Saudi, Qatar, Uni Emirat, dan Kuwait dalam satu daftar. Ketuk satu baris untuk langsung pindah radio.',
+    'Kecepatan dalam kbps, format, dan mutu suaranya dibaca langsung dari siaran yang sedang diputar.',
+    'Siaran MP3 mulai berbunyi lebih cepat, dan menyambung lagi sendiri bila internetnya terputus sebentar.',
+    'Nama kajian yang sedang tayang tampil untuk radio yang mengirimkannya.',
+    'Favorit, pengatur waktu tidur, volume, hemat kuota untuk Radio Rodja, dan tombol di layar kunci.',
+    'Radio tetap berbunyi saat Anda membuka halaman lain, dan berhenti sendiri bila Anda memutar ayat, hadis, atau video.'] },
   { v: '11.0', t: '2026-12-31', nama: 'Utilitas', isi: [
     'Modul baru berisi lima alat: Arah Kiblat, Kalender Hijriah, Masjid Terdekat, Masjidil Haram Live, dan Masjid Nabawi Live.',
     'Kalender Hijriah memakai Umm al-Qura, kalender resmi Arab Saudi. Tanggal puasa sunnah, puasa wajib, dan hari yang tidak boleh dipuasai diberi tanda beserta dalilnya.',

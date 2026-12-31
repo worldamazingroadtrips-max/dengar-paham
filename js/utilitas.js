@@ -8,6 +8,7 @@ import { kalender, kiblat, mataAngin, adaUmmAlQura, tandaHari, nomorDi, dariNomo
 import { layarKalender, kalenderKini, nomorIni, puasaBerikut, dekatHari, masehi, bulanLangit, sesudahMagrib, mendatangRingkas } from './kalender.js';
 import { layarKiblat, detakKiblat, kabah } from './kiblat.js';
 import { layarMasjid, detakMasjid } from './masjid.js';
+import { NAMA_RADIO, kartuRadio } from './radio.js';
 import { BULAN_H } from '../data/kalender.js';
 
 const F = 'utilitas'; export const NAMA_UTILITAS = 'Utilitas';
@@ -61,6 +62,7 @@ export function layarUtilitas(a) {
     <li><a href="#kiblat" class="f-utilitas ubin-kib">${jarumKecil(q ?? 295)}<span class="nama"><b>Arah Kiblat</b><small>${q === null ? 'Kompas, matahari, dan peta' : `${koma(q, 1)}°, ${mataAngin(q)}`}</small></span></a></li>
     <li><a href="#kalender" class="f-kajian ubin-kal"><span class="lembar-kal" aria-hidden="true"><i>${x ? BULAN_H[x.h.m - 1] : 'Hijriah'}</i><b>${x ? x.h.d : '1'}</b></span><span class="nama"><b>Kalender Hijriah</b><small>${d ? `${d.nama}, ${dekatHari(d.n - (x?.n || 0))}` : 'Hari puasa dan hari penting'}</small></span></a></li>
     <li><a href="#masjid" class="f-percakapan ubin-mas">${gambar('masjid-u', '', 'besar-u')}<span class="nama"><b>Masjid Terdekat</b><small>${b ? `${b.nama} ${sisa(b.waktu - Date.now()).teks} lagi` : 'Jarak, arah, dan rutenya'}</small></span></a></li>
+    <li class="penuh-u"><a href="#radio" class="f-radio ubin-rad">${gambar('radio', '', 'besar-u')}<span class="nama"><b>${NAMA_RADIO}</b><small>${kartuRadio().nama}. ${kartuRadio().ket}</small></span></a></li>
     ${['makkah', 'madinah'].map(k => { const c = KOTA[k], s = k === 'makkah' ? M : N; return `<li class="lebar-u"><a href="#siaran-${k}" class="f-${c.f} ubin-sir">${layarKota(k)}<span class="nama"><b><span class="titik-live" aria-hidden="true"></span>${c.nama}</b><small>${jamDi(Date.now(), SAUDI)} di ${c.kota}. ${s.nama} pukul ${jamDi(s.waktu, SAUDI)}</small></span></a></li>`; }).join('')}</ul>
     <p class="ingat">Tanggal memakai kalender Umm al-Qura, Arab Saudi. Kiblat dan kalender tetap berjalan tanpa internet. Masjid, peta, dan siaran memerlukan internet.</p></main>`;
   pasangAksi({});
@@ -68,7 +70,7 @@ export function layarUtilitas(a) {
 export function kartuUtilitas() { // ringkasan di Beranda
   const x = hariIni(), l = S.lok, q = l ? kiblat(l.lat, l.lon) : null;
   return `<section class="utilitas-ber f-${F}"><a class="hari-u" href="#kalender">${x ? bulanLangit(x.h.d, 62) : gambar('kalender-u')}<span class="nama"><small>${x?.m ? 'Malam ini' : 'Hari ini'}</small><b>${x ? `${x.h.d} ${BULAN_H[x.h.m - 1]} ${x.h.y}` : 'Kalender Hijriah'}</b><small>${x?.p ? `${x.p.nama} ${dekatHari(x.p.n - x.n)}` : 'Hari puasa dan hari penting'}</small></span>${ik('lanjut', 22)}</a>
-    <ul>${[['#kiblat', 'kiblat-u', F, 'Kiblat', q === null ? '' : `${Math.round(q)}°`], ['#masjid', 'masjid-u', 'percakapan', 'Masjid', ''], ['#siaran-makkah', 'makkah-u', 'doa', 'Makkah', ''], ['#siaran-madinah', 'madinah-u', 'quran', 'Madinah', '']].map(([ke, g, f, t, k]) => `<li><a href="${ke}">${gambar(g, f)}<span>${t}${k ? ` ${k}` : ''}</span></a></li>`).join('')}</ul></section>`;
+    <ul>${[['#kiblat', 'kiblat-u', F, 'Kiblat', q === null ? '' : `${Math.round(q)}°`], ['#masjid', 'masjid-u', 'percakapan', 'Masjid', ''], ['#radio', 'radio', 'radio', 'Radio', ''], ['#siaran-makkah', 'makkah-u', 'doa', 'Makkah', ''], ['#siaran-madinah', 'madinah-u', 'quran', 'Madinah', '']].map(([ke, g, f, t, k]) => `<li><a href="${ke}">${gambar(g, f)}<span>${t}${k ? ` ${k}` : ''}</span></a></li>`).join('')}</ul></section>`;
 }
 export const layarAlat = { utilitas: layarUtilitas, kalender: layarKalender, kiblat: layarKiblat, masjid: layarMasjid, siaran: layarSiaran };
 let menit = 0, hari = 0;

@@ -242,6 +242,7 @@ export function layarSalat() {
   pasangAksi({ video: bukaVideo });
 }
 export function bukaVideo(el) {
+  dispatchEvent(new Event('suara-lain'));
   const f = document.createElement('iframe'); f.className = 'video'; f.src = 'https://www.youtube-nocookie.com/embed/' + el.dataset.src + (el.dataset.src.includes('?') ? '&' : '?') + 'autoplay=1';
   f.title = 'Pemutar video YouTube'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allowFullscreen = true; el.replaceWith(f);
 }
