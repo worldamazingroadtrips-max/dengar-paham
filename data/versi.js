@@ -1,6 +1,7 @@
 // Sejarah versi. Baris paling atas adalah versi berkas-berkas ini, dan isinya sama dengan versi.json.
 // Aplikasi yang sudah terpasang membaca versi.json untuk mengetahui ada versi baru, jadi setiap perubahan perlu nomor baru di sini.
 export const RIWAYAT = [
+  { v: '12.0.6', t: '2026-12-31', nama: 'Catatan pelajaran lebih ringkas', isi: ['Tahun terbit buku tidak lagi disebut di catatan pelajaran 8, 11, 28, 36, dan percakapan Restoran. Penanda untuk aturan dan berita lama di pelajaran 31, 46, 48, dan 49 tetap ada.'] },
   { v: '12.0.5', t: '2026-12-31', nama: 'Tabel kata tahun 1975 dihapus', isi: ['Halaman Zaman sekarang langsung berisi kata yang dipakai sekarang dan beda Jeddah dengan Riyadh. Catatan kata lama tetap ada di pelajaran yang membahasnya.'] },
   { v: '12.0.4', t: '2026-12-31', nama: 'Tabel asal doa lebih ringkas', isi: ['Baris Terjemah di halaman doa hanya tampil bila terjemahnya dari HadeethEnc.com atau Kementerian Agama RI. Keterangan untuk doa lainnya ada di Sumber dan izin.'] },
   { v: '12.0.3', t: '2026-12-31', nama: 'Halaman belajar lebih bersih', isi: ['Catatan asal bahan di bawah halaman belajar dihapus. Semuanya sekarang berkumpul di Sumber dan izin, dan di Ketentuan dan privasi.'] },

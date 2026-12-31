@@ -229,7 +229,7 @@ D|حَاضِر، دَحِين نِرْسِل لَك الفَنِّي.|ḥaadhir,
   },
   {
     id: 'restoran', bulan: 2, nama: 'Restoran', bisa: 'memesan makanan, membayar di kasir, dan bicara dengan pelayan',
-    catatan: 'Kasir hampir selalu bertanya: maḥalli walla safari? (makan di sini atau dibawa?). Naskah dialog kursusnya dari tahun 1975. Untuk memesan, sekarang lebih wajar abgha athlub daripada aḥubb athlub.',
+    catatan: 'Kasir hampir selalu bertanya: maḥalli walla safari? (makan di sini atau dibawa?). Untuk memesan, sekarang lebih wajar abgha athlub daripada aḥubb athlub.',
     dialog: [
       kursusFsi('restoran-asli', 'Memesan makan siang', 'Pelayan datang ke meja Anda.', { D: 'Pelayan' }, `
 D|إِيش طَلَبَاتَكُم؟|eesy thalabaatakum?|Mau pesan apa?
