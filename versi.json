@@ -1,4 +1,5 @@
 [
+{"v": "12.0.4", "t": "2026-12-31", "nama": "Tabel asal doa lebih ringkas", "isi": ["Baris Terjemah di halaman doa hanya tampil bila terjemahnya dari HadeethEnc.com atau Kementerian Agama RI. Keterangan untuk doa lainnya ada di Sumber dan izin."]},
 {"v": "12.0.3", "t": "2026-12-31", "nama": "Halaman belajar lebih bersih", "isi": ["Catatan asal bahan di bawah halaman belajar dihapus. Semuanya sekarang berkumpul di Sumber dan izin, dan di Ketentuan dan privasi."]},
 {"v": "12.0.2", "t": "2026-12-31", "nama": "Halaman Tentang lebih ringkas", "isi": ["Satu catatan di halaman Tentang dihapus. Keterangannya tetap ada di Ketentuan dan privasi, dan di Sumber dan izin."]},
 {"v": "12.0.1", "t": "2026-12-31", "nama": "Halaman kursus lebih ringkas", "isi": ["Catatan panjang di bawah halaman Saudi Arabic Basic Course dihapus. Keterangan bukunya tetap ada di Sumber dan izin."]},

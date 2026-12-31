@@ -60,7 +60,7 @@ const kendali = (teks, kelas = '') => `<div class="kendali ${kelas}"><button typ
 const namaPembaca = d => d.q ? qariId(S.set.qari).pendek : adaSuara(d) ? pembaca(d).map(x => x.split(',')[0]).filter((x, i, a) => a.indexOf(x) === i).join(' dan ') : '';
 const sebutJumlah = n => n > 1 ? `Dibaca ${n} kali` : '';
 function kartuSumber(d) {
-  const L = [d.dariQuran || d.q ? ['Ayat', `<a class="tautan" href="#ayat-${d.q[0]}-${d.q[1] || 1}">${KUTIP(d)}</a>`] : '', d.p ? ['Doa', d.p] : '', d.r?.length ? ['Hadis', d.r.join(', ')] : '', d.g ? ['Derajat', d.g] : '', d.h ? ['Teks lengkap', `<a class="tautan" href="#hadis-lihat-${d.h}">Buka hadisnya</a>`] : '', ['Terjemah', d.q ? 'Kementerian Agama RI, seluruh ayatnya' : d.a ? 'HadeethEnc.com' : 'Disusun Claude, belum diperiksa ustadz'], ['Suara', d.q ? qariId(S.set.qari).nama : adaSuara(d) ? `${pembaca(d).join('; ')}. Diputar dari IslamHouse.com` : 'Belum ada rekaman']].filter(Boolean);
+  const L = [d.dariQuran || d.q ? ['Ayat', `<a class="tautan" href="#ayat-${d.q[0]}-${d.q[1] || 1}">${KUTIP(d)}</a>`] : '', d.p ? ['Doa', d.p] : '', d.r?.length ? ['Hadis', d.r.join(', ')] : '', d.g ? ['Derajat', d.g] : '', d.h ? ['Teks lengkap', `<a class="tautan" href="#hadis-lihat-${d.h}">Buka hadisnya</a>`] : '', d.q ? ['Terjemah', 'Kementerian Agama RI, seluruh ayatnya'] : d.a ? ['Terjemah', 'HadeethEnc.com'] : '', ['Suara', d.q ? qariId(S.set.qari).nama : adaSuara(d) ? `${pembaca(d).join('; ')}. Diputar dari IslamHouse.com` : 'Belum ada rekaman']].filter(Boolean);
   return `<section class="sumber-d"><h2>Dari mana doa ini</h2><dl>${L.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>`;
 }
 
