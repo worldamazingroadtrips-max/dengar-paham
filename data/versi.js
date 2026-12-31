@@ -1,6 +1,7 @@
 // Sejarah versi. Baris paling atas adalah versi berkas-berkas ini, dan isinya sama dengan versi.json.
 // Aplikasi yang sudah terpasang membaca versi.json untuk mengetahui ada versi baru, jadi setiap perubahan perlu nomor baru di sini.
 export const RIWAYAT = [
+  { v: '10.0.1', t: '2026-12-31', nama: 'Tombol simpan dzikir terlihat', isi: ['Di layar laptop, tulisan "Tanpa internet" dan tombol Simpan di dzikir pagi dan petang tidak lagi tertutup bilah tombol hitung.', 'Matahari dan masjid di gambar langitnya tidak lagi terpotong di tepi layar.'] },
   { v: '10.0', t: '2026-12-31', nama: "Do'a dan Dzikir", isi: [
     "Modul baru: 57 doa di dalam Al-Qur'an, 114 doa dari hadis sahih dan hasan, serta dzikir pagi dan petang.",
     'Setiap doa ditulis besar per kata dengan artinya, ayat atau nomor hadisnya, dan derajatnya.',
