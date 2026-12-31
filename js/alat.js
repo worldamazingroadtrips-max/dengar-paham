@@ -62,6 +62,7 @@ const bawaan = () => ({
   hadits: {},                           // Al-Hadits, per nomor hadis: nilai latihan terbaik (b) dan berapa kali selesai didengar (d)
   katahadits: {},                       // kata dari hadis, kunci "nomor hadis:nomor kata": catatan ulangan pintar
   doa: {},                              // Do'a: u catatan hafalan per doa, z dzikir hari ini
+  utilitas: {},                         // Utilitas: acuan dan koreksi kalender, jarak cari masjid, ketinggian terakhir
   sharaf: {},                           // Sharaf Bergambar: sama seperti irab
   irab: {},                             // Nahwu Bergambar: nilai terbaik per pelajaran, dan jumlah salah per pelajaran
   nahwu: {},                            // Nahwu dasar, per nomor pelajaran: nilai latihan terbaik
@@ -111,7 +112,7 @@ export function pulihkan(teks) {
   for (const k in awal) if (j.isi[k] && typeof j.isi[k] !== typeof (awal[k] ?? {})) return false;
   S = rapikanIsi(jinak(j.isi)); Object.assign(S, { lok, cuaca }); Object.assign(S.set, { simpan: simpanan, simpanSurat, simpanHadis, simpanKapan }); simpan(); return true;
 }
-export function hapusSemua() { const { set, lok, cuaca } = S; S = bawaan(); Object.assign(S, { set, lok, cuaca }); simpan(); try { localStorage.removeItem(LAMA); } catch {} }
+export function hapusSemua() { const { set, lok, cuaca } = S; S = bawaan(); Object.assign(S, { set, lok, cuaca }); simpan(); try { localStorage.removeItem(LAMA); localStorage.removeItem('dengar-paham-masjid'); } catch {} }
 
 /* ---------- waktu latihan dan kebun kurma ---------- */
 export const hariKe = d => S.hari[d] || {};

@@ -15,11 +15,13 @@ import { ulanganHariIni } from './ulangan.js';
 import { bunyiLulus } from './bunyi.js';
 import { berikutnya, sisa, jamDi } from './langit.js';
 import { VERSI } from './tentang.js';
+import { kalenderKini, nomorIni, tulisH } from './kalender.js';
+import { adaUmmAlQura } from './hisab.js';
 
 // kunci, alamat, tulisan, gambar, warna, tempatnya: hp (hanya bilah bawah), lebar (hanya tablet ke atas), kosong (dua-duanya)
 const MENU = [
   ['beranda', 'Beranda', 'beranda', 'beranda', ''], ['quran', 'Al-Qur\'an', 'quran', 'quran', ''], ['hadits', 'Al-Hadits', 'hadits', 'hadits', ''],
-  ['doa', "Do'a", 'doa', 'doa', 'lebar'],
+  ['doa', "Do'a", 'doa', 'doa', 'lebar'], ['utilitas', 'Utilitas', 'utilitas', 'utilitas', 'lebar'],
   ['belajar', 'Belajar', 'belajar', 'belajar', 'hp'],
   ['percakapan', 'Percakapan', 'percakapan', 'percakapan', 'lebar'], ['kajian', 'Kajian', 'kajian', 'kajian', 'lebar'], ['kampus', 'Kampus', 'kampus', 'kampus', 'lebar'],
   ['kursus', '<i class="panjang">Saudi Arabic Basic Course</i><i class="singkat">Saudi Course</i>', 'kursus', 'kursus', 'lebar'], ['irab', 'Nahwu', 'nahwu', 'nahwu', 'lebar'], ['sharaf', 'Sharaf', 'sharaf', 'sharaf', 'lebar'],
@@ -55,8 +57,14 @@ export function layarBelajar() {
   pasangAksi({});
 }
 export function layarLainnya() {
-  app.innerHTML = `${kepalaFokus('percakapan', 'Lainnya', 'Target, waktu salat, pengaturan, dan sumber.')}
-  <main class="wadah tumpuk"><section><h2>Rencana Anda</h2><ul class="deret-petak">
+  app.innerHTML = `${kepalaFokus('percakapan', 'Lainnya', 'Kiblat, kalender, target, pengaturan, dan sumber.')}
+  <main class="wadah tumpuk"><section><h2>Utilitas</h2><ul class="deret-petak">
+    ${petak({ ke: '#kiblat', g: 'kiblat-u', f: 'utilitas', nama: 'Arah Kiblat', ket: 'Kompas, matahari, dan peta' })}
+    ${petak({ ke: '#kalender', g: 'kalender-u', f: 'kajian', nama: 'Kalender Hijriah', ket: adaUmmAlQura ? `Hari ini ${tulisH(kalenderKini().hijri(nomorIni()))}` : 'Hari puasa dan hari penting' })}
+    ${petak({ ke: '#masjid', g: 'masjid-u', f: 'percakapan', nama: 'Masjid Terdekat', ket: 'Jarak, arah, dan rutenya' })}
+    ${petak({ ke: '#siaran-makkah', g: 'makkah-u', f: 'doa', nama: 'Masjidil Haram Live', ket: 'Siaran resmi 24 jam' })}
+    ${petak({ ke: '#siaran-madinah', g: 'madinah-u', f: 'quran', nama: 'Masjid Nabawi Live', ket: 'Siaran resmi 24 jam' })}</ul></section>
+    <section><h2>Rencana Anda</h2><ul class="deret-petak">
     ${petak({ ke: '#program', g: 'program', f: 'quran', nama: 'Program 30 dan 90 hari', ket: 'Latihan harian dan tes setiap pekan' })}
     ${petak({ ke: '#target', g: 'target', f: 'percakapan', nama: 'Target bulanan', ket: 'Bulan apa bisa apa' })}
     ${petak({ ke: '#langit', g: 'langit', f: 'beranda', nama: 'Waktu salat dan cuaca', ket: 'Hitung mundur, lokasi, dan ramalan jam demi jam' })}</ul></section>
@@ -64,7 +72,7 @@ export function layarLainnya() {
     ${petak({ ke: '#cari', g: 'cari', f: 'quran', nama: 'Cari ayat', ket: 'Dengan satu kata, beberapa kata, atau kalimat bebas' })}
     ${petak({ ke: '#hadis-jelajah', g: 'hadits', f: 'hadits', nama: 'Jelajahi hadis', ket: 'Menurut kitab, tema, atau kata' })}
     ${petak({ ke: '#kamus', g: 'kamus', f: 'kursus', nama: 'Kamus', ket: 'Cari dari Indonesia, Latin, atau Arab' })}
-    ${petak({ ke: '#salat', g: 'salat', f: 'kajian', nama: 'Dengar di salat sungguhan', ket: 'Siaran resmi Masjid Nabawi dan Masjidil Haram' })}</ul></section>
+    ${petak({ ke: '#salat', g: 'salat', f: 'kajian', nama: 'Dengar di salat sungguhan', ket: 'Latihan menangkap kata dari bacaan imam' })}</ul></section>
     <section><h2>Aplikasi</h2><ul class="deret-petak">
     ${petak({ ke: '#atur', g: 'atur', f: 'lain', nama: 'Pengaturan', ket: 'Ukuran huruf, tema, qari, dan simpan suara' })}
     ${petak({ ke: '#tentang', g: 'tentang', f: 'percakapan', nama: 'Tentang', ket: `Versi ${VERSI} dan sejarahnya` })}

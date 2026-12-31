@@ -237,8 +237,7 @@ export function layarSalat() {
   const kenal = SURAT.filter(x => ayatPaham(x.no) > 0);
   app.innerHTML = `<header class="panggung f-quran"><div class="wadah">${kepala('Dengar di salat sungguhan', { balik: '#quran' })}<p class="capaian">Tidak ada teks dan tidak ada jeda. Tangkap satu kata yang Anda kenal, lalu kata berikutnya.</p></div></header>
   <main class="wadah tumpuk"><section class="tonton"><h2>${SIARAN.salat.judul}</h2><p>Rekaman resmi, sekitar ${SIARAN.salat.menit} menit. Putar bagian bacaan yang dikeraskan.</p><button type="button" class="layar-video" data-aksi="video" data-src="${SIARAN.salat.id}?rel=0">${ik('putar', 40)}<span>Putar dari YouTube</span></button></section>
-    <section class="tonton"><h2>Siaran langsung Masjid Nabawi</h2><p>24 jam, termasuk salat berjemaah dan sebagian halaqah.</p><button type="button" class="layar-video" data-aksi="video" data-src="live_stream?channel=${SIARAN.madinah}">${ik('putar', 40)}<span>Buka siaran langsung</span></button></section>
-    <section class="tonton"><h2>Siaran Masjidil Haram</h2><p>Kanal resminya hanya bisa dibuka di YouTube.</p><a class="btn kedua" href="${SIARAN.makkah}" target="_blank" rel="noopener">Buka di YouTube ${ik('buka', 18)}</a></section>
+    <section class="rak"><h2>Siaran langsung</h2><ul><li><a href="#siaran-makkah">${gambar('makkah-u', 'doa')}<span class="nama"><b>Masjidil Haram Live</b><small>Tawaf dan salat berjemaah, 24 jam</small></span>${ik('lanjut', 20)}</a></li><li><a href="#siaran-madinah">${gambar('madinah-u', 'quran')}<span class="nama"><b>Masjid Nabawi Live</b><small>Salat berjemaah dan bacaan hadis, 24 jam</small></span>${ik('lanjut', 20)}</a></li></ul></section>
     <section><h2>Yang bisa Anda tangkap</h2><p>${kenal.length ? `Anda sudah mengenal ${kenal.map(x => x.nama).join(', ')}. Al-Fatihah selalu dibaca di setiap rakaat.` : 'Mulai dari Al-Fatihah. Surat itu dibaca di setiap rakaat.'}</p></section></main>`;
   pasangAksi({ video: bukaVideo });
 }

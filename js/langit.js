@@ -128,8 +128,8 @@ export function mintaLokasi(diam) {
   if (!navigator.geolocation) { kabarLokasi = 'Perangkat ini tidak memberi lokasi. Pilih kota saja.'; segarkan(); return; }
   if (!diam) { kabarLokasi = 'cari'; segarkan(); }
   navigator.geolocation.getCurrentPosition(p => {
-    const { latitude: lat, longitude: lon, accuracy } = p.coords, geser = !S.lok || jauh(S.lok.lat, S.lok.lon, lat, lon) > .3;
-    S.lok = { ...(geser ? { nama: 'Lokasi Anda', wilayah: '' } : S.lok), lat, lon, akurasi: Math.round(accuracy), tz: tzHp(), sumber: 'gps', waktu: Date.now() };
+    const { latitude: lat, longitude: lon, accuracy, altitude, altitudeAccuracy } = p.coords, geser = !S.lok || jauh(S.lok.lat, S.lok.lon, lat, lon) > .3;
+    S.lok = { ...(geser ? { nama: 'Lokasi Anda', wilayah: '' } : S.lok), lat, lon, akurasi: Math.round(accuracy), tinggi: altitude, galatTinggi: altitudeAccuracy, tz: tzHp(), sumber: 'gps', waktu: Date.now() };
     kabarLokasi = ''; simpan(); segarkan(); if (geser || S.lok.nama === 'Lokasi Anda') namaiLokasi(); ambilCuaca();
   }, e => { if (diam) return; kabarLokasi = e.code === 1 ? 'Izin lokasi ditolak. Izinkan di setelan browser, atau pilih kota.' : 'Lokasi belum didapat. Nyalakan GPS lalu coba lagi, atau pilih kota.'; segarkan(); },
   { enableHighAccuracy: true, timeout: 15000, maximumAge: diam ? 10 * MENIT : 0 });

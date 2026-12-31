@@ -16,11 +16,13 @@ Aplikasi ini memuat bahan dari banyak pihak. Tiap bahan tetap milik pemegang hak
 | `data/hadis/bacaan.js` | Letak hadis di rekaman | Dihitung untuk aplikasi ini. Rekamannya milik IslamHouse.com dan tidak disalin ke sini | Rekaman: izin IslamHouse.com | Tidak ada rekaman di sini |
 | `suara/` | Suara buatan komputer | Dibuat dengan Supertonic 3, Supertone Inc. | Modelnya OpenRAIL-M, tidak disertakan. Lihat `suara/KETERANGAN.txt` | Ya, diolah supaya jernih |
 | `js/adhan.js` | Penghitung waktu salat | Batoul Apps | MIT, `adhan-MIT.txt` | Tidak |
+| `js/magnet.js` | World Magnetic Model 2025, lewat magvar 2.2.0 | NOAA dan BGS (data umum), Darren Yeates (kode) | MIT, `magvar-MIT.txt` | Ya, diringkas |
+| `js/leaflet.js`, `leaflet.css` | Leaflet 1.9.4 | Volodymyr Agafonkin, CloudMade | BSD-2-Clause, `leaflet-BSD-2.txt` | Hanya aturan bergambar di CSS yang dibuang |
 | `js/ingat.js` | Rumus FSRS-6 | Open Spaced Repetition | MIT, `fsrs-MIT.txt` | Ditulis ulang |
 | `fonts/` | El Messiri, Readex Pro, Amiri Quran, Noto Naskh Arabic | Pembuat masing-masing | SIL Open Font License 1.1, teksnya di `fonts/` | Ya, dikecilkan. Nama terlarangnya hanya "RevReading Lexend", dan tidak dipakai |
 | `data/kursus/` | Saudi Arabic Basic Course, 1975 | Margaret K. Omar, Foreign Service Institute | Karya pemerintah Amerika Serikat, domain publik di sana | Ya, diringkas, diterjemahkan, ditambah |
 
-Layanan yang dipakai saat aplikasi berjalan: Quran Foundation (QuranicAudio, EveryAyah), IslamHouse.com, HadeethEnc.com, Open-Meteo.com (CC BY 4.0, nonkomersial), BigDataCloud, GeoNames, dan pemutar YouTube.
+Layanan yang dipakai saat aplikasi berjalan: Quran Foundation (QuranicAudio, EveryAyah), IslamHouse.com, HadeethEnc.com, Open-Meteo.com (CC BY 4.0, nonkomersial), BigDataCloud, GeoNames, OpenStreetMap dan Overpass API (© OpenStreetMap contributors, ODbL), dan pemutar YouTube.
 
 Kode dan isi lain di repositori ini belum diberi lisensi terbuka. Hak pada pembuatnya, sejauh diakui hukum untuk karya yang disusun dengan bantuan AI.
 

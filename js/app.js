@@ -11,6 +11,7 @@ import { layarNahwu } from './nahwu.js';
 import { layarIrab } from './irab.js';
 import { layarSharaf } from './sharaf.js';
 import { layarDoaSemua } from './doa.js';
+import { layarAlat, detakUtilitas } from './utilitas.js';
 import { layarHadits, layarSatuHadis } from './hadits.js';
 import { layarKerap, layarKata, layarKataBaru } from './kerap.js';
 import { layarUlangan } from './ulangan.js';
@@ -35,12 +36,12 @@ if (S.lok) try { if (!Number.isFinite(S.lok.lat) || !Number.isFinite(S.lok.lon))
 if (S.cuaca) try { if (typeof S.cuaca.waktu !== 'number') throw 0; new Intl.DateTimeFormat('id', { timeZone: S.cuaca.tz }); } catch { S.cuaca = null; }
 
 const ada = s => /^\d+$/.test(s) && !!infoSurat(+s), nav = document.querySelector('.nav');
-const UTAMA = ['beranda', 'quran', 'hadits', 'percakapan', 'kajian', 'kampus', 'kursus', 'irab', 'sharaf', 'doa', 'belajar', 'lainnya'];
+const UTAMA = ['beranda', 'quran', 'hadits', 'percakapan', 'kajian', 'kampus', 'kursus', 'irab', 'sharaf', 'doa', 'utilitas', 'belajar', 'lainnya'];
 // di HP hanya lima menu, dan modul bahasa ada di dalam Belajar. Di layar yang lebih lebar semua modul punya tombol sendiri.
-const DI_BELAJAR = ['percakapan', 'kajian', 'kampus', 'kursus', 'nahwu', 'irab', 'sharaf', 'doa'], DI_LAINNYA = ['atur', 'tentang', 'sumber', 'target', 'langit', 'ketentuan'];
+const DI_BELAJAR = ['percakapan', 'kajian', 'kampus', 'kursus', 'nahwu', 'irab', 'sharaf', 'doa'], DI_LAINNYA = ['kalender', 'kiblat', 'masjid', 'siaran', 'utilitas', 'atur', 'tentang', 'sumber', 'target', 'langit', 'ketentuan'];
 nav.innerHTML = isiMenu(); pasangUkuran();
 // lebar isi di layar laptop. luas: daftar dan menu, dua kolom. baca: ayat dan hadis. kolom: bagian mengalir ke dua kolom. Yang lain latihan, tetap satu kolom.
-const LUAS = new Set(['', ...UTAMA, 'nahwu', 'irab', 'kerap', 'sumber', 'kamus', 'surat', 'program', 'ungkapan', 'lampiran', 'topik', 'jadwal']);
+const LUAS = new Set(['', ...UTAMA, 'nahwu', 'irab', 'kerap', 'sumber', 'kamus', 'surat', 'program', 'ungkapan', 'lampiran', 'topik', 'jadwal', 'kalender', 'masjid', 'siaran']);
 const lebarnya = (h, a) => h === 'doa' ? !a || /^#doa-(adab$|(quran|hadis)(-|$))/.test(location.hash) ? 'luas' : '' : h === 'hadis' ? a === 'lihat' || /^\d+$/.test(a) && !/latih/.test(location.hash) ? 'baca' : ['jelajah', 'tema', 'daftar', 'kitab', 'cari'].includes(a) ? 'luas' : '' : h === 'baca' ? 'baca' : h === 'cari' ? 'luas' : ['atur', 'target', 'ketentuan'].includes(h) ? 'kolom' : h === 'langit' ? h : h === 'nahwu' && a ? '' : h === 'irab' || h === 'sharaf' ? (/^\d/.test(a || '') || ['tes', 'campur', 'uji', 'detektif', 'kupas', 'akar'].includes(a) ? '' : 'luas') : LUAS.has(h) ? 'luas' : '';
 let halaman = 'beranda', fokus = null;
 function buka() {
@@ -61,6 +62,7 @@ function buka() {
     hadits: () => (layarHadits(), 'hadits'), hadis: () => (layarSatuHadis(a, b), 'hadits'),
     kerap: () => (layarKerap(a), 'quran'), kata: () => (layarKata(a), 'quran'), katabaru: () => (layarKataBaru(a), 'quran'), ulangan: () => (layarUlangan(), 'quran'), bunyi: () => (layarBunyi(a), 'quran'), program: () => (layarProgram(), null), tespekan: () => (layarTesPekan(), 'quran'),
     belajar: () => (layarBelajar(), 'belajar'), lainnya: () => (layarLainnya(), 'lain'),
+    ...Object.fromEntries(Object.entries(layarAlat).map(([k, f]) => [k, () => (f(a), 'utilitas')])),
     nahwu: () => (layarNahwu(a, b), 'nahwu'), irab: () => (layarIrab(a, b), 'nahwu'), sharaf: () => (layarSharaf(a, b), 'sharaf'), doa: () => (layarDoaSemua(a, b), 'doa'), kampus: () => (layarKampus(), 'kampus'), target: () => (layarTarget(), null), ujian: () => (layarUjian(a), 'quran'), langit: () => (layarLangit(), null), atur: () => (layarAtur(), null), tentang: () => (layarTentang(), null), ketentuan: () => (layarKetentuan(), null), sumber: () => (layarSumber(), null)
   };
   const kenal = Object.hasOwn(L, h); halaman = kenal ? h : 'beranda'; app.dataset.lebar = lebarnya(kenal ? h : '', a); // lebarnya dulu, supaya gambar langit tahu tinggi yang benar
@@ -82,6 +84,7 @@ saatBerubah(detik => {
   detakMenu();
   if (halaman === 'beranda') detakBeranda(detik);
   else if (halaman === 'langit') { if (detik) detakBeranda(true); else if (document.activeElement?.id !== 'kota') { const y = scrollY; layarLangit(true); scrollTo(0, y); } }
+  else if (Object.hasOwn(layarAlat, halaman)) detakUtilitas(halaman, detik);
   else if (UTAMA.includes(halaman)) lukis(detik);
 });
 if (window.top !== window.self) throw new Error('Dengar Paham hanya bisa dibuka di halamannya sendiri');

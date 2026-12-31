@@ -57,7 +57,7 @@ function tajuk() {
   const n = Math.min(6, RIWAYAT.filter(x => /\.0$/.test(x.v)).length), tandan = Array.from({ length: n }, (_, i) => { const s = i % 2 ? 1 : -1, x = s * (11 + 9 * Math.floor(i / 2)), y = 17 + 5 * (i % 3 === 1) + 3 * Math.floor(i / 2); return `<path d="M0 3Q${s * 9} 4 ${x} ${y - 5}" class="tangkai"/>${[[0, 0], [-3.200, 4], [3.200, 4], [0, 6.500], [-2, 10], [2.200, 10.500], [0, 14]].map(([p, q]) => `<circle cx="${b(x + p)}" cy="${b(y + q)}" r="2.500"/>`).join('')}`; }).join('');
   return `<svg class="tajuk" viewBox="-76 -66 152 104" aria-hidden="true"><path class="pangkal" d="M-10 38L-8 2h16l2 36z"/><path class="daun-tua" d="${tua}"/><path class="daun-muda" d="${muda}"/><path class="tulang" d="${tulang}"/><g class="kurma-buah">${tandan}</g></svg>`;
 }
-const ruas = (x, i) => `<li${/\.0$/.test(x.v) ? ' class="mayor"' : ''}><details ${i ? '' : 'open'}><summary><span class="angka-v">${x.v}</span><span class="nama"><b>${esc(x.nama)}</b><small>${tgl(x.t)}</small>${i ? '' : '<em>Sedang dipakai</em>'}</span>${ik('lanjut', 18)}</summary>${daftar(x.isi)}</details></li>`;
+const ruas = (x, i) => `<li${/\.0$/.test(x.v) ? ' class="mayor"' : ''}><details ${i ? '' : 'open'}><summary><span class="angka-v"${x.v.length > 5 ? ' style="font-size:16px"' : ''}>${x.v}</span><span class="nama"><b>${esc(x.nama)}</b><small>${tgl(x.t)}</small>${i ? '' : '<em>Sedang dipakai</em>'}</span>${ik('lanjut', 18)}</summary>${daftar(x.isi)}</details></li>`;
 
 addEventListener('versi-baru', () => { if (!sedang) gambarStatus(baru.length ? '' : 'Versi baru sudah siap dipasang.'); });
 export function layarTentang() {
