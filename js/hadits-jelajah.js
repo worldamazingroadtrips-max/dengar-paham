@@ -108,7 +108,7 @@ async function kirimLembar(judul, L) {
   const kabar = $('.kabar-lembar'), ket = t => { if (kabar.isConnected) kabar.textContent = t; }, B = [];
   try {
     for (let i = 0; i < L.length; i += 20) { const l = L.slice(i, i + 20), X = await ambilHadis(l.map(h => h.id)); if (X.kurang) throw 0; for (const x of X) { const A = await siapkanArti(x.id); B.push(`HadeethEnc ${x.id}, ${sebutRujukan(NO.get(x.id).di)}\n${susunHadis(x, A, null).P.flat().map(([w, m]) => `${w} = ${m}`).join(' | ')}\nTerjemah HadeethEnc: ${x.arti.replace(/\s+/g, ' ')}`); } ket(`Menyusun ${B.length} dari ${L.length}...`); if (!kabar.isConnected) return; }
-    const nama = `arti-per-kata-${judul.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}.txt`, f = new File([`Mohon diperiksa: arti per kata hadis, ${judul} (aplikasi Dengar Paham)\nDisusun Claude.\n\n${B.join('\n\n')}`], nama, { type: 'text/plain' });
+    const nama = `arti-per-kata-${judul.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}.txt`, f = new File([`Mohon diperiksa: arti per kata hadis, ${judul} (aplikasi Dengar Paham)\n\n${B.join('\n\n')}`], nama, { type: 'text/plain' });
     if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f], title: nama }); return ket('Sudah dibagikan.'); } catch (e) { if (e.name === 'AbortError') return ket(''); } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nama; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); ket(`Tersimpan di folder Unduhan: ${nama}`);
   } catch { ket('Belum bisa disusun. Periksa internet, lalu ketuk lagi.'); }
