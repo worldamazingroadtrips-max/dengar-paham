@@ -1,6 +1,7 @@
 // Sejarah versi. Baris paling atas adalah versi berkas-berkas ini, dan isinya sama dengan versi.json.
 // Aplikasi yang sudah terpasang membaca versi.json untuk mengetahui ada versi baru, jadi setiap perubahan perlu nomor baru di sini.
 export const RIWAYAT = [
+  { v: '12.1.1', t: '2026-12-31', nama: 'Label naskah percakapan dihapus', isi: ['Label kecil asal naskah di 12 percakapan dihapus. Keterangannya tetap ada di Sumber dan izin.'] },
   { v: '12.1', t: '2026-12-31', nama: 'Tiga pelajaran baru untuk umrah dan ziarah', isi: [
     'Pelajaran 46 sekarang Ziarah di Madinah: jadwal Raudhah, Masjid Quba, dan naik bus.',
     'Pelajaran 48 sekarang Oleh-oleh dari Tanah Suci: memilih, membeli banyak, dan meminta potongan harga.',

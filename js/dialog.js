@@ -20,7 +20,6 @@ export function berikutDialog(fokus) {
   return null;
 }
 const rumah = f => f === 'kampus' ? '#kampus' : '#percakapan';
-const asalSuara = d => d.fsi ? `<p class="label-suara">${KET_SUARA} Naskah kursus FSI.</p>` : labelBuatan;
 
 /* ---------- halaman utama percakapan dan kampus ---------- */
 const barisTopik = t => { const n = Math.max(...t.dialog.map(d => nilaiDialog(d.id))); return `<li><a href="${t.dialog.length > 1 ? '#topik-' + t.id : '#dialog-' + t.dialog[0].id}">${gambar(t.id)}<span class="nama"><b>${t.nama}</b><small>${n >= LULUS ? 'Sudah bisa ' + t.bisa : t.bisa[0].toUpperCase() + t.bisa.slice(1)}</small></span>${n ? bilahNilai(n, 'pendek') : ik('lanjut', 20)}</a></li>`; };
@@ -48,7 +47,7 @@ export function layarKampus() {
 export function layarTopik(id) {
   const t = cariTopik(id); if (!t) return layarPercakapan();
   app.innerHTML = `<header class="panggung f-${t.fokus}"><div class="wadah">${kepala(t.nama, { balik: rumah(t.fokus) })}<p class="capaian">Sesudah ini Anda bisa ${t.bisa}.</p></div></header>
-  <main class="wadah tumpuk">${t.dialog.map(d => { const n = nilaiDialog(d.id); return `<section class="pilih-dialog"><h2>${d.judul}</h2><p>${d.tempat}</p>${asalSuara(d)}<div class="aksi"><a class="btn ${S.dialog[d.id]?.lihat ? 'kedua' : ''}" href="#dialog-${d.id}">Pelajari</a><a class="btn ${S.dialog[d.id]?.lihat ? '' : 'kedua'}" href="#praktik-${d.id}">Praktik</a></div>${n ? `<p class="hasil-dialog">${bilahNilai(n)}<span>Hasil terbaik ${Math.round(n * 100)}%</span></p>` : ''}</section>`; }).join('')}
+  <main class="wadah tumpuk">${t.dialog.map(d => { const n = nilaiDialog(d.id); return `<section class="pilih-dialog"><h2>${d.judul}</h2><p>${d.tempat}</p>${labelBuatan}<div class="aksi"><a class="btn ${S.dialog[d.id]?.lihat ? 'kedua' : ''}" href="#dialog-${d.id}">Pelajari</a><a class="btn ${S.dialog[d.id]?.lihat ? '' : 'kedua'}" href="#praktik-${d.id}">Praktik</a></div>${n ? `<p class="hasil-dialog">${bilahNilai(n)}<span>Hasil terbaik ${Math.round(n * 100)}%</span></p>` : ''}</section>`; }).join('')}
     ${t.catatan ? `<p class="tips">${t.catatan}</p>` : ''}</main>`;
   pasangAksi({});
 }
@@ -60,7 +59,7 @@ export function layarDialog(id, x = cariDialog(id)) {
   const { t, d } = x, balik = x.balik || (t.dialog.length > 1 ? '#topik-' + t.id : rumah(t.fokus)); let main = -1, semua = false;
   if (x.sebelum) x.sebelum(); else { (S.dialog[id] = S.dialog[id] || {}).lihat = 1; simpan(); } siapkanDialog(d);
   app.innerHTML = `<header class="panggung f-${t.fokus}"><div class="wadah"><div class="kepala">${kepala(d.judul, { balik })}</div><p class="capaian">${d.tempat}</p><div class="kendali"><button type="button" class="putar" data-aksi="putar" aria-label="Putar suara">${ik('putar', 28)}</button><div class="tengah"><span class="kata-putar">Dengar semua</span></div><button type="button" class="laju" data-aksi="laju">${String(S.set.laju).replace('.', ',')}×</button></div><div class="galat" role="alert" hidden></div></div></header>
-  <main class="wadah tumpuk"><div class="ruas" role="group" aria-label="Yang ditampilkan">${[['suara', 'Suara saja'], ['baca', 'Bacaan'], ['arti', 'Bacaan dan arti']].map(([k, n]) => `<button type="button" data-aksi="lihat" data-k="${k}">${n}</button>`).join('')}</div>${sakelarKata()}${asalSuara(d)}
+  <main class="wadah tumpuk"><div class="ruas" role="group" aria-label="Yang ditampilkan">${[['suara', 'Suara saja'], ['baca', 'Bacaan'], ['arti', 'Bacaan dan arti']].map(([k, n]) => `<button type="button" data-aksi="lihat" data-k="${k}">${n}</button>`).join('')}</div>${sakelarKata()}${labelBuatan}
     <ol class="obrolan">${d.baris.map((b, i) => `<li class="${b.siapa === 'J' ? 'saya' : ''}"><button type="button" class="gelembung" data-aksi="baris" data-i="${i}"><span class="siapa">${b.siapa === 'J' ? 'Anda' : d.lawan[b.siapa]}</span>${arab(b.ar)}<span class="latin">${b.latin}</span><span class="maksud">${b.arti}</span>${ombak(16, i + 2)}</button></li>`).join('')}</ol>
     <div><a class="btn lebar" href="${x.tombol?.ke || '#praktik-' + id}">${x.tombol?.t || 'Praktik sekarang'}</a>${x.kedua ? `<a class="btn kedua lebar" href="${x.kedua.ke}">${x.kedua.t}</a>` : ''}</div>${t.catatan ? `<p class="tips">${t.catatan}</p>` : ''}</main>`;
   const obrolan = $('.obrolan'), lihat = k => { S.set.lihat = k; simpan(); obrolan.dataset.lihat = k; $('.per-kata').hidden = k !== 'arti'; $$('.ruas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); };
