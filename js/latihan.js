@@ -1,6 +1,6 @@
 // Dipakai bersama oleh Saudi Arabic Basic Course dan Nahwu dasar: pemutar contoh, dan soal dengar, pilih, lengkapi, susun, dan tanya
 import { app, $, $$, S, ik, acak, kepala, tandaiOpsi, pujian, tuntas, pasangAksi } from './alat.js';
-import { ucapkan, siapkanUcapan, berhenti, sedangMain } from './suara.js';
+import { ucapkan, siapkanUcapan, berhenti, sedangMain, bisaUcap } from './suara.js';
 import { panggung, gantiLaju, layarUsai, ombak } from './bingkai.js';
 import { arab } from './perkata.js';
 
@@ -47,10 +47,10 @@ export const beda = (x, daftar, n, sama) => { const h = []; for (const y of acak
 export function ujian(o) {
   const { fokus, hitung, kursus = 0, judul, balik, soal, usai, buat } = o;
   let ke = 0, q = null, betul = 0, beres = false, susun = [], kartu = [], salah = false;
-  const suara = () => { if (q.ar) ucapkan(q.ar, { suara: q.s, kursus: !!(q.kursus ?? kursus) }); };
+  const ada = () => q.ar && bisaUcap(q.ar, q.s, !!(q.kursus ?? kursus)), suara = () => { if (ada()) ucapkan(q.ar, { suara: q.s, kursus: !!(q.kursus ?? kursus) }); };
   siapkan(soal.filter(x => x.ar).map(x => [x.ar, x.s, x.kursus ?? kursus]), 15);
   app.innerHTML = panggung(fokus, '', '<span class="kata-putar"></span>');
-  const putar = teks => { $('.kendali').hidden = !teks; $('.kata-putar').textContent = teks || ''; };
+  const putar = teks => { if (teks && !ada()) teks = ''; $('.kendali').hidden = !teks; $('.kata-putar').textContent = teks || ''; };
   const pilihan = (isi, kelas = '') => `<div class="opsi">${isi.map((x, i) => `<button type="button" class="${kelas}" data-aksi="jawab" data-x="${i}">${x}</button>`).join('')}</div><div class="balasan" aria-live="polite"></div>`;
   const giliran = (label, teks) => `<p class="giliran"><span>${label}</span>${teks}</p>`, besar = (t, arti) => arab(t, { kelas: `besar${polos(t).length > 34 ? ' panjang' : ''}`, tag: 'p', arti });
   const opsiArab = () => pilihan(q.acak.map(x => `${ar(x.ar)}<small>${x.latin}</small>`), 'opsi-arab');

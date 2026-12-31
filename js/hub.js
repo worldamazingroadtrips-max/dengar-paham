@@ -5,6 +5,7 @@ import { kepalaFokus } from './bingkai.js';
 import { kartuKursus } from './kursus.js';
 import { kartuNahwu } from './nahwu.js';
 import { kartuIrab, NAMA_IRAB, irabLulus } from './irab.js';
+import { kartuSharaf, NAMA_SHARAF, sharafLulus } from './sharaf.js';
 import { berikutDialog, lulusTopik } from './dialog.js';
 import { kenalUngkapan, jumlahUngkapan } from './kajian.js';
 import { TOPIK } from '../data/percakapan.js';
@@ -19,7 +20,7 @@ const MENU = [
   ['beranda', 'Beranda', 'beranda', 'beranda', ''], ['quran', 'Al-Qur\'an', 'quran', 'quran', ''], ['hadits', 'Al-Hadits', 'hadits', 'hadits', ''],
   ['belajar', 'Belajar', 'belajar', 'belajar', 'hp'],
   ['percakapan', 'Percakapan', 'percakapan', 'percakapan', 'lebar'], ['kajian', 'Kajian', 'kajian', 'kajian', 'lebar'], ['kampus', 'Kampus', 'kampus', 'kampus', 'lebar'],
-  ['kursus', '<i class="panjang">Saudi Arabic Basic Course</i><i class="singkat">Saudi Course</i>', 'kursus', 'kursus', 'lebar'], ['irab', 'Nahwu', 'nahwu', 'nahwu', 'lebar'],
+  ['kursus', '<i class="panjang">Saudi Arabic Basic Course</i><i class="singkat">Saudi Course</i>', 'kursus', 'kursus', 'lebar'], ['irab', 'Nahwu', 'nahwu', 'nahwu', 'lebar'], ['sharaf', 'Sharaf', 'sharaf', 'sharaf', 'lebar'],
   ['ulangan', 'Ulangan pintar', 'ulangan', 'beranda', 'sisi'], ['kamus', 'Kamus', 'kamus', 'kursus', 'sisi'], ['program', 'Program harian', 'program', 'quran', 'sisi'],
   ['lainnya', 'Lainnya', 'lainnya', 'lain', '']
 ];
@@ -40,6 +41,7 @@ export function layarBelajar() {
     ${petak({ ke: '#kampus', g: 'kampus', f: 'kampus', nama: 'Kampus', ket: c ? `Berikutnya: ${c.t.nama}` : 'Semua keadaan sudah bisa', nilai: lk / KEGIATAN.length })}
     ${petak({ ke: '#kursus', g: 'kursus', f: 'kursus', nama: 'Saudi Arabic Basic Course', ket: k.nama })}
     ${petak({ ke: '#irab', g: 'nahwu', f: 'nahwu', nama: NAMA_IRAB, ket: kartuIrab().nama, nilai: irabLulus() / 42 })}
+    ${petak({ ke: '#sharaf', g: 'sharaf', f: 'sharaf', nama: NAMA_SHARAF, ket: kartuSharaf().nama, nilai: sharafLulus() / 42 })}
     ${petak({ ke: '#nahwu', g: 'nahwu', f: 'nahwu', nama: 'Nahwu dasar', ket: n.nama })}</ul></section>
     <section><h2>Kata dan telinga</h2><ul class="deret-petak">
     ${petak({ ke: '#ulangan', g: 'ulangan', f: 'beranda', nama: 'Ulangan pintar', ket: g ? `${g} kartu menunggu` : 'Kartu muncul tepat sebelum Anda lupa' })}

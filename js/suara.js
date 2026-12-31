@@ -223,6 +223,8 @@ export function siapkanUcapan(teks, kode = 'j', kursus = false) {
   if (!ADA.has(n)) return null;
   const u = alamatSuara(n); return ambil(u, [u], WADAH_BUATAN, true);
 }
+// ada berkas suaranya, atau HP punya suara Arab bawaan
+export const bisaUcap = (teks, kode = 'j', kursus = false) => kursus || ADA.has(namaSuara(kode, teks)) || !!suaraArab;
 export function ucapkan(teks, { suara = 'j', selesai, kursus = false } = {}) {
   const janji = siapkanUcapan(teks, suara, kursus);
   if (janji) mainkan(janji, { selesai, gagal: () => suaraHP(teks, selesai) });

@@ -61,6 +61,7 @@ const bawaan = () => ({
   kursus: {},                           // Saudi Arabic Basic Course, per nomor pelajaran: langkah yang dibuka dan nilai terbaik
   hadits: {},                           // Al-Hadits, per nomor hadis: nilai latihan terbaik (b) dan berapa kali selesai didengar (d)
   katahadits: {},                       // kata dari hadis, kunci "nomor hadis:nomor kata": catatan ulangan pintar
+  sharaf: {},                           // Sharaf Bergambar: sama seperti irab
   irab: {},                             // Nahwu Bergambar: nilai terbaik per pelajaran, dan jumlah salah per pelajaran
   nahwu: {},                            // Nahwu dasar, per nomor pelajaran: nilai latihan terbaik
   kerap: {},                            // 300 kata tersering, per nomor kata: catatan ulangan pintar
