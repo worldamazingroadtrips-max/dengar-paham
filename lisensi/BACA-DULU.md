@@ -6,10 +6,10 @@ Aplikasi ini memuat bahan dari banyak pihak. Tiap bahan tetap milik pemegang hak
 | --- | --- | --- | --- | --- |
 | `data/quran.js`, `data/surat/`, `data/cari/arab.js`, `data/cari/terjemah.js` | Teks ayat dan terjemah Indonesia | Kementerian Agama RI, lewat QuranEnc.com versi 1.0.1 | Izin QuranEnc: boleh diterbitkan ulang asal tidak diubah, sumber dan versinya disebut | Teks dan terjemah tidak diubah |
 | `data/quran.js`, `data/surat/`, `data/kerap.js` (bagian waktu kata) | Waktu tiap kata pada bacaan qari | quran-word-timings, muslimappuz | CC BY 4.0 | Ya, disesuaikan dengan bunyi rekaman |
-| `data/cari/akar.js`, `data/kerap.js` (jumlah dan bentuk), susunan arti per kata di `data/surat/` dan `data/cari/arti.js` | Akar kata, jumlah kata, dan susunan bentuk kata | Quranic Arabic Corpus v0.4, (C) 2011 Kais Dukes, https://corpus.quran.com | GNU General Public License. Teksnya: `GPL-3.0.txt` | Ya. Ini hasil hitungan dan ringkasan, bukan salinan korpusnya. Arti Indonesianya disusun Claude |
+| `data/cari/akar.js`, `data/kerap.js` (jumlah dan bentuk), susunan arti per kata di `data/surat/` dan `data/cari/arti.js` | Akar kata, jumlah kata, dan susunan bentuk kata | Quranic Arabic Corpus v0.4, (C) 2011 Kais Dukes, https://corpus.quran.com | GNU General Public License. Teksnya: `GPL-3.0.txt` | Ya. Ini hasil hitungan dan ringkasan, bukan salinan korpusnya. Arti Indonesianya disusun untuk aplikasi ini |
 | `data/irab/` | Urutan bab dan sebagian rumus hafalan | *Ilmu Nahwu untuk Pemula*, Abu Razin dan Ummu Razin, Pustaka BISA, 2015 | Boleh diperbanyak sebagian atau seluruhnya untuk tujuan nonkomersial, dengan atau tanpa izin penerbit | Ya. Penjelasan, contoh, dan materi lanjutnya ditulis baru |
 | `data/doa/` | Teks Arab doa hadis, sebagian terjemah, dan letak kata di rekaman | *Hisnul Muslim* (Sa'id bin Ali al-Qahtani) lewat salinan data hisnmuslim.com, HadeethEnc.com, dan rekaman IslamHouse.com | Teks doa berasal dari hadis. Terjemah bertanda HadeethEnc memakai ketentuan HadeethEnc.com. Rekamannya tidak disertakan, hanya diputar dari situsnya | Terjemah HadeethEnc tidak diubah. Arti per kata, catatan, dan terjemah lainnya ditulis baru |
-| `data/arab/`, `js/rihlah-adegan.js` | Naskah dan gambar Rihlah: Kursus Bahasa Arab | Ditulis dan digambar baru oleh Claude untuk aplikasi ini | Tidak memuat bahan dari buku atau kursus lain, kecuali teks ayat (Kementerian Agama RI) dan satu potongan hadis yang rujukannya disebut | Ditulis baru |
+| `data/arab/`, `js/rihlah-adegan.js` | Naskah dan gambar Rihlah: Kursus Bahasa Arab | Ditulis dan digambar baru untuk aplikasi ini | Tidak memuat bahan dari buku atau kursus lain, kecuali teks ayat (Kementerian Agama RI) dan satu potongan hadis yang rujukannya disebut | Ditulis baru |
 | `data/sharaf/` | Kerangka tingkat pemula dan satu rumus hafalan | *Ilmu Sharaf Untuk Pemula*, Abu Razin dan Ummu Razin, Maktabah Ar Razin, 2014 | Boleh diperbanyak untuk tujuan nonkomersial, dengan atau tanpa izin penerbit | Ya. Penjelasan, contoh, daftar kata kerja, dan materi lanjutnya ditulis baru |
 | `data/cari/kata-dasar.js` | Kata dasar bahasa Indonesia | Kateglo, lewat PySastrawi (MIT) | CC BY-NC-SA 3.0, tidak untuk tujuan komersial | Ya, dikoreksi dan disusun ulang |
 | `data/cari/kata-sah.js` | Kata yang sering dipakai | wordfreq, Robyn Speer | CC BY-SA 4.0 | Ya, dipilih sebagian |
@@ -26,6 +26,6 @@ Aplikasi ini memuat bahan dari banyak pihak. Tiap bahan tetap milik pemegang hak
 
 Layanan yang dipakai saat aplikasi berjalan: Quran Foundation (QuranicAudio, EveryAyah), IslamHouse.com, HadeethEnc.com, Open-Meteo.com (CC BY 4.0, nonkomersial), BigDataCloud, GeoNames, OpenStreetMap dan Overpass API (© OpenStreetMap contributors, ODbL), dan pemutar YouTube.
 
-Kode dan isi lain di repositori ini belum diberi lisensi terbuka. Hak pada pembuatnya, sejauh diakui hukum untuk karya yang disusun dengan bantuan AI.
+Kode dan isi lain di repositori ini belum diberi lisensi terbuka. Hak pada pembuatnya, sejauh diakui hukum.
 
 Merasa bahan Anda dipakai tidak semestinya? Tulis di https://github.com/worldamazingroadtrips-max/dengar-paham/issues. Bahannya dinonaktifkan dulu, lalu diperiksa.

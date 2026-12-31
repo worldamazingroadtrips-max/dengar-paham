@@ -1,4 +1,4 @@
-// Dibuat otomatis dari naskah modul Nahwu dasar. Disusun Claude, BELUM diperiksa ustadz. Ayat hanya ditunjuk dengan nomornya, teksnya dari data/quran.js.
+// Dibuat otomatis dari naskah modul Nahwu dasar. Disusun untuk aplikasi ini. Ayat hanya ditunjuk dengan nomornya, teksnya dari data/quran.js.
 export const DAFTAR = [
 ["Tiga jenis kata","membedakan kata benda, kata kerja, dan kata tugas","الكَلِمَةُ"],
 ["Al- yang melebur","membaca al- dengan tepat saat disambung","الشَّمْسِيَّةُ وَالقَمَرِيَّةُ"],

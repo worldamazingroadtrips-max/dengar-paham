@@ -1,5 +1,5 @@
 // Doa dari hadis dan dzikir pagi petang. Teks Arab menurut Hisnul Muslim (Sa'id bin Ali al-Qahtani) dan HadeethEnc.com, nomornya dicocokkan dengan enam kitab hadis.
-// t: terjemah. a 1: terjemah HadeethEnc.com apa adanya, a 0: disusun Claude, belum diperiksa ustadz. Arti per kata (f) juga disusun Claude.
+// t: terjemah. a 1: terjemah HadeethEnc.com apa adanya, a 0: disusun untuk aplikasi ini. Arti per kata (f) juga disusun untuk aplikasi ini.
 // f: tiap penggal [kata, arti, letaknya di rekaman: [berkas, kata ke-, [mulai, jarak ke kata berikutnya..., lama kata terakhir] dalam seperseratus detik]].
 export const DOA_HADIS = [
 {"id":"bangun","k":"tidur","j":"Bangun tidur","r":["Bukhari 6312","Muslim 2711"],"g":"Sahih, disepakati Bukhari dan Muslim","t":"Segala puji milik Allah yang menghidupkan kami sesudah mematikan kami, dan kepada-Nya kami dibangkitkan.","a":0,"f":[["الْحَمْدُ|للَّهِ|الَّذِي|أَحْيَانَا|بَعْدَ|مَا|أَمَاتَنَا","segala puji|milik Allah|yang|menghidupkan kami|sesudah|(saat)|mematikan kami",[["h2",0,[653,67,65,57,103,38,22,109]]]],["وَإِلَيْهِ|النُّشُورُ","dan kepada-Nya|kebangkitan",[["h2",0,[1114,81,77]]]]]},

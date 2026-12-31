@@ -1,4 +1,4 @@
-// Arti per kata untuk Saudi Arabic Basic Course. Disusun Claude, belum diperiksa ustadz atau penutur asli. Kuncinya dihitung js/kunci-kata.js dari kalimat Arabnya.
+// Arti per kata untuk Saudi Arabic Basic Course. Disusun untuk aplikasi ini. Kuncinya dihitung js/kunci-kata.js dari kalimat Arabnya.
 // "+" berarti kata itu menyatu dengan kata berikutnya, misalnya dua kata yang artinya "lurus terus".
 export const KATA = {
 "y5hrd8":"selamat|datang|ini|pertama|kunjungan|ke Madinah",

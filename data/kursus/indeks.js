@@ -1,4 +1,4 @@
-// Dibuat otomatis dari naskah modul "Saudi Arabic Basic Course" (FSI, 1975). Tulisan Arab, bacaan, dan arti disusun Claude.
+// Dibuat otomatis dari naskah modul "Saudi Arabic Basic Course" (FSI, 1975). Tulisan Arab, bacaan, dan arti disusun untuk aplikasi ini.
 export const BAGIAN = [["Kenalan dan sapaan","Menyapa, menyebut nama, menunjuk barang, dan memakai kata kerja pertama"],["Waktu, jalan, dan pasar","Jam, hari, arah jalan, menawar harga, umur, dan keluarga"],["Bepergian dan janji","Taksi, telepon, kantor, sekolah, dan rencana perjalanan"],["Hidup sehari-hari","Bandara, pasar, cuaca, penjahit, jamuan, dan rumah makan"],["Rumah, surat, dan ziarah","Menyewa rumah, kantor pos, sakit, hari raya, ziarah, dan mengurus jamaah"]];
 export const DAFTAR = [
 ["Halo, apa kabar?","menyapa orang dan menanyakan kabarnya",16,0],

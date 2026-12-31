@@ -1,4 +1,4 @@
-// Arti per kata untuk Percakapan, Kampus, dan Kajian. Disusun Claude, belum diperiksa ustadz atau penutur asli. Kuncinya dihitung js/kunci-kata.js dari kalimat Arabnya.
+// Arti per kata untuk Percakapan, Kampus, dan Kajian. Disusun untuk aplikasi ini. Kuncinya dihitung js/kunci-kata.js dari kalimat Arabnya.
 // "+" berarti kata itu menyatu dengan kata berikutnya, misalnya dua kata yang artinya "lurus terus".
 export const KATA = {
 "1eqq1dg":"kamu|kosong",

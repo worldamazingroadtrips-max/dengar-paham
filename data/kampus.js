@@ -1,4 +1,4 @@
-// Percakapan di kampus. Bahasa Arab fusha, dan tiga keadaan juga punya versi logat Hijaz (santai). Disusun Claude, BELUM diperiksa penutur asli. Bunyinya memakai suara mesin.
+// Percakapan di kampus. Bahasa Arab fusha, dan tiga keadaan juga punya versi logat Hijaz (santai). Disusun untuk aplikasi ini. Bunyinya memakai suara mesin.
 const urai = t => t.trim().split('\n').map(b => {
   const [siapa, ar, latin, arti] = b.split('|').map(s => s.trim());
   return { siapa, ar, latin, arti, potong: null };

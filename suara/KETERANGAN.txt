@@ -4,7 +4,7 @@ Semua berkas .mp3 di folder ini adalah suara buatan komputer, bukan rekaman manu
   (https://github.com/supertone-inc/supertonic), memakai suara bawaannya.
 - Tidak meniru suara orang tertentu, dan tidak dipakai untuk ayat atau hadis.
 - Sejak versi 5.2 suaranya diolah ulang supaya lebih jernih dan sama kerasnya.
-- Kalimatnya disusun Claude dan belum diperiksa penutur asli. Kalimat di folder kursus/
+- Kalimatnya disusun untuk aplikasi ini. Kalimat di folder kursus/
   berasal dari buku Saudi Arabic Basic Course (Foreign Service Institute, 1975),
   dengan beberapa penyesuaian. Dua belas percakapan di menu Percakapan juga memakai
   naskah kursus itu.

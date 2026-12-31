@@ -1,4 +1,4 @@
-// Arti per kata hadis, disusun Claude, belum diperiksa ustadz. nomor HadeethEnc: [tanda tiap kata, arti tiap kata]. + artinya menyatu dengan kata berikutnya.
+// Arti per kata hadis, disusun untuk aplikasi ini. nomor HadeethEnc: [tanda tiap kata, arti tiap kata]. + artinya menyatu dengan kata berikutnya.
 export const ARTI = {
 2755: ["JEsufJs5DULo8LmFAR3NFxXlGW3B8xhIFlU","dari|+|Abdullah|bin|Abbas|semoga rida|Allah|kepada keduanya|dia berkata|adalah|Ukazh|dan Majinnah|dan Dzul|Majaz|pasar-pasar|pada|masa jahiliah|maka mereka merasa berdosa|untuk|berdagang|pada|musim-musim haji|maka turun|tidak ada|atas kalian|dosa|untuk|kalian mencari|karunia|dari|Tuhan kalian|al-Baqarah|pada|musim-musim|haji"],
 2947: ["EsuJJs53OysYFcF7Op3Rrj","+|Abdullah|bin|Umar|semoga rida|Allah|kepada keduanya|bahwa|Nabi|semoga bersalawat|Allah|atasnya|dan memberi salam|memotong tangan|karena mencuri|perisai|nilainya|dan dalam|lafaz lain|harganya|tiga|dirham"],

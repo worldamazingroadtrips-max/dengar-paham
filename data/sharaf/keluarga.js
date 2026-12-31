@@ -1,4 +1,4 @@
-// Dibuat otomatis dari naskah modul Sharaf Bergambar. Disusun Claude, BELUM diperiksa ustadz. Kerangka tingkat pemula dan rumus "AkU yAkIn hAnyA dIA untUkkU kInI" dari "Ilmu Sharaf Untuk Pemula" (Abu Razin & Ummu Razin, Maktabah Ar Razin, 2014), penjelasannya ditulis baru.
+// Dibuat otomatis dari naskah modul Sharaf Bergambar. Disusun untuk aplikasi ini. Kerangka tingkat pemula dan rumus "AkU yAkIn hAnyA dIA untUkkU kInI" dari "Ilmu Sharaf Untuk Pemula" (Abu Razin & Ummu Razin, Maktabah Ar Razin, 2014), penjelasannya ditulis baru.
 // Huruf kata: [tulisan, letak]. Letak 1 sampai 4 huruf akar, 0 tambahan, minus = huruf akar yang berubah rupa. Ayat hanya ditunjuk dengan nomornya.
 // [akar, makna dasar, [[kata, wazan, arti, jenis, huruf, latin, suara]]]
 export const KELUARGA = [

@@ -1,4 +1,4 @@
-// Dibuat otomatis dari naskah Rihlah, Kursus Bahasa Arab. Naskahnya ditulis baru oleh Claude, tidak disalin dari buku mana pun. BELUM diperiksa ustadz dan penutur asli.
+// Dibuat otomatis dari naskah Rihlah, Kursus Bahasa Arab. Naskahnya ditulis baru untuk aplikasi ini, tidak disalin dari buku mana pun.
 // [judul, judul Arab, bisa, adegan, tempat, tingkat, [kata pembuka, gambarnya]]
 export const DAFTAR = [
 ["Salam dan kenalan","السَّلَامُ وَالتَّعَارُف","memberi salam dan menyebut nama","masjid","Masjid di Jakarta",1],

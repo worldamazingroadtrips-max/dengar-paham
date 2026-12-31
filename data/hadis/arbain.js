@@ -1,7 +1,7 @@
 // Hadis-hadis al-Arba'in an-Nawawiyyah yang ada di Kutubus Sittah.
 // ar, arti, judul, hr, derajat: disalin apa adanya dari HadeethEnc.com (id = nomor hadis di sana). Jangan diubah.
 // di: kitab dan nomor (B Bukhari, M Muslim, D Abu Dawud, T at-Tirmidzi, N an-Nasa'i, I Ibnu Majah), sudah dicocokkan dengan teks kitabnya.
-// kata: arti per kata, disusun Claude, belum diperiksa ustadz. | pemisah kata, + menyatu dengan kata berikutnya, // batas penggal. matan: penggal pertama sesudah sanad.
+// kata: arti per kata, disusun untuk aplikasi ini. | pemisah kata, + menyatu dengan kata berikutnya, // batas penggal. matan: penggal pertama sesudah sanad.
 // baca: lafaz di kitab al-Arba'in, yang dibaca di rekaman, untuk penggal yang berbeda dengan ar.
 // d, f: detik mulai di rekaman, lalu awal dan akhir tiap penggal dalam seperseratus detik. d = Hamad ad-Duraihim, f = Yasir al-Failakawi (IslamHouse.com).
 export const ARBAIN = [

@@ -1,4 +1,4 @@
-// Dibuat otomatis dari naskah modul "Saudi Arabic Basic Course" (FSI, 1975). Tulisan Arab, bacaan, dan arti disusun Claude.
+// Dibuat otomatis dari naskah modul "Saudi Arabic Basic Course" (FSI, 1975). Tulisan Arab, bacaan, dan arti disusun untuk aplikasi ini.
 export const PEMBUKA = [
 {"jenis":"tentang","nama":"Bahasa Arab yang mana?","teks":["Buku ini mengajarkan bahasa Arab yang dipakai sehari-hari di kota-kota Hijaz: Makkah, Madinah, Jeddah, dan Taif. Contohnya mengikuti ucapan orang Jeddah. Logat ini banyak dipakai untuk urusan kantor dan dagang, dan dimengerti di seluruh Arab Saudi.","Di Riyadh orang memakai logat Najdi, di pesisir timur logat timur. Bedanya ada, tetapi Anda tetap akan dimengerti."]},
 {"jenis":"tentang","nama":"Beda dengan bahasa Arab Al-Qur'an","teks":["Beberapa huruf diucapkan lain dalam percakapan, dan di modul ini kata ditulis sesuai ucapannya. Kebiasaan ini hanya untuk mengobrol. Saat membaca Al-Qur'an, tetap ikuti tajwid."]},

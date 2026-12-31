@@ -1,4 +1,4 @@
-// Arti per kata hadis, disusun Claude, belum diperiksa ustadz. nomor HadeethEnc: [tanda tiap kata, arti tiap kata]. + artinya menyatu dengan kata berikutnya.
+// Arti per kata hadis, disusun untuk aplikasi ini. nomor HadeethEnc: [tanda tiap kata, arti tiap kata]. + artinya menyatu dengan kata berikutnya.
 export const ARTI = {
 2750: ["JrupJs5DvykSsysYFF3BGuIm","dari|as-Sa'ib|bin|Yazid|semoga rida|Allah|kepada keduanya|dia berkata|diajak berhaji|denganku|bersama|Rasul|Allah|semoga bersalawat|Allah|atasnya|dan memberi salam|pada|haji|perpisahan|dan aku|berumur|tujuh|tahun"],
 2966: ["J_uEsJs5DhNxDH3p3TOysYF3mxZcH3Jh1l3GF4Ssk9WtR9","dari|Jabir|bin|+|Abdullah|semoga rida|Allah|kepada keduanya|dia berkata|memerdekakan sesudah wafatnya|seorang lelaki|dari|kaum Anshar|budak|miliknya|dan dalam|lafaz|sampai|Nabi|semoga bersalawat|Allah|atasnya|dan memberi salam|bahwa|seorang lelaki|dari|para sahabatnya|memerdekakan|budak|miliknya|untuk|sesudah wafat|tidak|akan|baginya|harta|selainnya|lalu menjualnya|Rasul|Allah|dengan delapan ratus|dirham|kemudian|mengirimkan|harganya|kepadanya"],

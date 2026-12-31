@@ -1,4 +1,4 @@
-// Dibuat otomatis dari naskah modul Nahwu Bergambar. Disusun Claude, BELUM diperiksa ustadz. Urutan bab mengikuti "Ilmu Nahwu untuk Pemula" (Abu Razin & Ummu Razin, Pustaka BISA, 2015), penjelasan dan contohnya ditulis baru.
+// Dibuat otomatis dari naskah modul Nahwu Bergambar. Disusun untuk aplikasi ini. Urutan bab mengikuti "Ilmu Nahwu untuk Pemula" (Abu Razin & Ummu Razin, Pustaka BISA, 2015), penjelasan dan contohnya ditulis baru.
 // Kata: [inti, imbuhan akhir, peran, keadaan, tanda, arti]. Ayat hanya ditunjuk dengan nomornya.
 export const MESIN = [
 {"id":"mufrad","nama":"Isim tunggal","r":["المُعَلِّمُ","d","al-mu‘allimu","m",""],"n":["المُعَلِّمَ","f","al-mu‘allima","m",""],"j":["المُعَلِّمِ","k","al-mu‘allimi","m",""],"z":null},

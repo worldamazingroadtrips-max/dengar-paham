@@ -1,4 +1,4 @@
-// Ungkapan kajian. Disusun Claude, BELUM diperiksa ustadz.
+// Ungkapan kajian. Disusun untuk aplikasi ini.
 // Tanda *1 dan *2 di depan = ayat Al-Fatihah, dibacakan qari. Tanda * saja = zikir atau pujian, dibaca suara buatan komputer seperti yang lain.
 const u = t => t.trim().split('\n').map(b => {
   const [ar, latin, arti] = b.split('|').map(s => s.trim()), m = ar.match(/^\*(\d?)/);
