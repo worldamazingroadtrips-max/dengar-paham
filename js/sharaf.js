@@ -39,7 +39,7 @@ function alatBongkar(l) {
 /* ---------- ayat ---------- */
 const surat = l => Promise.all([...new Set(l.ayat.map(a => a[0]))].map(muatSurat)), nama = (s, n) => `${infoSurat(s).nama} ayat ${n}`, artiAyat = (s, n) => ayatDi(s, n).arti.replace(/\[\d+\]/g, '');
 const kartuAyat = ([s, n, W, ket]) => `<div class="ayat-n ayat-irab ayat-k"><button type="button" data-aksi="ayat" data-s="${s}" data-n="${n}" aria-label="Dengar ${nama(s, n)}"><span class="ar pk" lang="ar" dir="rtl">${ayatDi(s, n).kata.map((k, j) => { const w = W.find(x => x[0] === j); return `<span class="kt ${w ? 'sorot' : ''}"><span>${k[0]}</span><small lang="id" dir="ltr">${k[1]}</small>${w ? `<i class="akar-kecil" dir="rtl" lang="ar">${[...w[1]].join(' ')}</i>` : ''}</span>`; }).join(' ')}</span><span class="bulat-kecil">${ik('putar', 20)}</span></button><p class="arti-ayat">${artiAyat(s, n)}</p><p class="ket-ayat">${ket}</p><a class="tautan" href="#ayat-${s}-${n}">${nama(s, n)}</a></div>`;
-function putarAyat(el) {
+export function putarAyat(el) {
   const s = +el.dataset.s, n = +el.dataset.n; if (el.classList.contains('berbunyi') && sedangMain()) return berhenti(); const id = S.set.qari, w = waktu(id, s, n), K = $$('.ar>span', el), padam = () => K.forEach(e => e.classList.remove('kini'));
   mainkan(siapkanAyat(id, s, n), { dari: Math.max(0, w[0][0] - 60), sampai: w[w.length - 1][1] + 180, tiap(t) { if (t === Infinity) return padam(); K.forEach((e, i) => e.classList.toggle('kini', t >= w[i][0] - 40 && t < w[i][1] + 30)); } }); setTimeout(() => el.classList.add('berbunyi'), 0);
 }

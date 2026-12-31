@@ -6,6 +6,7 @@ import { kartuKursus } from './kursus.js';
 import { kartuNahwu } from './nahwu.js';
 import { kartuIrab, NAMA_IRAB, irabLulus } from './irab.js';
 import { kartuDoa, NAMA_DOA, jumlahHafal } from './doa.js';
+import { kartuRihlah, NAMA_RIHLAH, rihlahLulus } from './rihlah.js';
 import { kartuSharaf, NAMA_SHARAF, sharafLulus } from './sharaf.js';
 import { berikutDialog, lulusTopik } from './dialog.js';
 import { kenalUngkapan, jumlahUngkapan } from './kajian.js';
@@ -25,7 +26,8 @@ const MENU = [
   ['doa', "Do'a", 'doa', 'doa', 'lebar'], ['utilitas', 'Utilitas', 'utilitas', 'utilitas', 'lebar'], ['radio', '<i class="panjang">Radio Online</i><i class="singkat">Radio</i>', 'radio', 'radio', 'lebar'],
   ['belajar', 'Belajar', 'belajar', 'belajar', 'hp'],
   ['percakapan', 'Percakapan', 'percakapan', 'percakapan', 'lebar'], ['kajian', 'Kajian', 'kajian', 'kajian', 'lebar'], ['kampus', 'Kampus', 'kampus', 'kampus', 'lebar'],
-  ['kursus', '<i class="panjang">Saudi Arabic Basic Course</i><i class="singkat">Saudi Course</i>', 'kursus', 'kursus', 'lebar'], ['irab', 'Nahwu', 'nahwu', 'nahwu', 'lebar'], ['sharaf', 'Sharaf', 'sharaf', 'sharaf', 'lebar'],
+  ['rihlah', '<i class="panjang">Rihlah: Kursus Arab</i><i class="singkat">Rihlah</i>', 'rihlah', 'rihlah', 'lebar'],
+  ['kursus', '<i class="panjang">Saudi Basic Course</i><i class="singkat">Saudi Course</i>', 'kursus', 'kursus', 'lebar'], ['irab', 'Nahwu', 'nahwu', 'nahwu', 'lebar'], ['sharaf', 'Sharaf', 'sharaf', 'sharaf', 'lebar'],
   ['ulangan', 'Ulangan pintar', 'ulangan', 'beranda', 'sisi'], ['kamus', 'Kamus', 'kamus', 'kursus', 'sisi'], ['program', 'Program harian', 'program', 'quran', 'sisi'],
   ['lainnya', 'Lainnya', 'lainnya', 'lain', '']
 ];
@@ -43,6 +45,7 @@ export function layarBelajar() {
   <main class="wadah tumpuk"><section><h2>Ibadah sehari-hari</h2><ul class="deret-petak">
     ${petak({ ke: '#doa', g: 'doa', f: 'doa', nama: NAMA_DOA, ket: kartuDoa().nama, nilai: jumlahHafal() / 194 })}</ul></section>
   <section><h2>Bahasa untuk dipakai</h2><ul class="deret-petak">
+    ${petak({ ke: '#rihlah', g: 'rihlah', f: 'rihlah', nama: NAMA_RIHLAH, ket: kartuRihlah().nama, nilai: rihlahLulus() / 36 })}
     ${petak({ ke: '#percakapan', g: 'percakapan', f: 'percakapan', nama: 'Percakapan', ket: p ? `Berikutnya: ${p.t.nama}` : 'Semua keadaan sudah bisa', nilai: lp / TOPIK.length })}
     ${petak({ ke: '#kajian', g: 'kajian', f: 'kajian', nama: 'Kajian', ket: `${u} dari ${ju} ungkapan sudah dikenali`, nilai: u / ju })}
     ${petak({ ke: '#kampus', g: 'kampus', f: 'kampus', nama: 'Kampus', ket: c ? `Berikutnya: ${c.t.nama}` : 'Semua keadaan sudah bisa', nilai: lk / KEGIATAN.length })}

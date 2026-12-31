@@ -11,15 +11,16 @@ import { suratNo, muatSurat } from './mushaf.js';
 import { cariUngkapan, bunyiUngkapan, siapkanUngkapan } from './kajian.js';
 import { cariDialog } from './dialog.js';
 import { bukaHadis, adaKartuHadis, kartuHadis } from './hadits.js';
+import { bukaRihlah, adaKartuRihlah, kartuKataRihlah } from './rihlah.js';
 import { bukaKerap, dataKerap, contohKe, putarContoh, pitaContoh, hitungRingkas } from './kerap.js';
 
-const NAMA = { kerap: 'Kata tersering', kata: 'Kata dari surat', katahadits: 'Kata dari hadis', ungkapan: 'Ungkapan kajian', kalimat: 'Kalimat percakapan' }, FOKUS_KARTU = { kerap: 'quran', kata: 'quran', katahadits: 'hadits', ungkapan: 'kajian', kalimat: 'percakapan' };
+const NAMA = { kerap: 'Kata tersering', kata: 'Kata dari surat', katahadits: 'Kata dari hadis', katarihlah: 'Kata dari Rihlah', ungkapan: 'Ungkapan kajian', kalimat: 'Kalimat percakapan' }, FOKUS_KARTU = { kerap: 'quran', kata: 'quran', katahadits: 'hadits', katarihlah: 'rihlah', ungkapan: 'kajian', kalimat: 'percakapan' };
 // batas kartu sehari menurut waktu belajar, sekitar 12 detik satu kartu
 export const batasUlangan = () => ({ 30: 25, 60: 45, 90: 65 })[S.program.menit || S.set.menit] || 45;
 
 /* ---------- antrean ---------- */
 const pisah = id => { const x = id.lastIndexOf(':'); return [id.slice(0, x), +id.slice(x + 1)]; };
-const ada = { kerap: i => +i < 300, kata: id => adaGrup(id) || !!S.asal[id], katahadits: adaKartuHadis, ungkapan: id => !!cariUngkapan(id), kalimat: id => { const [d, i] = pisah(id); return !!cariDialog(d)?.d.baris[i]; } };
+const ada = { kerap: i => +i < 300, kata: id => adaGrup(id) || !!S.asal[id], katahadits: adaKartuHadis, katarihlah: adaKartuRihlah, ungkapan: id => !!cariUngkapan(id), kalimat: id => { const [d, i] = pisah(id); return !!cariDialog(d)?.d.baris[i]; } };
 // semua kartu yang masih ada isinya. Kata dari surat yang sudah menjadi kartu di 300 kata tersering tidak ditanyakan dua kali. k:12 = kartu tersering nomor 12.
 function semuaKartu() { const W = new Set(S.ringkas.wakil || []); return Object.keys(NAMA).flatMap(j => Object.keys(S[j]).filter(id => ada[j](id) && !(j === 'kata' && (W.has(id) || (id.startsWith('k:') && S.kerap[id.slice(2)])))).map(id => ({ j, id, r: S[j][id] }))); }
 const menunggu = sampai => semuaKartu().filter(x => (x.r.t || '') <= sampai);
@@ -36,7 +37,7 @@ function kartu({ j, id, r }) {
   if (j === 'kerap') { const c = contohKe(+id, (r.b || 0) + (r.s || 0)), k = dataKerap().KERAP[id]; return { qari: qariAcak(), c, tanya: 'Kata yang menyala artinya apa?', ar: k[0][0], arti: k[1], dari: `${namaSurat(c[0])} ayat ${c[1]}` }; }
   if (j === 'kata' && !adaGrup(id)) { const [s, n, i, ar, arti] = S.asal[id]; return { qari: qariAcak(s), c: [s, n, i], tanya: 'Kata yang menyala artinya apa?', ar, arti, dari: `${namaSurat(s)} ayat ${n}` }; }
   if (j === 'kata') { const k = acak(semuaKataData.filter(x => x.grup === id))[0]; return { qari: qariAcak(), c: [k.s, k.n, k.i], tanya: 'Kata yang menyala artinya apa?', ar: k.ar, arti: k.arti, dari: `${namaSurat(k.s)} ayat ${k.n}` }; }
-  if (j === 'katahadits') return kartuHadis(id);
+  if (j === 'katahadits') return kartuHadis(id); if (j === 'katarihlah') return kartuKataRihlah(id);
   if (j === 'ungkapan') { const u = cariUngkapan(id); return { bunyi: bunyiUngkapan(u), tanya: 'Ungkapan ini artinya apa?', ar: u.ar, latin: u.latin, arti: u.arti, siap: () => siapkanUngkapan([u]) }; }
   const [d, i] = pisah(id), x = cariDialog(d), b = x.d.baris[i];
   return { bunyi: () => bunyikanBaris(x.d, b), tanya: `${x.d.lawan[b.siapa]} berkata apa?`, ar: b.ar, latin: b.latin, arti: b.arti, dari: x.d.judul, siap: () => siapkanBaris(x.d, b) };
@@ -46,7 +47,7 @@ const jarak = n => n === 0 ? 'sebentar lagi' : n === 1 ? 'besok' : n < 30 ? `${n
 export function layarUlangan() {
   const balik = S.program.lama ? '#program' : '#beranda';
   // kata dari surat di luar Juz 30 membutuhkan isi suratnya. Kalau belum bisa diambil, kartunya ditunda.
-  const suratAsal = x => x.j === 'kata' && !adaGrup(x.id) ? S.asal[x.id][0] : 0, siap = Promise.all([bukaKerap(), Object.keys(S.katahadits).length ? bukaHadis().catch(() => {}) : 0]).then(() => Promise.allSettled([...new Set(antreanHariIni().slice(0, batasUlangan()).map(suratAsal).filter(Boolean))].map(muatSurat)));
+  const suratAsal = x => x.j === 'kata' && !adaGrup(x.id) ? S.asal[x.id][0] : 0, siap = Promise.all([bukaKerap(), Object.keys(S.katahadits).length ? bukaHadis().catch(() => {}) : 0, Object.keys(S.katarihlah).length ? bukaRihlah().catch(() => {}) : 0]).then(() => Promise.allSettled([...new Set(antreanHariIni().slice(0, batasUlangan()).map(suratAsal).filter(Boolean))].map(muatSurat)));
   return denganIsi('quran', 'Ulangan pintar', balik, siap, () => {
     hitungRingkas(); const semua = antreanHariIni().filter(x => (!suratAsal(x) || suratNo(suratAsal(x))) && (x.j !== 'katahadits' || kartuHadis(x.id))), antre = acak(semua.slice(0, batasUlangan())).map(x => ({ ...x, lagi: 0 })), sisa = semua.length - antre.length;
     if (!antre.length) return kosong(balik);

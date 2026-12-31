@@ -7,6 +7,9 @@ const ISI = { ...KATA }, siap = {}, HURUF = /[\u0621-\u064a]/;
 // arti untuk modul besar diambil saat modulnya dibuka. Kalau gagal, kalimatnya tetap tampil tanpa arti per kata.
 export const siapkanKata = nama => siap[nama] = siap[nama] || import(`../data/kata/${nama}.js`).then(m => { Object.assign(ISI, m.KATA); }).catch(() => { delete siap[nama]; });
 
+// arti dari naskah yang sudah terbuka (Rihlah): [[kalimat, arti per kata], ...]. Yang sudah ada tidak ditimpa.
+export const daftarkanKata = D => { for (const [t, a] of D) { const k = kunciKata(t); if (!ISI[k]) ISI[k] = a; } };
+
 // [[kata-kata Arab, arti], ...]. Dua kata yang artinya menyatu menjadi satu pasangan. null bila kalimatnya belum punya arti per kata.
 export function artiKata(teks) {
   const v = ISI[kunciKata(teks)]; if (!v) return null;

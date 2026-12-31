@@ -1,6 +1,13 @@
 // Sejarah versi. Baris paling atas adalah versi berkas-berkas ini, dan isinya sama dengan versi.json.
 // Aplikasi yang sudah terpasang membaca versi.json untuk mengetahui ada versi baru, jadi setiap perubahan perlu nomor baru di sini.
 export const RIWAYAT = [
+  { v: '12.0', t: '2026-12-31', nama: 'Rihlah, kursus bahasa Arab', isi: [
+    'Modul baru: 36 pelajaran dalam tiga tingkat, Dasar, Menengah, dan Lanjut. Ceritanya mengikuti Hasan dari Indonesia ke Makkah, Madinah, lalu kuliah.',
+    'Setiap pelajaran punya lima langkah: kartu kata bergambar, cerita, pola kalimat, tirukan, dan uji hafalan.',
+    '399 kata bergambar dengan jembatan ingatan, yaitu kata Indonesia yang masih seakar. Semuanya masuk ke Ulangan pintar.',
+    'Setiap pelajaran yang lulus memberi satu cap di paspor Anda, dan setiap tingkat punya ujian sendiri.',
+    'Bahasa baku dan logat Hijaz ditaruh berdampingan, dan setiap pelajaran ditutup dengan satu ayat yang memakai kata yang baru dipelajari.',
+    'Naskahnya ditulis baru, tidak menyalin buku mana pun. Belum diperiksa ustadz dan penutur asli.'] },
   { v: '11.1.1', t: '2026-12-31', nama: 'Angka kecepatan radio dibetulkan', isi: ['Kecepatan Radio Kita dan radio Al-Qur\'an Uni Emirat, Kuwait, dan Madinah di daftar sekarang sesuai hasil pengukuran siaran aslinya.'] },
   { v: '11.1', t: '2026-12-31', nama: 'Radio Online', isi: [
     'Modul baru: 20 radio sunnah dari Indonesia, Arab Saudi, Qatar, Uni Emirat, dan Kuwait dalam satu daftar. Ketuk satu baris untuk langsung pindah radio.',

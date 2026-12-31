@@ -19,6 +19,7 @@ const LUKIS = {
   kampus: isi('M12 24v9.5c0 3.7 5.5 6.5 12 6.5s12-2.8 12-6.5V24z', '#FFE9BC') + isi('M22.3 9.7a4 4 0 0 1 3.4 0L44 18.2c1.5.7 1.5 2.9 0 3.6l-18.3 8.5a4 4 0 0 1-3.4 0L4 21.8c-1.5-.7-1.5-2.9 0-3.6z') + grs('M24 20l15.5 3.5V33', G, 2.8) + bul(39.5, 35.5, 3.2, G),
   kursus: kot(9, 12, 30, 30, 2) + Array.from({ length: 4 }, (_, i) => kot(9 + i * 8, 7, 6, 7, 1.6)).join('') + [13.5, 26.5].map(x => isi(`M${x} 27v-6.5a4 4 0 0 1 8 0V27z`, G) + kot(x - 1.3, 26.5, 10.6, 2.6, 1.3, D)).join('') + isi('M19 42v-6.5a5 5 0 0 1 10 0V42z', D) + bul(26, 38, 1.1, G),
   nahwu: grs('M8 19.5c0 8.7 6 12 16 12s16-3.3 16-12', W, 5.6) + bul(24, 40.5, 3.4, G) + grs('M19 12.5l11-5.5', G, 4.2),
+  rihlah: kot(9, 4, 30, 40, 5) + kot(9, 4, 5.5, 40, 2.5, P) + bul(26, 18, 8.6, D) + isi('M29.6 21.6a6 6 0 1 1-3-8.6 4.8 4.8 0 0 0 3 8.6z', G) + bintang(29.4, 16.4, 2.5) + grs('M19 33.500h14M21.500 38h9', G, 2.6),
   sharaf: kot(4.5, 7, 11, 11, 3) + kot(18.5, 4, 11, 11, 3, G) + kot(32.5, 7, 11, 11, 3) + grs('M10 21v3.5M24 18v6.5M38 21v3.5', G, 2.8) + isi('M4 27.500h40v8.500a7 7 0 0 1-7 7H11a7 7 0 0 1-7-7z') + kot(8.5, 31, 8.5, 7.5, 2, D) + kot(19.8, 31, 8.5, 7.5, 2, D) + kot(31, 31, 8.5, 7.5, 2, D),
   // Modul Do'a: tangan menengadah, dan satu gambar untuk tiap keadaan
   radio: grs('M15 15 36 5.500', W, 2.800) + bul(37, 5, 2.400, G) + kot(5, 14.500, 38, 27, 6.500) + bul(16.500, 28, 7.800, D) + bul(16.500, 28, 3.600, G) + kot(27.500, 19.500, 12, 6.500, 2, G) + grs('M33 19.500v6.500', D, 2) + bul(30.500, 33.500, 2.500, D) + bul(37, 33.500, 2.500, D) + kot(10, 41, 5, 3.500, 1.500, P) + kot(33, 41, 5, 3.500, 1.500, P),
@@ -117,5 +118,5 @@ export const gambar = (n, f = '', kelas = '') => `<span class="bingkai ${f ? `f-
 
 // gambar besar yang samar di panggung latihan, dipasang sekali sebagai variabel gaya
 const lepas = t => t.replace(/var\(--[a-z0-9]+,?([^)]*)\)/g, '#17323C');
-for (const n of ['quran', 'hadits', 'percakapan', 'kajian', 'kampus', 'kursus', 'nahwu', 'sharaf', 'doa', 'utilitas', 'radio'])
+for (const n of ['quran', 'hadits', 'percakapan', 'kajian', 'kampus', 'kursus', 'rihlah', 'nahwu', 'sharaf', 'doa', 'utilitas', 'radio'])
   document.documentElement.style.setProperty(`--hias-${n}`, `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">${lepas(LUKIS[n])}</svg>`)}")`);
