@@ -121,7 +121,7 @@ function gambarHasil(q, L) {
     ${H.jenis === 'ayat' ? '' : saringan()}${legenda}${nota.map(t => `<p class="nota-cari">${t}</p>`).join('')}
     ${U.length > 1 ? `<div class="kelompok-cari geser" role="group" aria-label="Kelompok hasil"><button type="button" data-aksi="kelompok" data-k="">Semua <span>${ribuan(n)}</span></button>${U.map(k => `<button type="button" data-aksi="kelompok" data-k="${k}">${NAMA[k](H)[1]} <span>${ribuan(jumlah(k))}</span></button>`).join('')}</div>` : ''}
     <div class="kata-arabnya" hidden></div><div class="temuan-semua"></div>
-    ${n ? `<p class="ingat">Terjemah dari Kementerian Agama RI. ${H.jenis === 'arti' ? 'Kata Arab yang diberi warna dipilih memakai arti per kata, yang belum diperiksa ustadz.' : 'Ketuk Buka untuk membaca ayat lengkap dengan arti tiap kata.'}</p>` : H.jenis === 'ayat' || L.length ? '' : saranKosong()}`;
+    ${n ? `<p class="ingat">Terjemah dari Kementerian Agama RI. ${H.jenis === 'arti' ? 'Kata Arab yang diberi warna dipilih memakai arti per kata.' : 'Ketuk Buka untuk membaca ayat lengkap dengan arti tiap kata.'}</p>` : H.jenis === 'ayat' || L.length ? '' : saranKosong()}`;
   gambarDaftar(); if ($('.saring-cari')) pasangSaringan(); kataArabnya();
 }
 const kotakLangsung = L => L.length ? `<section class="rak langsung"><h2 class="tersembunyi">Langsung ke</h2><ul>${L.map(x => `<li><a href="${x.ke}"><span class="no-surat">${ik('buku', 20)}</span><span class="nama"><b>${x.t}</b><small>${x.k}</small></span>${x.ar ? `<span class="nama-arab" lang="ar" dir="rtl">${x.ar}</span>` : ik('lanjut', 20)}</a></li>`).join('')}</ul></section>` : '';

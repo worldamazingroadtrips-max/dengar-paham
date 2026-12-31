@@ -77,7 +77,7 @@ export function layarQuran() {
       <li><a class="baris-ke" href="#tes-semua">${gambar('tes')}<span class="nama"><b>Tes campuran</b><small>Ayat acak dari surat yang sudah dilatih, qari acak</small></span>${ik('lanjut', 20)}</a></li>
       <li><a class="baris-ke" href="#salat">${gambar('salat')}<span class="nama"><b>Dengar di salat sungguhan</b><small>Siaran resmi dari Masjid Nabawi dan Masjidil Haram</small></span>${ik('lanjut', 20)}</a></li>
       <li><a class="baris-ke" href="#nahwu">${gambar('nahwu', 'nahwu')}<span class="nama"><b>Nahwu dasar</b><small>Mengapa rabbuka, rabbaka, dan rabbika berbeda, dengan contoh ayat</small></span>${ik('lanjut', 20)}</a></li></ul></section>
-    <p class="ingat">Arti per kata disusun Claude dan belum diperiksa ustadz. Terjemah tiap ayat dari Kementerian Agama RI. Bahasa Al-Qur'an adalah fusha. Untuk mengobrol, orang Saudi memakai logat daerahnya, yang ada di menu Percakapan dan Saudi Arabic Basic Course.</p>
+    <p class="ingat">Bahasa Al-Qur'an adalah fusha. Untuk mengobrol, orang Saudi memakai logat daerahnya, yang ada di menu Percakapan dan Saudi Arabic Basic Course.</p>
   </main>`;
   if (S.terakhir.length && infoSurat(S.terakhir[0])) $('.dua-jalan').insertAdjacentHTML('beforebegin', lanjutBaca());
   const isi = () => { const k = DAFTAR[S.set.daftar] ? S.set.daftar : 'juz30'; $('.daftar-surat').innerHTML = DAFTAR[k][1](); $$('.pilih-daftar button').forEach(e => e.setAttribute('aria-pressed', e.dataset.k === k)); if (k === 'semua') pasangJuz(); };

@@ -85,7 +85,7 @@ export function layarKerap(k) {
     <main class="wadah tumpuk">
       ${[['Seratus kata pertama', 'Membuka 59% kata di Al-Qur\'an.'], ['Seratus kata kedua', 'Naik menjadi 69%.'], ['Seratus kata ketiga', 'Naik menjadi 75%.']].map(([j, t], x) => `<section><h2>${j}</h2><p class="redup">${t}</p><div class="petak-kata">${Array.from({ length: 10 }, (_, y) => petak(x * 10 + y + 1)).join('')}</div></section>`).join('')}
       <section><h2>Cara menghitungnya</h2><p>Dihitung dari semua ${D.CAKUP.total.toLocaleString('id-ID')} kata di Al-Qur'an. Sebuah kata dihitung dikenal kalau kata dasarnya sudah Anda ingat lagi di hari sesudah dipelajari. Nama seperti Allah, Musa, dan Ibrahim dihitung sejak awal, sekitar ${persen(D.CAKUP.nama / D.CAKUP.total * 100)}.</p></section>
-      <p class="ingat">Mengenal 75% kata belum berarti paham 75% maksudnya, karena kata yang jarang sering menjadi kunci kalimat. Karena itu surat-suratnya tetap dilatih utuh. Jumlah kata dari Quranic Arabic Corpus, artinya disusun Claude dan belum diperiksa ustadz.</p></main>`;
+      <p class="ingat">Mengenal 75% kata belum berarti paham 75% maksudnya, karena kata yang jarang sering menjadi kunci kalimat. Karena itu surat-suratnya tetap dilatih utuh.</p></main>`;
     const gambar = () => { const p = petaSurat(suratPeta); $('.tempat-peta').innerHTML = `${p.gambar}<p class="ket-peta">Satu garis satu kata. Di surat ${namaSurat(suratPeta)}, <b>${p.n}</b> dari ${p.jumlah} kata sudah terang.</p>`; $$('.pilih-peta button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === suratPeta)); };
     pasangAksi({ peta(el) { suratPeta = +el.dataset.s; gambar(); } }); gambar();
   });

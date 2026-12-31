@@ -204,7 +204,7 @@ export function layarSekarang(a) {
       teks: g => `<section class="catatan-k"><h2>${g.nama}</h2>${g.teks.map(t => `<p class="alinea">${t}</p>`).join('')}</section>`,
       kalimat: g => `<section class="catatan-k"><h2>${g.nama}</h2>${g === kalimatAwal ? sakelarKata() : ''}${kalimat(g.isi, 'k')}</section>`,
       pekerja: g => `<section class="catatan-k"><h2>${g.nama}</h2><p>${g.teks}</p>${kalimat(g.isi, 'm')}</section>`,
-      sumber: g => `<section><h2>${g.nama}</h2><ul class="sumber-daftar">${g.isi.map(([n, k, u]) => `<li><b><a class="tautan" href="${u}" target="_blank" rel="noopener">${n}</a></b>${k}</li>`).join('')}</ul><p class="ingat">Pengelompokannya disusun Claude dan belum diperiksa penutur asli.</p></section>` };
+      sumber: g => `<section><h2>${g.nama}</h2><ul class="sumber-daftar">${g.isi.map(([n, k, u]) => `<li><b><a class="tautan" href="${u}" target="_blank" rel="noopener">${n}</a></b>${k}</li>`).join('')}</ul></section>` };
     const isi = SEKARANG.map(g => rupa[g.jenis](g)).join('');
     app.innerHTML = `${penggung('Zaman sekarang', '#kursus', 'Dengar semua contoh', 'Yang berubah sejak buku ini ditulis tahun 1975, dan beda Jeddah dengan Riyadh.')}<main class="wadah tumpuk">${isi}<a class="btn kedua lebar" href="#nahwu-beda">Beda fusha dan logat Jeddah</a>${labelBuatan}</main>`;
     pasangAksi(pemutar(D));

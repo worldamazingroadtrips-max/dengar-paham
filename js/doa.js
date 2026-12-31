@@ -61,7 +61,7 @@ const namaPembaca = d => d.q ? qariId(S.set.qari).pendek : adaSuara(d) ? pembaca
 const sebutJumlah = n => n > 1 ? `Dibaca ${n} kali` : '';
 function kartuSumber(d) {
   const L = [d.dariQuran || d.q ? ['Ayat', `<a class="tautan" href="#ayat-${d.q[0]}-${d.q[1] || 1}">${KUTIP(d)}</a>`] : '', d.p ? ['Doa', d.p] : '', d.r?.length ? ['Hadis', d.r.join(', ')] : '', d.g ? ['Derajat', d.g] : '', d.h ? ['Teks lengkap', `<a class="tautan" href="#hadis-lihat-${d.h}">Buka hadisnya</a>`] : '', ['Terjemah', d.q ? 'Kementerian Agama RI, seluruh ayatnya' : d.a ? 'HadeethEnc.com' : 'Disusun Claude, belum diperiksa ustadz'], ['Suara', d.q ? qariId(S.set.qari).nama : adaSuara(d) ? `${pembaca(d).join('; ')}. Diputar dari IslamHouse.com` : 'Belum ada rekaman']].filter(Boolean);
-  return `<section class="sumber-d"><h2>Dari mana doa ini</h2><dl>${L.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${d.q ? '' : '<p class="ingat">Arti per kata disusun Claude dan belum diperiksa ustadz.</p>'}</section>`;
+  return `<section class="sumber-d"><h2>Dari mana doa ini</h2><dl>${L.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>`;
 }
 
 /* ---------- halaman utama ---------- */
@@ -83,8 +83,7 @@ function layarUtama() {
         ${[['#doa-quran', 'quran', 'quran', "Doa di dalam Al-Qur'an", `${L.quran.length} doa para nabi dan orang saleh`, L.quran], ['#doa-hadis', 'hadits', 'hadits', 'Doa dari hadis', `${L.hadis.length} doa, sahih atau hasan`, L.hadis]].map(([ke, g, f, a, b, X]) => `<li><a class="petak f-${f}" href="${ke}">${gambar(g)}<span class="nama"><b>${a}</b><small>${b}</small>${bilahNilai(X.filter(d => hafal(d.id)).length / X.length)}</span>${ik('lanjut', 22)}</a></li>`).join('')}
         ${Object.entries(WAKTU).map(([k, [a, g]]) => `<li><a class="petak langit-${k}" href="#doa-${k}">${gambar(g)}<span class="nama"><b>${a}</b><small>${L.dzikir.filter(d => d.w.includes(k)).length} bacaan sesuai sunnah</small></span>${ik('lanjut', 22)}</a></li>`).join('')}</ul></section>
       ${berikut.length ? `<section class="rak"><h2>Mulai dari yang pendek</h2><ul>${berikut.map(i => baris(PETA.get(i))).join('')}</ul></section>` : ''}
-      <section class="rak"><h2>Supaya tepat</h2><ul><li><a href="#doa-adab">${gambar('sumber', F)}<span class="nama"><b>Adab berdoa</b><small>Dan doa yang sengaja tidak dipasang di sini</small></span>${ik('lanjut', 20)}</a></li></ul></section>
-      <p class="ingat">Setiap doa mencantumkan ayat atau nomor hadisnya. Pilihan doa, arti per kata, dan sebagian terjemah disusun Claude, dan belum diperiksa ustadz.</p></main>`;
+      <section class="rak"><h2>Supaya tepat</h2><ul><li><a href="#doa-adab">${gambar('sumber', F)}<span class="nama"><b>Adab berdoa</b><small>Dan doa yang sengaja tidak dipasang di sini</small></span>${ik('lanjut', 20)}</a></li></ul></section></main>`;
   pasangAksi({});
 }
 
@@ -213,7 +212,7 @@ const HINDARI = [['Allahumma laka shumtu, saat berbuka', 'Riwayatnya lemah.', 'b
 function layarAdab() {
   app.innerHTML = `<header class="panggung f-${F}"><div class="wadah"><div class="kepala">${kepala('Adab berdoa', { balik: '#doa' })}</div><p class="capaian">Yang diajarkan Nabi ﷺ tentang cara meminta kepada Allah.</p></div></header><main class="wadah tumpuk"><ol class="adab-d">${ADAB.map(([a, b, c]) => `<li><b>${a}</b><p>${b}</p><small>${c}</small></li>`).join('')}</ol>
     <section class="hindari-d"><h2>Yang sengaja tidak dipasang</h2><p>Doa berikut banyak beredar, tetapi riwayatnya lemah atau diperselisihkan. Di bawah tiap doa ada gantinya yang lebih kuat.</p><ul>${HINDARI.map(([a, b, k]) => `<li><b>${a}</b><p>${b}</p><a class="tautan" href="#doa-${k}">${PETA.get(k).j}</a></li>`).join('')}</ul></section>
-    <section class="sumber-d"><h2>Dari mana doa-doa ini</h2><dl><div><dt>Doa dari hadis</dt><dd><i>Hisnul Muslim</i>, Sa'id bin Ali al-Qahtani, dan HadeethEnc.com</dd></div><div><dt>Dzikir pagi dan petang</dt><dd>Daftarnya mengikuti almanhaj.or.id, disusun Yazid bin Abdul Qadir Jawas</dd></div><div><dt>Nomor hadis</dt><dd>Dicocokkan satu per satu dengan teks enam kitab hadis</dd></div><div><dt>Derajat</dt><dd>Menurut ulama yang disebut di tiap doa</dd></div></dl><p class="ingat">Pilihan doa, arti per kata, dan sebagian terjemah disusun Claude. Belum diperiksa ustadz. Lembar periksanya ada di <a class="tautan" href="#sumber">Sumber dan izin</a>.</p></section></main>`; pasangAksi({});
+    <section class="sumber-d"><h2>Dari mana doa-doa ini</h2><dl><div><dt>Doa dari hadis</dt><dd><i>Hisnul Muslim</i>, Sa'id bin Ali al-Qahtani, dan HadeethEnc.com</dd></div><div><dt>Dzikir pagi dan petang</dt><dd>Daftarnya mengikuti almanhaj.or.id, disusun Yazid bin Abdul Qadir Jawas</dd></div><div><dt>Nomor hadis</dt><dd>Dicocokkan satu per satu dengan teks enam kitab hadis</dd></div><div><dt>Derajat</dt><dd>Menurut ulama yang disebut di tiap doa</dd></div></dl></section></main>`; pasangAksi({});
 }
 
 /* ---------- pintu masuk ---------- */

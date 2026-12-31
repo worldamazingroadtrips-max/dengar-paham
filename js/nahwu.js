@@ -48,7 +48,7 @@ function layarUtama() {
       <div class="aksi">${n ? `<a class="btn" href="#nahwu-${n}">${j || nilai(n).u ? 'Lanjut' : 'Mulai'} pelajaran ${n}: ${DAFTAR[n - 1][0]}</a>` : '<a class="btn" href="#nahwu-uji">Uji semua pelajaran</a>'}</div>
       ${BAGIAN.map(([nama, a, b]) => `<section class="rak"><h2>${nama}</h2><ul>${Array.from({ length: b - a + 1 }, (_, i) => barisPelajaran(a + i)).join('')}</ul></section>`).join('')}
       <section class="rak"><h2>Di luar pelajaran</h2><ul>${HALAMAN.map(barisHalaman).join('')}${barisHalaman(['#nahwu-uji', 'Uji semua pelajaran', nilai('semua').u ? `Hasil terbaik ${Math.round(nilai('semua').u * 100)}%` : 'Dua puluh soal acak dari lima belas pelajaran'])}</ul></section>
-      <p class="ingat">Disusun Claude dan belum diperiksa ustadz. Teks dan terjemah ayat dari Kementerian Agama RI, dibacakan qari. Kalimat lain memakai suara buatan komputer, dan akhir katanya sengaja dibaca lengkap supaya terdengar.</p></main>`;
+      <p class="ingat">Akhir kata di setiap kalimat sengaja dibaca lengkap supaya terdengar.</p></main>`;
     siapkan(D); const bunyikan = () => { const el = $('.bedah'); ucapkan(D[ke][0], { suara: D[ke][1] }); setTimeout(() => el.classList.add('berbunyi'), 0); };
     pasangAksi({ bunyi: bunyikan, tukar() { ke = 1 - ke; $('.peraga').innerHTML = bedah(ke ? l.tukar : l.bedah, 0); $('.bedah').classList.add('baru'); bunyikan(); } });
   });

@@ -151,7 +151,7 @@ export function layarHadis(n) {
     suara: { pilih: pilihPembaca(), nama: () => pembaca(kini()).nama, terbaca: k => terbaca(h, k), bunyikan: (a, b, opsi) => bunyikanHadis(h, a, b, opsi), siapkan: () => siapkanKata(h, kini()) },
     usai() { const r = S.hadits[h.n] = S.hadits[h.n] || {}; r.d = (r.d || 0) + 1; r.t = tanggal(); simpan(); }, sesudah: ' Sekarang coba latih.',
     tombol: `<a class="btn" href="#hadis-${h.n}-latih">Latih hadis ini</a>`, bagi: () => [`Hadis ${h.n}`, teksBagikan(h, `Hadis ${h.n}: ${h.tema}`)],
-    ingat: `Ketuk satu penggal untuk mendengarnya. Baris yang redup adalah sanad, yaitu siapa yang meriwayatkan. Arti per kata disusun Claude dan belum diperiksa ustadz.${h.baca ? ' Pembacanya mengikuti kitab al-Arba\'in. Kalau lafaznya sedikit berbeda dengan teks HadeethEnc, bedanya ditulis di bawah penggalnya.' : ''}`
+    ingat: `Ketuk satu penggal untuk mendengarnya. Baris yang redup adalah sanad, yaitu siapa yang meriwayatkan.${h.baca ? ' Pembacanya mengikuti kitab al-Arba\'in. Kalau lafaznya sedikit berbeda dengan teks HadeethEnc, bedanya ditulis di bawah penggalnya.' : ''}`
   });
 }
 

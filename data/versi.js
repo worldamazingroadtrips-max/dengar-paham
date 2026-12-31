@@ -1,6 +1,7 @@
 // Sejarah versi. Baris paling atas adalah versi berkas-berkas ini, dan isinya sama dengan versi.json.
 // Aplikasi yang sudah terpasang membaca versi.json untuk mengetahui ada versi baru, jadi setiap perubahan perlu nomor baru di sini.
 export const RIWAYAT = [
+  { v: '12.0.3', t: '2026-12-31', nama: 'Halaman belajar lebih bersih', isi: ['Catatan asal bahan di bawah halaman belajar dihapus. Semuanya sekarang berkumpul di Sumber dan izin, dan di Ketentuan dan privasi.'] },
   { v: '12.0.2', t: '2026-12-31', nama: 'Halaman Tentang lebih ringkas', isi: ['Satu catatan di halaman Tentang dihapus. Keterangannya tetap ada di Ketentuan dan privasi, dan di Sumber dan izin.'] },
   { v: '12.0.1', t: '2026-12-31', nama: 'Halaman kursus lebih ringkas', isi: ['Catatan panjang di bawah halaman Saudi Arabic Basic Course dihapus. Keterangan bukunya tetap ada di Sumber dan izin.'] },
   { v: '12.0', t: '2026-12-31', nama: 'Rihlah, kursus bahasa Arab', isi: [
