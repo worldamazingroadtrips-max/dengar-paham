@@ -61,6 +61,7 @@ const bawaan = () => ({
   kursus: {},                           // Saudi Arabic Basic Course, per nomor pelajaran: langkah yang dibuka dan nilai terbaik
   hadits: {},                           // Al-Hadits, per nomor hadis: nilai latihan terbaik (b) dan berapa kali selesai didengar (d)
   katahadits: {},                       // kata dari hadis, kunci "nomor hadis:nomor kata": catatan ulangan pintar
+  doa: {},                              // Do'a: u catatan hafalan per doa, z dzikir hari ini
   sharaf: {},                           // Sharaf Bergambar: sama seperti irab
   irab: {},                             // Nahwu Bergambar: nilai terbaik per pelajaran, dan jumlah salah per pelajaran
   nahwu: {},                            // Nahwu dasar, per nomor pelajaran: nilai latihan terbaik
@@ -150,7 +151,7 @@ let A = {};
 export const pasangAksi = o => { A = o; };
 app.addEventListener('click', e => {
   const el = e.target.closest('[data-aksi]');
-  if (el && !el.disabled && A[el.dataset.aksi]) A[el.dataset.aksi](el);
+  if (el && !el.disabled && A[el.dataset.aksi]) A[el.dataset.aksi](el, e);
 });
 // kirim teks sebagai berkas lewat WhatsApp dan lainnya. Kalau tidak bisa, teksnya disalin.
 export async function bagikanTeks(judul, teks) {

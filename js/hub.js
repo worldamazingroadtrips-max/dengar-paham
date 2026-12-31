@@ -5,6 +5,7 @@ import { kepalaFokus } from './bingkai.js';
 import { kartuKursus } from './kursus.js';
 import { kartuNahwu } from './nahwu.js';
 import { kartuIrab, NAMA_IRAB, irabLulus } from './irab.js';
+import { kartuDoa, NAMA_DOA, jumlahHafal } from './doa.js';
 import { kartuSharaf, NAMA_SHARAF, sharafLulus } from './sharaf.js';
 import { berikutDialog, lulusTopik } from './dialog.js';
 import { kenalUngkapan, jumlahUngkapan } from './kajian.js';
@@ -18,6 +19,7 @@ import { VERSI } from './tentang.js';
 // kunci, alamat, tulisan, gambar, warna, tempatnya: hp (hanya bilah bawah), lebar (hanya tablet ke atas), kosong (dua-duanya)
 const MENU = [
   ['beranda', 'Beranda', 'beranda', 'beranda', ''], ['quran', 'Al-Qur\'an', 'quran', 'quran', ''], ['hadits', 'Al-Hadits', 'hadits', 'hadits', ''],
+  ['doa', "Do'a", 'doa', 'doa', 'lebar'],
   ['belajar', 'Belajar', 'belajar', 'belajar', 'hp'],
   ['percakapan', 'Percakapan', 'percakapan', 'percakapan', 'lebar'], ['kajian', 'Kajian', 'kajian', 'kajian', 'lebar'], ['kampus', 'Kampus', 'kampus', 'kampus', 'lebar'],
   ['kursus', '<i class="panjang">Saudi Arabic Basic Course</i><i class="singkat">Saudi Course</i>', 'kursus', 'kursus', 'lebar'], ['irab', 'Nahwu', 'nahwu', 'nahwu', 'lebar'], ['sharaf', 'Sharaf', 'sharaf', 'sharaf', 'lebar'],
@@ -35,7 +37,9 @@ export const petak = ({ ke, g, f, nama, ket, kecil = '', nilai }) => `<li><a cla
 export function layarBelajar() {
   const k = kartuKursus(), n = kartuNahwu(), p = berikutDialog('percakapan'), c = berikutDialog('kampus'), lp = TOPIK.filter(lulusTopik).length, lk = KEGIATAN.filter(lulusTopik).length, u = kenalUngkapan(), ju = jumlahUngkapan(), g = ulanganHariIni(), t = bunyiLulus();
   app.innerHTML = `${kepalaFokus('kursus', 'Belajar', 'Pilih yang ingin Anda kuasai hari ini.')}
-  <main class="wadah tumpuk"><section><h2>Bahasa untuk dipakai</h2><ul class="deret-petak">
+  <main class="wadah tumpuk"><section><h2>Ibadah sehari-hari</h2><ul class="deret-petak">
+    ${petak({ ke: '#doa', g: 'doa', f: 'doa', nama: NAMA_DOA, ket: kartuDoa().nama, nilai: jumlahHafal() / 194 })}</ul></section>
+  <section><h2>Bahasa untuk dipakai</h2><ul class="deret-petak">
     ${petak({ ke: '#percakapan', g: 'percakapan', f: 'percakapan', nama: 'Percakapan', ket: p ? `Berikutnya: ${p.t.nama}` : 'Semua keadaan sudah bisa', nilai: lp / TOPIK.length })}
     ${petak({ ke: '#kajian', g: 'kajian', f: 'kajian', nama: 'Kajian', ket: `${u} dari ${ju} ungkapan sudah dikenali`, nilai: u / ju })}
     ${petak({ ke: '#kampus', g: 'kampus', f: 'kampus', nama: 'Kampus', ket: c ? `Berikutnya: ${c.t.nama}` : 'Semua keadaan sudah bisa', nilai: lk / KEGIATAN.length })}
