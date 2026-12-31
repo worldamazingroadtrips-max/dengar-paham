@@ -1,4 +1,5 @@
 [
+{"v": "12.0.9", "t": "2026-12-31", "nama": "Pembaruan lebih tahan internet putus", "isi": ["Berkas yang gagal diambil saat memasang versi baru sekarang dicoba lagi sendiri, jadi tulisan \"Belum berhasil\" akan jauh lebih jarang muncul."]},
 {"v": "12.0.8", "t": "2026-12-31", "nama": "Tahun buku tidak disebut lagi di pelajaran", "isi": ["Di pelajaran 31, 46, 48, dan 49 sekarang cukup tertulis bahwa itu aturan, angka, atau berita lama."]},
 {"v": "12.0.7", "t": "2026-12-31", "nama": "Label naskah percakapan dirapikan", "isi": ["Label kecil di percakapan tidak lagi menyebut tahun buku."]},
 {"v": "12.0.6", "t": "2026-12-31", "nama": "Catatan pelajaran lebih ringkas", "isi": ["Tahun terbit buku tidak lagi disebut di catatan pelajaran 8, 11, 28, 36, dan percakapan Restoran. Penanda untuk aturan dan berita lama di pelajaran 31, 46, 48, dan 49 tetap ada."]},
