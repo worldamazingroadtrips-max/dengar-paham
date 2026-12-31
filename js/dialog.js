@@ -20,7 +20,7 @@ export function berikutDialog(fokus) {
   return null;
 }
 const rumah = f => f === 'kampus' ? '#kampus' : '#percakapan';
-const asalSuara = d => d.fsi ? `<p class="label-suara">${KET_SUARA} Naskah kursus FSI 1975.</p>` : labelBuatan;
+const asalSuara = d => d.fsi ? `<p class="label-suara">${KET_SUARA} Naskah kursus FSI.</p>` : labelBuatan;
 
 /* ---------- halaman utama percakapan dan kampus ---------- */
 const barisTopik = t => { const n = Math.max(...t.dialog.map(d => nilaiDialog(d.id))); return `<li><a href="${t.dialog.length > 1 ? '#topik-' + t.id : '#dialog-' + t.dialog[0].id}">${gambar(t.id)}<span class="nama"><b>${t.nama}</b><small>${n >= LULUS ? 'Sudah bisa ' + t.bisa : t.bisa[0].toUpperCase() + t.bisa.slice(1)}</small></span>${n ? bilahNilai(n, 'pendek') : ik('lanjut', 20)}</a></li>`; };
