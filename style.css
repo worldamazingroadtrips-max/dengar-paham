@@ -201,7 +201,6 @@ ol,ul{list-style:none;padding:0}
 /* zaman sekarang: yang berubah sejak buku 1975, dan beda Jeddah dengan Riyadh */
 .zaman{padding:18px 20px 20px;border-radius:24px 24px 24px 8px;background:color-mix(in srgb,var(--quran) 12%,var(--kartu))}.zaman h2{display:flex;align-items:center;gap:9px;font-size:20px}.zaman h2 svg{flex:none;color:var(--quran)}.zaman h3{margin-top:14px;font:600 17px/1.4 var(--isi)}.deret-contoh+h3{margin-top:22px}.zaman p{margin-top:5px}.zaman p i,.zaman h3 i{font-style:normal;font-weight:600;color:var(--quran)}.zaman>.tautan{display:inline-block;margin-top:16px}
 .zaman-ke{display:flex;align-items:center;gap:15px;margin-top:-8px;padding:13px 16px;border-radius:22px 22px 22px 7px;background:color-mix(in srgb,var(--quran) 12%,var(--kartu))}.zaman-ke>svg{flex:none;color:var(--redup)}
-.tahun{flex:none;display:grid;font:600 14px/1.35 var(--judul);text-align:center}.tahun span{padding:4px 9px 2px;border-radius:9px 9px 3px 3px;color:var(--redup);box-shadow:inset 0 0 0 1.500px var(--garis)}.tahun span+span{margin:-3px 0 0 14px;border-radius:3px 9px 9px 9px;background:var(--quran);color:var(--kartu);box-shadow:none}
 .banding thead th{padding:4px 6px 7px;font-weight:600;text-align:right;color:var(--f)}.banding tbody tr:first-child{border-top:0}.banding td{width:35%}.banding tbody th{color:inherit}.banding.dulu tbody td:nth-child(2) button>*{color:var(--redup)}
 
 /* Nahwu dasar: bunyi akhir kata berwarna. a1 rafak (-u), a2 nasab (-a), a3 jar (-i), a0 mati */
@@ -886,3 +885,4 @@ body:has(.pemutar) .radio-apung{bottom:calc(112px + env(safe-area-inset-bottom))
 .f-rihlah .istilah-atas{margin-top:0;font-size:30px;line-height:1.6;text-align:left;direction:ltr;unicode-bidi:plaintext}.f-rihlah .inti-pelajaran{margin-top:2px}.f-rihlah .kendali{margin-top:16px}.cerita-r .ruas+.per-kata{margin-top:8px}.f-rihlah .capaian+.nilai{margin-top:12px}
 @media(min-width:600px) and (max-width:899px){.pintu-r a{gap:11px}.pintu-r a>svg:last-child{display:none}.pintu-r .nama b{font-size:16px}}
 .giliran .emo-opsi{display:block;margin:4px 0 6px;font-size:62px;line-height:1.15;color:#fff}
+.zaman-ke .bingkai{--b:50px}

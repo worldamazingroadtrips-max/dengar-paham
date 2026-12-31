@@ -30,7 +30,7 @@ export function layarPercakapan() {
   <main class="wadah tumpuk"><p class="kabar"><b>${lulus}</b> dari ${TOPIK.length} keadaan sudah bisa Anda hadapi.</p>${bilahNilai(lulus / TOPIK.length)}
     <div class="aksi">${b ? `<a class="btn" href="${b.ke}">${b.t.nama}: ${b.d.judul}</a>` : ''}</div>
     ${[1, 2, 3].map(m => `<section class="rak"><h2>Bulan ${m}</h2><ul>${topikBulan('percakapan', m).map(barisTopik).join('')}</ul></section>`).join('')}
-    <section class="rak"><h2>Latihan telinga</h2><ul><li><a class="baris-ke" href="#pengumuman-percakapan">${gambar('pengumuman')}<span class="nama"><b>Pengumuman bandara dan kereta</b><small>Bahasa Arab resmi, bicara lebih cepat</small></span>${ik('lanjut', 20)}</a></li><li><a class="baris-ke" href="#sekarang">${gambar('sekarang')}<span class="nama"><b>Dulu dan sekarang, Jeddah dan Riyadh</b><small>Kata yang berubah sejak 1975, dan beda logat dua kota</small></span>${ik('lanjut', 20)}</a></li></ul></section></main>`;
+    <section class="rak"><h2>Latihan telinga</h2><ul><li><a class="baris-ke" href="#pengumuman-percakapan">${gambar('pengumuman')}<span class="nama"><b>Pengumuman bandara dan kereta</b><small>Bahasa Arab resmi, bicara lebih cepat</small></span>${ik('lanjut', 20)}</a></li><li><a class="baris-ke" href="#sekarang">${gambar('sekarang')}<span class="nama"><b>Zaman sekarang, Jeddah dan Riyadh</b><small>Kata baru, dan beda logat dua kota</small></span>${ik('lanjut', 20)}</a></li></ul></section></main>`;
   pasangAksi({});
 }
 export function layarKampus() {

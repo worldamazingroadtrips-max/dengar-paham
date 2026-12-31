@@ -45,7 +45,7 @@ export function layarKursus() {
   app.innerHTML = `${kepalaFokus(F, 'Saudi Arabic <br>Basic Course', 'Arab logat Hijaz, dari sapaan pertama sampai berita.')}
   <main class="wadah tumpuk"><p class="kabar"><b>${j}</b> dari ${JUMLAH} pelajaran selesai. Setiap pelajaran yang lulus uji menyalakan satu jendela.</p>${bilahNilai(j / JUMLAH)}
     <div class="aksi">${n ? `<a class="btn" href="#pelajaran-${n}">${maju(n) || j ? 'Lanjut' : 'Mulai'} pelajaran ${n}: ${DAFTAR[n - 1][0]}</a>` : ''}<a class="btn kedua" href="#pembuka">Cara baca dan bunyi huruf</a></div>
-    <a class="zaman-ke" href="#sekarang"><span class="tahun" aria-hidden="true"><span>1975</span><span>kini</span></span><span class="nama"><b>Zaman sekarang</b><small>Kata yang berubah, dan beda Jeddah dengan Riyadh</small></span>${ik('lanjut', 20)}</a>
+    <a class="zaman-ke" href="#sekarang">${gambar('sekarang')}<span class="nama"><b>Zaman sekarang</b><small>Kata baru, dan beda Jeddah dengan Riyadh</small></span>${ik('lanjut', 20)}</a>
     ${BAGIAN.map(([nama, ket], b) => `<section class="bagian"><h2>${nama}</h2><p>${ket}.</p>${rumah(b)}<details ${b === Math.max(0, kini) ? 'open' : ''}><summary>Pelajaran ${b * 10 + 1} sampai ${b * 10 + 10}${ik('lanjut', 18)}</summary><div class="rak"><ul>${Array.from({ length: 10 }, (_, i) => barisPelajaran(b * 10 + i + 1)).join('')}</ul></div></details></section>`).join('')}
     <section class="rak"><h2>Lampiran buku</h2><ul>${[['#kamus', 'Kamus', 'Cari dari Indonesia, bacaan Latin, atau Arab'], ['#lampiran-ungkapan', 'Ungkapan sopan', 'Makan, bepergian, pernikahan, duka cita'], ['#lampiran-kata', 'Kosakata khusus', 'Kesehatan, hukum, ekonomi, rumah tangga'], ['#lampiran-isyarat', 'Isyarat tangan', 'Empat belas gerakan dan artinya'], ['#lampiran-nama', 'Nama orang Saudi', 'Cara membaca nama ayah, kakek, dan keluarga']].map(([k, a, c], i) => `<li><a class="baris-ke" href="${k}">${gambar(['kamus', 'percakapan', 'kerap', 'sapaan', 'kartu'][i])}<span class="nama"><b>${a}</b><small>${c}</small></span>${ik('lanjut', 20)}</a></li>`).join('')}</ul></section></main>`;
   pasangAksi({});
@@ -130,7 +130,7 @@ const tabel = (T, D) => { const n = Math.max(...T.map(r => r.length)); return `<
 function layarCatatan(l) {
   const D = []; catat(l.no, { c: 1 });
   const contoh = c => c.contoh.length ? `<div class="deret-contoh">${c.contoh.map(x => barisBunyi(x, D.push([x[0], 'k']) - 1)).join('')}</div>` : '';
-  const isi = l.catatan.map(c => `<section class="catatan-k"><h2>${c.nama}</h2>${c.teks ? `<p>${c.teks}</p>` : ''}${contoh(c)}${c.tabel.length ? tabel(c.tabel, D) : ''}</section>`).join('') + (l.sekarang.length ? `<section class="zaman"><h2>${ik('jam', 22)}Zaman sekarang</h2>${l.sekarang.map(c => `<h3>${c.nama}</h3><p>${c.teks}</p>${contoh(c)}`).join('')}<a class="tautan" href="#sekarang">Semua yang berubah sejak 1975</a></section>` : '') + l.budaya.map(c => `<section class="budaya"><h2>${c.nama}</h2><p>${c.teks}</p></section>`).join('');
+  const isi = l.catatan.map(c => `<section class="catatan-k"><h2>${c.nama}</h2>${c.teks ? `<p>${c.teks}</p>` : ''}${contoh(c)}${c.tabel.length ? tabel(c.tabel, D) : ''}</section>`).join('') + (l.sekarang.length ? `<section class="zaman"><h2>${ik('jam', 22)}Zaman sekarang</h2>${l.sekarang.map(c => `<h3>${c.nama}</h3><p>${c.teks}</p>${contoh(c)}`).join('')}<a class="tautan" href="#sekarang">Buka halaman Zaman sekarang</a></section>` : '') + l.budaya.map(c => `<section class="budaya"><h2>${c.nama}</h2><p>${c.teks}</p></section>`).join('');
   app.innerHTML = `${D.length ? penggung('Penjelasan', `#pelajaran-${l.no}`, 'Dengar semua contoh', 'Ketuk kata Arab mana saja untuk mendengarnya.', `Pelajaran ${l.no}`) : `<header class="panggung f-${F}"><div class="wadah">${kepala('Penjelasan', { balik: `#pelajaran-${l.no}`, ke: `Pelajaran ${l.no}` })}</div></header>`}<main class="wadah tumpuk">${D.length ? sakelarKata() : ''}${isi}<div>${kakiLangkah(l, 'catatan')}${D.length ? labelBuatan : ''}</div></main>`;
   pasangAksi(D.length ? pemutar(D) : {});
 }
@@ -206,7 +206,7 @@ export function layarSekarang(a) {
       pekerja: g => `<section class="catatan-k"><h2>${g.nama}</h2><p>${g.teks}</p>${kalimat(g.isi, 'm')}</section>`,
       sumber: g => `<section><h2>${g.nama}</h2><ul class="sumber-daftar">${g.isi.map(([n, k, u]) => `<li><b><a class="tautan" href="${u}" target="_blank" rel="noopener">${n}</a></b>${k}</li>`).join('')}</ul></section>` };
     const isi = SEKARANG.map(g => rupa[g.jenis](g)).join('');
-    app.innerHTML = `${penggung('Zaman sekarang', '#kursus', 'Dengar semua contoh', 'Yang berubah sejak buku ini ditulis tahun 1975, dan beda Jeddah dengan Riyadh.')}<main class="wadah tumpuk">${isi}<a class="btn kedua lebar" href="#nahwu-beda">Beda fusha dan logat Jeddah</a>${labelBuatan}</main>`;
+    app.innerHTML = `${penggung('Zaman sekarang', '#kursus', 'Dengar semua contoh')}<main class="wadah tumpuk">${isi}<a class="btn kedua lebar" href="#nahwu-beda">Beda fusha dan logat Jeddah</a>${labelBuatan}</main>`;
     pasangAksi(pemutar(D));
   });
 }
