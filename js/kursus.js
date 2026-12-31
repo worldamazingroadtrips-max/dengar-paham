@@ -42,7 +42,7 @@ function rumah(b) {
 const barisPelajaran = n => { const [judul, bisa] = DAFTAR[n - 1], m = maju(n), s = pelajaranSelesai(n); return `<li><a href="#pelajaran-${n}"><span class="nomor ${s ? 'nyala' : ''}">${n}</span><span class="nama"><b>${judul}</b><small>${bisa[0].toUpperCase() + bisa.slice(1)}</small></span>${s ? ik('benar', 22) : m ? bilahNilai(m, 'pendek') : ik('lanjut', 20)}</a></li>`; };
 export function layarKursus() {
   const n = pelajaranKini(), j = jumlahSelesai(), kini = n ? Math.ceil(n / 10) - 1 : -1;
-  app.innerHTML = `${kepalaFokus(F, 'Saudi Arabic <br>Basic Course', 'Arab logat Hijaz, dari sapaan pertama sampai berita.')}
+  app.innerHTML = `${kepalaFokus(F, 'Saudi Arabic <br>Basic Course', 'Arab logat Hijaz, dari sapaan pertama sampai mengurus jamaah.')}
   <main class="wadah tumpuk"><p class="kabar"><b>${j}</b> dari ${JUMLAH} pelajaran selesai. Setiap pelajaran yang lulus uji menyalakan satu jendela.</p>${bilahNilai(j / JUMLAH)}
     <div class="aksi">${n ? `<a class="btn" href="#pelajaran-${n}">${maju(n) || j ? 'Lanjut' : 'Mulai'} pelajaran ${n}: ${DAFTAR[n - 1][0]}</a>` : ''}<a class="btn kedua" href="#pembuka">Cara baca dan bunyi huruf</a></div>
     <a class="zaman-ke" href="#sekarang">${gambar('sekarang')}<span class="nama"><b>Zaman sekarang</b><small>Kata baru, dan beda Jeddah dengan Riyadh</small></span>${ik('lanjut', 20)}</a>

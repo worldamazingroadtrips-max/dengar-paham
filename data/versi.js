@@ -1,6 +1,11 @@
 // Sejarah versi. Baris paling atas adalah versi berkas-berkas ini, dan isinya sama dengan versi.json.
 // Aplikasi yang sudah terpasang membaca versi.json untuk mengetahui ada versi baru, jadi setiap perubahan perlu nomor baru di sini.
 export const RIWAYAT = [
+  { v: '12.1', t: '2026-12-31', nama: 'Tiga pelajaran baru untuk umrah dan ziarah', isi: [
+    'Pelajaran 46 sekarang Ziarah di Madinah: jadwal Raudhah, Masjid Quba, dan naik bus.',
+    'Pelajaran 48 sekarang Oleh-oleh dari Tanah Suci: memilih, membeli banyak, dan meminta potongan harga.',
+    'Pelajaran 49 sekarang Membantu jamaah: orang tersesat, barang hilang, kursi roda, dan masalah hotel.',
+    'Ketiganya menggantikan pelajaran lama tentang politik, minyak, dan berita perang.'] },
   { v: '12.0.9', t: '2026-12-31', nama: 'Pembaruan lebih tahan internet putus', isi: ['Berkas yang gagal diambil saat memasang versi baru sekarang dicoba lagi sendiri, jadi tulisan "Belum berhasil" akan jauh lebih jarang muncul.'] },
   { v: '12.0.8', t: '2026-12-31', nama: 'Tahun buku tidak disebut lagi di pelajaran', isi: ['Di pelajaran 31, 46, 48, dan 49 sekarang cukup tertulis bahwa itu aturan, angka, atau berita lama.'] },
   { v: '12.0.7', t: '2026-12-31', nama: 'Label naskah percakapan dirapikan', isi: ['Label kecil di percakapan tidak lagi menyebut tahun buku.'] },

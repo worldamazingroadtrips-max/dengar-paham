@@ -1,5 +1,5 @@
 // Dibuat otomatis dari naskah modul "Saudi Arabic Basic Course" (FSI, 1975). Tulisan Arab, bacaan, dan arti disusun Claude.
-export const BAGIAN = [["Kenalan dan sapaan","Menyapa, menyebut nama, menunjuk barang, dan memakai kata kerja pertama"],["Waktu, jalan, dan pasar","Jam, hari, arah jalan, menawar harga, umur, dan keluarga"],["Bepergian dan janji","Taksi, telepon, kantor, sekolah, dan rencana perjalanan"],["Hidup sehari-hari","Bandara, pasar, cuaca, penjahit, jamuan, dan rumah makan"],["Rumah, surat, dan dunia","Menyewa rumah, kantor pos, sakit, hari raya, Ramadan, dan berita"]];
+export const BAGIAN = [["Kenalan dan sapaan","Menyapa, menyebut nama, menunjuk barang, dan memakai kata kerja pertama"],["Waktu, jalan, dan pasar","Jam, hari, arah jalan, menawar harga, umur, dan keluarga"],["Bepergian dan janji","Taksi, telepon, kantor, sekolah, dan rencana perjalanan"],["Hidup sehari-hari","Bandara, pasar, cuaca, penjahit, jamuan, dan rumah makan"],["Rumah, surat, dan ziarah","Menyewa rumah, kantor pos, sakit, hari raya, ziarah, dan mengurus jamaah"]];
 export const DAFTAR = [
 ["Halo, apa kabar?","menyapa orang dan menanyakan kabarnya",16,0],
 ["Selamat pagi","menyapa pagi dan sore, dan menjawab \"kapan tiba?\"",23,0],
@@ -46,9 +46,9 @@ export const DAFTAR = [
 ["Di kantor pos","mengirim surat dan paket ke Indonesia",14,0],
 ["Kepala saya sakit","menyebut bagian tubuh yang sakit dan meminta tolong",19,0],
 ["Selamat hari raya","mengundang orang dan bertukar ucapan hari raya",25,0],
-["Negara dan surat kabar","berbicara tentang bentuk negara dan isi berita",17,0],
+["Ziarah di Madinah","bercerita tentang ziarah dan mengatur kunjungan ke Raudhah dan Quba",16,0],
 ["Besok Ramadan","menjelaskan puasa dan rukun Islam",32,0],
-["Barang dari seluruh dunia","berbicara tentang barang yang dijual ke luar dan dibeli dari luar",21,0],
-["Berita dan masalah","membicarakan berita, masalah, dan jalan keluarnya",16,0],
+["Oleh-oleh dari Tanah Suci","memilih oleh-oleh, membeli banyak, dan meminta potongan harga",18,0],
+["Membantu jamaah","melaporkan orang tersesat, mencari barang hilang, dan menyelesaikan masalah hotel",15,0],
 ["Ulangan terakhir","bercakap panjang dengan tuan rumah dan bercerita tentang hidup di Saudi",10,2]
 ];
