@@ -1,6 +1,9 @@
 // Sejarah versi. Baris paling atas adalah versi berkas-berkas ini, dan isinya sama dengan versi.json.
 // Aplikasi yang sudah terpasang membaca versi.json untuk mengetahui ada versi baru, jadi setiap perubahan perlu nomor baru di sini.
 export const RIWAYAT = [
+  { v: '15.0.1', t: '2027-01-01', nama: 'Layar mengikuti bacaan', isi: [
+    "Saat bacaan diputar, layarnya ikut bergeser ke kata yang sedang dibaca. Ini berlaku di Bacaan salat dan di Do'a dan Dzikir. Kalau Anda sedang menggulir sendiri, layarnya dibiarkan.",
+    'Untuk bacaan yang panjang ada tombol Berhenti yang melayang di bawah, jadi tidak perlu mencari tombolnya lagi.'] },
   { v: '15.0', t: '2027-01-01', nama: 'Bacaan salat dari banyak versi', isi: [
     'Di Fikih Ibadah, bab Salat, ada halaman baru: Bacaan salat. Isinya 91 bacaan di 18 tempat, dari niat dan takbir sampai dzikir sesudah salam, juga qunut, sujud tilawah, dan salat jenazah.',
     'Tiap bacaan punya tulisan Arab, arti per kata, terjemah, nama perawi, nomor hadis dengan alamat tautannya, dan derajatnya menurut ulama. Kalau ulama berbeda menilai, semuanya ditulis.',

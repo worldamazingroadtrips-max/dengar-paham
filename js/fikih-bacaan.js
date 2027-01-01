@@ -35,7 +35,7 @@ const pilihTampil = () => `<div class="ruas bs-tampil" role="group" aria-label="
 // bunyi satu kartu: tombolnya berubah jadi henti, dan ketukan kedua menghentikannya
 function bunyi(d, kartu, o = {}) {
   const t = $('.bs-putar', kartu), nyala = () => setTimeout(() => { if (sedangMain()) t?.classList.add('berbunyi'); }, 0);
-  bunyikanDoa(d, { ...o, kartu, tiap: nyala, selesai() { t?.classList.remove('berbunyi'); o.selesai?.(); } }); setTimeout(() => t?.classList.add('berbunyi'), 0);
+  bunyikanDoa(d, { ikut: 'awal', ...o, kartu, tiap: nyala, selesai() { t?.classList.remove('berbunyi'); o.selesai?.(); } }); setTimeout(() => t?.classList.add('berbunyi'), 0);
 }
 // teks ayat dimuat dari berkas suratnya. Kalau belum bisa, hanya kartu itu yang kosong, halamannya tetap terbuka.
 const muatkan = async (PETA, I) => { for (const i of I) try { await lengkapi(PETA.get(i)); } catch {} };
@@ -100,10 +100,10 @@ export function layarTempat(M, i) {
       ${p.c?.length ? `<section class="bs-catatan"><h2>Catatan</h2>${p.c.map(([j, t, r]) => `<div><h3>${j}</h3><p>${t}</p>${taut(X, r)}</div>`).join('')}</section>` : ''}
       ${p.l?.length ? `<section class="rak"><h2>Lanjutkan ke</h2><ul>${p.l.map(([t, u]) => `<li><a href="${u}"><span class="nama"><b>${t}</b></span>${ik('lanjut', 20)}</a></li>`).join('')}</ul></section>` : ''}
       ${semuaRujukan(X, p)}${ustadz('Kalau masih ragu bacaan mana yang sebaiknya Anda pakai')}
-      <div class="sebelah">${lalu ? `<a href="#${F}-bacaan-${lalu.i}">${ik('kembali', 20)}<span><small>Sebelumnya</small>${lalu.j}</span></a>` : `<a href="#${F}-bacaan">${ik('kembali', 20)}<span><small>Kembali</small>Bacaan salat</span></a>`}${nanti ? `<a href="#${F}-bacaan-${nanti.i}"><span><small>Berikutnya</small>${nanti.j}</span>${ik('lanjut', 20)}</a>` : `<a href="#${F}-salat"><span><small>Kembali</small>Bab Salat</span>${ik('lanjut', 20)}</a>`}</div></main>`;
+      <div class="sebelah">${lalu ? `<a href="#${F}-bacaan-${lalu.i}">${ik('kembali', 20)}<span><small>Sebelumnya</small>${lalu.j}</span></a>` : `<a href="#${F}-bacaan">${ik('kembali', 20)}<span><small>Kembali</small>Bacaan salat</span></a>`}${nanti ? `<a href="#${F}-bacaan-${nanti.i}"><span><small>Berikutnya</small>${nanti.j}</span>${ik('lanjut', 20)}</a>` : `<a href="#${F}-salat"><span><small>Kembali</small>Bab Salat</span>${ik('lanjut', 20)}</a>`}</div></main><button type="button" class="bs-henti f-${F}" data-aksi="henti"><span class="bulat-kecil">${ik('henti', 20)}</span>Berhenti</button>`;
     const tampil = (x, gerak) => { m = x; tandaiPilihan(x); const V = p.v.filter(v => v.m?.includes(x)); $('.bs-menurut').innerHTML = V.length ? `<b>${MAZHAB[x][0]}:</b> ${V.slice(0, 3).map(v => `<button type="button" class="tautan" data-aksi="ke" data-l="${v.l}">${v.j}</button>`).join('')}` : `<b>${MAZHAB[x][0]}:</b> ${(p.p[x]?.[0] || '').match(/^.*?\.(?=\s|$)/)?.[0] || ''}`;
       if (gerak) { const el = $('.fk-bingkai'); el.innerHTML = L.gambarLangkah('salat', p.g, x); el.classList.remove('ganti'); void el.offsetWidth; el.classList.add('ganti'); $$('.bs-versi').forEach(e => e.classList.toggle('terpilih', e.dataset.m.includes(x))); $$('.fk-pendapat').forEach(e => e.classList.toggle('terpilih', e.dataset.m === x)); } };
-    tampil(m); pasangAksi({ ...aksiLafaz(PETA), mazhab(el) { M.ingatMazhab(el.dataset.m); tampil(el.dataset.m, 1); }, ayat(el) { putarAyat(el); },
+    tampil(m); pasangAksi({ ...aksiLafaz(PETA), mazhab(el) { M.ingatMazhab(el.dataset.m); tampil(el.dataset.m, 1); }, ayat(el) { putarAyat(el); }, henti() { const b = $('.bs-putar.berbunyi'); hentikanDoa(); b?.focus({ preventScroll: true }); },
       ke(el) { const k = $(`#v-${el.dataset.l}`); k.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); $('h3', k).focus({ preventScroll: true }); } });
     $$('[data-ayat]').forEach(isiAyat); const d0 = p.v[0] && PETA.get(p.v[0].l); if (d0 && !d0.q) siapkanDoa(d0);
   });
@@ -128,7 +128,7 @@ export function layarUrutan(M, kunci) {
     const main = k => { ke = k; const u = urut[k]; $$('.bs-langkah.kini').forEach(e => e.classList.remove('kini')); if (!u) { jalan = false; ke = 0; tayang(-1); judul('Selesai. Putar lagi dari takbir'); return; }
       const el = $(`.bs-satu[data-k="${u.n}-${u.k}"]`), kotak = el.closest('.bs-langkah'); kotak.classList.add('kini'); if (innerWidth >= 900) tayang(u.n); judul(U[u.n][2]); if (urut[k + 1] && !urut[k + 1].d.q) siapkanDoa(urut[k + 1].d); else if (urut[k + 1]?.d.q) siapkanAyat(S.set.qari, 1, 1).catch(() => {});
       const b = el.getBoundingClientRect(); if (b.top < 70 || b.bottom > innerHeight - 130) el.scrollIntoView({ block: b.height > innerHeight - 230 ? 'start' : 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-      if (!u.d.f || !adaSuara(u.d)) return main(k + 1); let sisa = u.x; const sekali = () => bunyi(u.d, el, { selesai() { if (!jalan) return; if (--sisa > 0) return setTimeout(() => jalan && el.isConnected && sekali(), 350); setTimeout(() => jalan && el.isConnected && main(k + 1), 500); } }); sekali(); };
+      if (!u.d.f || !adaSuara(u.d)) return main(k + 1); let sisa = u.x; const sekali = () => bunyi(u.d, el, { ikut: 'urut', selesai() { if (!jalan) return; if (--sisa > 0) return setTimeout(() => jalan && el.isConnected && sekali(), 350); setTimeout(() => jalan && el.isConnected && main(k + 1), 500); } }); sekali(); };
     const A = aksiLafaz(PETA), lepas = f => el => { jalan = false; $$('.bs-langkah.kini').forEach(e => e.classList.remove('kini')); const k = el.closest('.bs-satu')?.dataset.k; if (k) ke = Math.max(0, urut.findIndex(u => `${u.n}-${u.k}` === k)); f(el); judul('Putar semua dari sini'); };
     pasangAksi({ ...A, bunyi: lepas(A.bunyi), penggal: lepas(A.penggal), putar() { if (sedangMain()) { jalan = false; hentikanDoa(); judul('Lanjutkan'); } else { jalan = true; main(ke); } } });
   });

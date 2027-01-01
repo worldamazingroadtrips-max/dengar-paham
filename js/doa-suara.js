@@ -1,7 +1,7 @@
 // Suara Modul Do'a. Doa hadis dan dzikir: rekaman bacaan manusia milik IslamHouse.com, diputar dari sana, hanya bagian doanya.
 // Doa Al-Qur'an: bacaan qari yang dipilih di Pengaturan. Tidak ada suara buatan komputer di modul ini.
-import { S, $$ } from './alat.js';
-import { siapkanPotongan, ambilPotongan, mainkan, siapkanAyat, putarPenggal, berhenti, WADAH } from './suara.js';
+import { S, $, $$ } from './alat.js';
+import { siapkanPotongan, ambilPotongan, mainkan, siapkanAyat, putarPenggal, berhenti, sedangMain, WADAH } from './suara.js';
 import { REKAMAN } from '../data/hadis/bacaan.js';
 
 const HISN = { nama: 'Hamad ad-Duraihim', kitab: 'Hisnul Muslim', laju: 8000, awal: 48340, u: 'https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Hisn_Almuslim/Hisn_Almuslim_AlDuraihim/ar_###_Hisn_Almuslim_AlDuraihim.mp3' };
@@ -34,12 +34,24 @@ export async function hapusDoa(L) { const w = await caches.open(WADAH); for (con
 export async function tersimpanDoa(L) { try { const w = await caches.open(WADAH); for (const d of L) if (!d.q) for (const p of potongan(d)) if (!await w.match(p.nama)) return false; return true; } catch { return false; } }
 
 // akar: kartu yang sedang dibunyikan, supaya di halaman yang memuat banyak bacaan hanya kartu itu yang menyala
-let giliran = 0, akar = null; const di = () => akar?.isConnected ? akar : undefined; export const hentikanDoa = () => { giliran++; berhenti(); padam(); };
+let giliran = 0, akar = null; const di = () => akar?.isConnected ? akar : undefined; export const hentikanDoa = () => { giliran++; berhenti(); padam(); tutupHenti(); };
 export const padam = () => $$('.doa-d .kini').forEach(e => e.classList.remove('kini'));
 const nyalakan = (p, i) => { $$('.doa-d [data-p]', di()).forEach(e => { const x = +e.dataset.p === p; if (e.dataset.i === undefined) e.classList.toggle('kini', x); else e.classList.toggle('kini', x && +e.dataset.i === i); }); };
+// Tombol Berhenti yang melayang (.bs-henti): muncul kalau bacaannya panjang, hilang saat selesai atau dihentikan.
+let jaga = 0; function tutupHenti() { clearInterval(jaga); $('.bs-henti')?.classList.remove('tampak'); }
+function bukaHenti() { clearInterval(jaga); const b = $('.bs-henti'); let n = 0, diam = 0; if (b) jaga = setInterval(() => { n++; diam = sedangMain() ? 0 : diam + 1; if (!b.isConnected || diam > 12) return tutupHenti(); if (n > 5) b.classList.add('tampak'); }, 400); }
+// Layar mengikuti penggal yang sedang dibaca. Kalau pengguna baru saja menggulir sendiri, layarnya dibiarkan.
+// ikut: 'awal' sejak penggal pertama, 'urut' mulai penggal kedua.
+let disentuh = 0; for (const e of ['wheel', 'touchmove']) addEventListener(e, () => { disentuh = Date.now(); }, { passive: true });
+const dasar = () => { let y = innerHeight; for (const e of $$('.pemutar,.hitung-dz,.nav', document)) { const r = e.getBoundingClientRect(); if (r.height && r.top > innerHeight / 2) y = Math.min(y, r.top); } return y - ($('.bs-henti') ? 76 : 12); };
+const letak = p => { const K = $$(`.doa-d .penggal-d[data-p="${p}"] .kt`, di()); if (!K.length) return null; const a = K[0].getBoundingClientRect(), z = K[K.length - 1].getBoundingClientRect(); return { a: a.top, tampak: a.top >= 8 && Math.max(a.bottom, z.bottom) <= dasar() }; };
+function ikuti(p) {
+  const r = letak(p); if (!r || r.tampak || Date.now() - disentuh < 3500) return;
+  scrollTo({ top: Math.max(0, scrollY + r.a - innerHeight * .28), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
 // bunyikan penggal p0 sampai p1. tiap(p): dipanggil saat pindah penggal.
-export function bunyikanDoa(d, { p0 = 0, p1 = d.f.length - 1, selesai, tiap, kartu = null } = {}) {
-  hentikanDoa(); akar = kartu; const g = giliran, usai = () => { padam(); selesai?.(); }; let lalu = -1; const pindah = p => { if (p !== lalu) { lalu = p; tiap?.(p); } };
+export function bunyikanDoa(d, { p0 = 0, p1 = d.f.length - 1, selesai, tiap, kartu = null, ikut = '' } = {}) {
+  hentikanDoa(); bukaHenti(); akar = kartu; const g = giliran, usai = () => { padam(); tutupHenti(); selesai?.(); }; let lalu = -1; const pindah = p => { if (p === lalu) return; lalu = p; tiap?.(p); if (ikut === 'awal' || ikut && p !== p0) ikuti(p); };
   if (d.q) { // penggal ayat: [kata, arti, [], surat, ayat, nomor kata pertama, nomor kata terakhir]
     const K = []; for (let p = p0; p <= p1; p++) { const f = d.f[p], x = K[K.length - 1]; if (x && x.n === f[4] && x.z + 1 === f[5]) { x.z = f[6]; x.p1 = p; } else K.push({ s: f[3], n: f[4], a: f[5], z: f[6], p0: p, p1: p }); }
     const jalan = k => { if (g !== giliran) return; const x = K[k]; if (!x) return usai(); pindah(x.p0); const el = $$('.doa-d .kt[data-k]', di()).filter(e => +e.dataset.p >= x.p0 && +e.dataset.p <= x.p1); putarPenggal(S.set.qari, x.s, x.n, [x.a, x.z], () => jalan(k + 1), null, el.map(e => bungkus(e, pindah))); };
