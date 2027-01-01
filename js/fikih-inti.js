@@ -124,7 +124,7 @@ function layarMasalah(b, i) {
     <main class="wadah tumpuk fk-isi-masalah"><section><p class="fk-inti">${s.n}</p><ul class="fk-empat">${URUT.map(x => kartuPendapat(s, x, m)).join('')}</ul><div class="aksi"><button type="button" class="btn kedua" data-aksi="empat">Lihat keempat gambarnya sekaligus</button></div><div class="fk-semua" hidden></div></section>
       ${K.ingat?.[b] ? `<p class="fk-penting">${ik('tentang', 24)}<span>${K.ingat[b]}</span></p>` : ''}
       <section class="fk-sepakat"><h2>${ik('benar', 22)}Yang disepakati</h2><p>${s.s[0]}</p>${s.s[1] ? `<p class="ingat">${s.s[1]}</p>` : ''}<p class="fk-kitab">${s.s[2] ? jauh(s.s[2][1], s.s[2][0]) : ''}</p></section>
-      <section><h2>Bandingkan</h2>${tabel(s.b)}${K.terkait?.[k] ? `<p class="fk-terkait"><a class="tautan" href="#${F}-${K.terkait[k][0]}">${K.terkait[k][1]}</a></p>` : ''}</section>
+      <section><h2>Bandingkan</h2>${tabel(s.b)}${K.terkait?.[k] ? `<p class="fk-terkait">${(Array.isArray(K.terkait[k][0]) ? K.terkait[k] : [K.terkait[k]]).map(([u, t]) => `<a class="tautan" href="#${F}-${u}">${t}</a>`).join('')}</p>` : ''}</section>
       <section><h2>Dalilnya</h2><ul class="fk-dalil-dalil">${s.d.map(d => DALIL[d.j](d)).join('')}</ul></section>
       <section class="fk-sebab"><h2>Mengapa berbeda?</h2><p>${s.x[0]}</p>${s.x[1] ? `<p class="fk-kitab">${jauh(s.x[1][1], s.x[1][0])}</p>` : ''}</section>
       ${s.u.length ? `<section><h2>Pendapat ulama</h2>${ulama(s.u)}</section>` : ''}

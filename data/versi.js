@@ -1,6 +1,13 @@
 // Sejarah versi. Baris paling atas adalah versi berkas-berkas ini, dan isinya sama dengan versi.json.
 // Aplikasi yang sudah terpasang membaca versi.json untuk mengetahui ada versi baru, jadi setiap perubahan perlu nomor baru di sini.
 export const RIWAYAT = [
+  { v: '16.0', t: '2027-01-01', nama: 'Salat sunah sampai salat jenazah', isi: [
+    'Di Fikih Ibadah, bab Salat, ada halaman baru: Salat sunah. Isinya rawatib, sunah Subuh, sunah Jumat, tahajud, witir, tarawih, syuruq, duha, Id, gerhana, istiska, tahiyatul masjid, istikharah, tobat, salat di Makkah dan Madinah, salat jenazah, salat gaib, dan lainnya.',
+    'Tiap salat punya waktu, jumlah rakaat, tata cara bergambar, bacaan dan doanya, hadis dengan derajatnya, ayat, pilihan empat mazhab, dan pendapat ulama. Tautannya menuju halaman hadis dan kitabnya.',
+    'Kartu di atasnya memberi tahu salat sunah yang bisa dikerjakan sekarang di tempat Anda, dan kapan waktu yang terlarang.',
+    'Di salat jenazah Anda bisa memilih laki-laki, perempuan, atau anak. Gambar letak imam dan doanya ikut berganti.',
+    'Di salat gerhana ada jadwal gerhana berikutnya yang terlihat dari tempat Anda, dihitung sampai tahun 2045.',
+    'Ada juga penjelasan tentang salat yang sering ditanyakan, misalnya salat tasbih dan salat hajat, dengan kata para ulama tentang hadisnya.'] },
   { v: '15.0.1', t: '2027-01-01', nama: 'Layar mengikuti bacaan', isi: [
     "Saat bacaan diputar, layarnya ikut bergeser ke kata yang sedang dibaca. Ini berlaku di Bacaan salat dan di Do'a dan Dzikir. Kalau Anda sedang menggulir sendiri, layarnya dibiarkan.",
     'Untuk bacaan yang panjang ada tombol Berhenti yang melayang di bawah, jadi tidak perlu mencari tombolnya lagi.'] },

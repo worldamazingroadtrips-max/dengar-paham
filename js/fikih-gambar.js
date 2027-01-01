@@ -213,6 +213,17 @@ export function rangkaiSalat(m = 'S') {
   return `<svg class="fk-gb" viewBox="0 0 480 176" aria-hidden="true">${LATAR.salat(176, id)}${karpet(132, 180)}${G('M52 46C130 12 350 12 424 46', '#1B7F4F', 3, 'stroke-dasharray="2 9" stroke-linecap="round" opacity=".55"')}${orang.map(([x, s, o]) => `<g transform="translate(${x} 160) scale(${(s * 1.5).toFixed(2)})">${o}</g>`).join('')}</svg>`;
 }
 
+const sinar = (x, y, r1, r2, c = '#FFD36B', n = 12, l = 4) => kali(n, i => { const a = i / n * 6.283; return G(`M${(x + Math.cos(a) * r1).toFixed(1)} ${(y + Math.sin(a) * r1).toFixed(1)}L${(x + Math.cos(a) * r2).toFixed(1)} ${(y + Math.sin(a) * r2).toFixed(1)}`, c, l); });
+/* ---------- pita sehari: semua salat sunah menurut waktunya ---------- */
+export function pitaSehari() {
+  const id = 'ph' + (++no), X = [['Tahajud', 44, 96], ['Fajar', 112, 62], ['Duha', 196, 40], ['Rawatib', 284, 46], ['Asar', 352, 78], ['Witir', 436, 96]];
+  return `<svg class="fk-gb" viewBox="0 0 480 214" role="img" aria-label="Satu hari dari malam ke malam: tahajud, sunah Fajar, duha, rawatib, sebelum Asar, dan witir"><defs>${lg(id, [[0, '#131C46'], [.16, '#4B4488'], [.25, '#F0A07E'], [.36, '#BFE7F5'], [.52, '#8FD3F0'], [.68, '#FFDFA0'], [.79, '#E07C6A'], [.88, '#4B3F84'], [1, '#131C46']], 'x1="0" y1="0" x2="1" y2="0"')}</defs>${R(0, 0, 480, 214, 0, `url(#${id})`)}
+    ${kali(12, i => C([12, 34, 60, 78, 22, 92, 418, 440, 466, 454, 402, 428][i], [22, 52, 18, 44, 76, 30, 26, 60, 34, 80, 48, 14][i], i % 2 ? 1.6 : 2.3, '#fff', 'opacity=".85"'))}${sabit(56, 54, 15)}${sabit(446, 46, 11)}
+    ${G('M104 152C150 26 330 26 376 152', '#fff', 3, 'opacity=".7" stroke-dasharray="2 9"')}${matahari(240, 56, 16)}${sinar(240, 56, 29, 38, '#FFC94D', 12, 3.5)}
+    ${P('M0 168c60-14 130-16 210-8 90-12 190-8 270 6v48H0z', '#1E5B49')}${masjid(240, 164, .66)}
+    ${sisi(56, 196, .5, 'sujud')}${sisi(122, 198, .42, 'berdiri')}${sisi(182, 200, .44, 'rukuk')}${sisi(308, 200, .42, 'berdiri')}${sisi(370, 200, .44, 'duduk')}${sisi(432, 198, .42, 'doa')}</svg>`;
+}
+
 /* ================= GAMBAR SAMPUL, MATA AIR, IMAM, DAN KEMIRIPAN ================= */
 const SAMPUL = {
   thaharah: () => di(150, 178, 1.1, P('M-34-96h56l8 18c20 8 24 30 10 46l-12 32h-60l-12-30c-10-26 0-50 10-66z', '#C9A24E') + P('M-34-96h56l2 6h-60z', '#E3C27A') + G('M30-74c30-6 34 34 4 44', '#A9812F', 8) + P('M-44-58c-20-8-36-20-44-34l12-4c10 12 24 20 40 24z', '#C9A24E')) + mangkuk(300, 180, 1.2, 'bersih') + kali(4, i => tetes(70 + i * 6, 104 + i * 26, .7, '#2E9FC1')) + tetes(276, 92, 1, '#2E9FC1') + tetes(312, 74, .8, '#2E9FC1') + tetes(340, 104, .7, '#2E9FC1') + lenganAir(330, 30, .3),
@@ -226,6 +237,7 @@ export function sampulBab(b, besar) { const id = 'sb' + (++no); return `<svg cla
 export const ikonPintu = n => `<svg viewBox="0 0 64 64" aria-hidden="true">${{
   tukar: C(32, 32, 30, '#E4F2F6') + R(11, 14, 18, 36, 5, MZ.H.c) + R(35, 14, 18, 36, 5, MZ.S.c) + G('M15 23h10M15 31h10M15 39h6M39 23h10M39 31h6M39 39h10', '#fff', 3), langkah: C(32, 32, 30, '#E3F3E9') + [[18, 46, 1], [32, 34, 2], [46, 22, 3]].map(([x, y, t]) => C(x, y, 9, '#1B7F4F') + T(x, y + 5, t, 13, '#fff')).join('') + G('M10 58h16M24 46h16M38 34h16', '#1B7F4F', 3), timbang: C(32, 32, 30, '#FFF1CC') + di(32, 54, .3, timbangan(0, 0, 1, batang(0, 0, .6), koin(0, 0, .8))),
   bacaan: C(32, 32, 30, '#FFEFD2') + P('M32 46c-6-4-13-5-21-4V21c8-1 15 0 21 4 6-4 13-5 21-4v21c-8-1-15 0-21 4z', '#fff', `stroke="${TEPI}" stroke-width="2"`) + G('M32 25v21M16 28c4-.4 8 0 11 1.500M16 34c4-.4 8 0 11 1.500M48 28c-4-.4-8 0-11 1.500M48 34c-4-.4-8 0-11 1.500', '#C98F1B', 2.5) + G('M26 14c2-3 10-3 12 0M22 10c4-5 16-5 20 0', '#1B7F4F', 3),
+  sunah: C(32, 32, 30, '#2A3A78') + C(32, 46, 18, '#F6B26B', 'opacity=".55"') + P('M6 46h52a30 30 0 0 1-52 0z', '#1E5B49') + sabit(20, 20, 8, '#FFE9A8') + C(44, 16, 1.8, '#fff') + C(36, 24, 1.4, '#fff') + C(50, 27, 1.5, '#fff') + di(34, 54, .24, sisi(0, 0, 1, 'sujud')),
   imam: C(32, 32, 30, '#EFE9FB') + URUT4.map((m, i) => R(10 + i * 4, 15 + i * 10, 30 - i * 2, 7, 3.5, MZ[m].c)).join(''), adab: C(32, 32, 30, '#FCE9D6') + di(21, 50, .5, punggung(0, 0, .42)) + C(21, 24, 8, '#4C372C') + P('M9 52c0-14 4-20 12-20s12 6 12 20z', '#fff', `stroke="${TEPI}" stroke-width="2"`) + C(43, 24, 8, '#4C372C') + P('M31 52c0-14 4-20 12-20s12 6 12 20z', '#DDEBE6', `stroke="${TEPI}" stroke-width="2"`), uji: C(32, 32, 30, '#E2E6F8') + R(16, 12, 32, 40, 5, '#fff', 'stroke="#5868B5" stroke-width="2.5"') + G('M22 24l3 3 5-6M22 38l3 3 5-6M35 25h8M35 39h8', '#5868B5', 3)
 }[n] || ''}</svg>`;
 // satu mata air, empat aliran
