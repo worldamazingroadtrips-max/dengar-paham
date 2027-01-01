@@ -24,6 +24,7 @@ import { layarProgram } from './program.js';
 import { layarTesPekan } from './tes-pekan.js';
 import { layarKetentuan } from './ketentuan.js';
 import { layarTentang, versiSiap } from './tentang.js';
+import { layarIbadah } from './ibadah.js';
 import { mulaiLangit, pasangTema, saatBerubah, METODE } from './langit.js';
 import { isiMenu, layarBelajar, layarLainnya, detakMenu } from './hub.js';
 import { mulaiPapan, pasangUkuran } from './papan.js';
@@ -42,7 +43,7 @@ if (S.cuaca) try { if (typeof S.cuaca.waktu !== 'number') throw 0; new Intl.Date
 const ada = s => /^\d+$/.test(s) && !!infoSurat(+s), nav = document.querySelector('.nav');
 const UTAMA = ['beranda', 'quran', 'hadits', 'percakapan', 'kajian', 'kampus', 'rihlah', 'kursus', 'irab', 'sharaf', 'doa', 'fikih', 'muamalah', 'utilitas', 'radio', 'belajar', 'lainnya'];
 // di HP hanya lima menu, dan modul bahasa ada di dalam Belajar. Di layar yang lebih lebar semua modul punya tombol sendiri.
-const DI_BELAJAR = ['percakapan', 'kajian', 'kampus', 'rihlah', 'kursus', 'nahwu', 'irab', 'sharaf', 'doa', 'fikih', 'muamalah'], DI_LAINNYA = ['radio', 'kalender', 'kiblat', 'masjid', 'siaran', 'utilitas', 'atur', 'tentang', 'sumber', 'target', 'langit', 'ketentuan'];
+const DI_BELAJAR = ['percakapan', 'kajian', 'kampus', 'rihlah', 'kursus', 'nahwu', 'irab', 'sharaf', 'doa', 'fikih', 'muamalah'], DI_LAINNYA = ['radio', 'kalender', 'kiblat', 'masjid', 'siaran', 'utilitas', 'atur', 'tentang', 'sumber', 'target', 'langit', 'ketentuan', 'ibadah'];
 nav.innerHTML = isiMenu(); pasangUkuran();
 // lebar isi di layar laptop. luas: daftar dan menu, dua kolom. baca: ayat dan hadis. kolom: bagian mengalir ke dua kolom. Yang lain latihan, tetap satu kolom.
 const LUAS = new Set(['', ...UTAMA, 'nahwu', 'irab', 'kerap', 'sumber', 'kamus', 'surat', 'program', 'ungkapan', 'lampiran', 'topik', 'jadwal', 'kalender', 'masjid', 'siaran']);
@@ -66,7 +67,7 @@ function buka() {
     hadits: () => (layarHadits(), 'hadits'), hadis: () => (layarSatuHadis(a, b), 'hadits'),
     kerap: () => (layarKerap(a), 'quran'), kata: () => (layarKata(a), 'quran'), katabaru: () => (layarKataBaru(a), 'quran'), ulangan: () => (layarUlangan(), 'quran'), bunyi: () => (layarBunyi(a), 'quran'), program: () => (layarProgram(), null), tespekan: () => (layarTesPekan(), 'quran'),
     belajar: () => (layarBelajar(), 'belajar'), lainnya: () => (layarLainnya(), 'lain'),
-    radio: () => (layarRadio(), 'radio'),
+    radio: () => (layarRadio(), 'radio'), ibadah: () => (layarIbadah(a), 'utilitas'),
     ...Object.fromEntries(Object.entries(layarAlat).map(([k, f]) => [k, () => (f(a), 'utilitas')])),
     nahwu: () => (layarNahwu(a, b), 'nahwu'), irab: () => (layarIrab(a, b), 'nahwu'), sharaf: () => (layarSharaf(a, b), 'sharaf'), rihlah: () => (layarRihlah(a, b), 'rihlah'), fikih: () => (layarFikih(a, b), 'fikih'), muamalah: () => (layarMuamalah(a, b), 'muamalah'), doa: () => (layarDoaSemua(a, b), 'doa'), kampus: () => (layarKampus(), 'kampus'), target: () => (layarTarget(), null), ujian: () => (layarUjian(a), 'quran'), langit: () => (layarLangit(), null), atur: () => (layarAtur(), null), tentang: () => (layarTentang(), null), ketentuan: () => (layarKetentuan(), null), sumber: () => (layarSumber(), null)
   };

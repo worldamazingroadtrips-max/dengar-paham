@@ -19,7 +19,7 @@ export const SALAT_SUNAH = [['rawatib', 'Salat rawatib', 'qabliyah badiyah qobli
 
 /* ---------- waktu di tempat pengguna ---------- */
 // Batasnya: matahari naik sekitar 15 menit sesudah terbit, dan tengah hari sekitar 10 menit sebelum Zuhur (Ibnu 'Utsaimin). Jam terbit cara Kemenag dimajukan 3 menit, jadi ditambah lagi.
-function waktuKini(kini = Date.now()) {
+export function waktuKini(kini = Date.now()) {
   const j = jadwal(kini); if (!j) return null; const dini = kini < j.subuh, a = dini ? jadwal(kini - HARI) : j, b = dini ? j : jadwal(kini + HARI), lama = b.subuh - a.magrib;
   const w = { a, b, kini, naik: a.terbit + (metode() === 'kemenag' ? 18 : 15) * MENIT, panas: a.terbit + (a.magrib - a.terbit) / 4, puncak: a.zuhur - 10 * MENIT, tengah: a.magrib + lama / 2, akhir: b.subuh - lama / 3 };
   w.R = [['fajar', a.subuh, a.terbit], ['terbit', a.terbit, w.naik], ['duha', w.naik, w.puncak], ['puncak', w.puncak, a.zuhur], ['siang', a.zuhur, a.asar], ['sore', a.asar, a.magrib], ['magrib', a.magrib, a.isya], ['malam', a.isya, Math.max(a.isya, w.akhir)], ['akhir', Math.max(a.isya, w.akhir), b.subuh]].filter(r => r[2] > r[1]);
@@ -41,7 +41,7 @@ const KINI = {
 const RUAS = { fajar: 'Sunah Fajar', terbit: 'Matahari terbit', duha: 'Duha', puncak: 'Tengah hari', siang: 'Siang', sore: 'Sesudah Asar', magrib: 'Magrib', malam: 'Malam', akhir: 'Sepertiga akhir' };
 const NAMA = Object.fromEntries(SALAT_SUNAH.map(([i, n]) => [i, n]));
 const jarak = (a, b) => a === b ? jamDi(a) : `${jamDi(a)} sampai ${jamDi(b)}`;
-const garisHari = w => `<div class="sn-garis" role="img" aria-label="Sekarang: ${RUAS[w.x]}">${w.R.map(([k, a, z]) => `<i class="g-${k}" style="flex-grow:${Math.round((z - a) / MENIT)}">${k === w.x ? `<b style="left:${Math.min(100, Math.max(0, (w.kini - a) / (z - a) * 100)).toFixed(0)}%"></b>` : ''}</i>`).join('')}</div><div class="sn-jam" aria-hidden="true">${[['subuh', w.a.subuh], ['zuhur', w.a.zuhur], ['magrib', w.a.magrib], ['subuh', w.b.subuh]].map(([n, t], i, A) => `<span style="left:${((t - A[0][1]) / (A[3][1] - A[0][1]) * 100).toFixed(1)}%">${n[0].toUpperCase() + n.slice(1)}</span>`).join('')}</div>`;
+export const garisHari = w => `<div class="sn-garis" role="img" aria-label="Sekarang: ${RUAS[w.x]}">${w.R.map(([k, a, z]) => `<i class="g-${k}" style="flex-grow:${Math.round((z - a) / MENIT)}">${k === w.x ? `<b style="left:${Math.min(100, Math.max(0, (w.kini - a) / (z - a) * 100)).toFixed(0)}%"></b>` : ''}</i>`).join('')}</div><div class="sn-jam" aria-hidden="true">${[['subuh', w.a.subuh], ['zuhur', w.a.zuhur], ['magrib', w.a.magrib], ['subuh', w.b.subuh]].map(([n, t], i, A) => `<span style="left:${((t - A[0][1]) / (A[3][1] - A[0][1]) * 100).toFixed(1)}%">${n[0].toUpperCase() + n.slice(1)}</span>`).join('')}</div>`;
 const mintaLok = (t = 'Waktunya dihitung dari letak matahari di tempat Anda.') => `<div class="sn-lokasi"><p>${kabarLokasi === 'cari' ? 'Mencari lokasi Anda...' : kabarLokasi || t}</p><p class="bs-alat"><button type="button" class="btn" data-aksi="lokasi">${ik('pin', 20)}Izinkan lokasi</button><a class="tautan" href="#langit">Pilih kota</a></p></div>`;
 function kartuKini() {
   const w = waktuKini(); if (!w) return `<h2>Sekarang salat apa?</h2>${mintaLok()}`; const [j, t, I, n, subuh] = KINI[w.x](w);
@@ -77,7 +77,7 @@ function boleh(p, w, m) {
 const malamDi = ms => { const j = jadwal(ms), a = ms < j.terbit ? jadwal(ms - HARI) : j, b = ms < j.terbit ? j : jadwal(ms + HARI); return ms >= j.terbit && ms < j.magrib ? (ms - j.terbit < j.magrib - ms ? [jadwal(ms - HARI).magrib, j.terbit] : [j.magrib, jadwal(ms + HARI).terbit]) : [a.magrib, b.terbit]; };
 const carikanGerhana = async n => (await import('./gerhana.js')).gerhanaBerikut(Date.now(), S.lok.lat, S.lok.lon, malamDi, n);
 // di halaman daftar: kabar gerhana yang sedang atau segera terlihat, paling awal tiga hari sebelumnya
-async function gerhanaDekat() {
+export async function gerhanaDekat() {
   const el = $('.sn-dekat'); if (!el || !S.lok) return; let g; try { [g] = await carikanGerhana(1); } catch { return; } const kini = Date.now(); if (!el.isConnected) return;
   el.innerHTML = !g || g.mulai - kini > 3 * HARI ? '' : `<a href="${R}-gerhana"><span><b>${kini >= g.mulai ? `Sedang ada gerhana ${g.jenis}` : `Gerhana ${g.jenis}, ${masehi(nomorDi(g.mulai, zona()))}`}</b><small>Terlihat dari ${tempat()} pukul ${jarak(g.mulai, g.usai)}. Siapkan salat gerhana.</small></span>${ik('lanjut', 20)}</a>`;
 }

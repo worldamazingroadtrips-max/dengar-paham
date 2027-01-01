@@ -1,6 +1,11 @@
 // Sejarah versi. Baris paling atas adalah versi berkas-berkas ini, dan isinya sama dengan versi.json.
 // Aplikasi yang sudah terpasang membaca versi.json untuk mengetahui ada versi baru, jadi setiap perubahan perlu nomor baru di sini.
 export const RIWAYAT = [
+  { v: '17.0', t: '2027-01-02', nama: 'Ibadah sekarang, nanti, dan besok di Beranda', isi: [
+    'Di atas Beranda ada kartu baru. Isinya ibadah yang waktunya sekarang, dari jam berapa sampai jam berapa, dan berapa lama lagi.',
+    'Di bawahnya ada pengingat: tahajud nanti malam, puasa Senin, Kamis, ayyamul bidh, Arafah, Asyura, Ramadan, hari Jumat, dan hari yang tidak boleh berpuasa.',
+    'Ketuk Semua untuk melihat ibadah satu hari penuh dari Subuh sampai Subuh, yang wajib dan yang sunah, beserta dalilnya.',
+    'Tombol Alarm menunjukkan jam bangun tahajud dan cara memasangnya di aplikasi Jam HP Anda.'] },
   { v: '16.0', t: '2027-01-01', nama: 'Salat sunah sampai salat jenazah', isi: [
     'Di Fikih Ibadah, bab Salat, ada halaman baru: Salat sunah. Isinya rawatib, sunah Subuh, sunah Jumat, tahajud, witir, tarawih, syuruq, duha, Id, gerhana, istiska, tahiyatul masjid, istikharah, tobat, salat di Makkah dan Madinah, salat jenazah, salat gaib, dan lainnya.',
     'Tiap salat punya waktu, jumlah rakaat, tata cara bergambar, bacaan dan doanya, hadis dengan derajatnya, ayat, pilihan empat mazhab, dan pendapat ulama. Tautannya menuju halaman hadis dan kitabnya.',

@@ -22,6 +22,7 @@ import { NAMA_UTILITAS, kartuUtilitas } from './utilitas.js';
 import { NAMA_RADIO } from './radio.js';
 import { RADIO } from '../data/radio.js';
 import { lembarKalender } from './kalender.js';
+import { kartuIbadah, detakIbadah } from './ibadah.js';
 import { NAMA_RIHLAH, kartuRihlah, lembarRihlah } from './rihlah.js';
 import { NAMA_FIKIH, JUMLAH_FIKIH, MB_FIKIH, kartuFikih, suaraFikih, lembarFikih } from './fikih.js';
 import { lembarBacaan } from './fikih-bacaan.js';
@@ -132,7 +133,7 @@ export function kepalaLangit() {
 }
 export const deretSalat = () => { const j = jadwal(); if (!j) return ''; const b = berikutnya(); return `<ol class="deret-salat">${SALAT.map(k => `<li class="${!b.besok && b.k === k ? 'berikut' : j[k] <= Date.now() ? 'lewat' : ''}"><span>${namaSalat(k, j)}</span><b>${jamDi(j[k])}</b></li>`).join('')}</ol>`; };
 export function detakBeranda(detik) {
-  const i = $('.isi-langit .kabar-langit'); if (!i) return; const h = kepalaLangit();
+  detakIbadah(); const i = $('.isi-langit .kabar-langit'); if (!i) return; const h = kepalaLangit();
   if (i.dataset.h !== h) { i.innerHTML = h; i.dataset.h = h; const d = $('.tempat-salat'); if (d) d.innerHTML = deretSalat(); const t = $('.tempat span'); if (t) t.textContent = tempat() || 'Pilih lokasi'; }
   if (!detik) pemandangan($('.langit .gambar'), 'beranda');
 }
@@ -146,6 +147,7 @@ export function layarBeranda() {
   const pekan = Array.from({ length: 7 }, (_, i) => mundurHari(6 - i)).map((d, i) => { const ada = H.has(d); return `<li class="${ada ? 'tumbuh-hari' : ''} ${i === 6 ? 'kini' : ''}">${kurmaHari(ada, i === 6)}<small>${i === 6 ? 'Hari ini' : new Date(d + 'T12:00').toLocaleDateString('id-ID', { weekday: 'short' })}</small></li>`; }).join('');
   app.innerHTML = `<header class="langit rumah"><div class="gambar" data-jenis="beranda"></div><div class="wadah isi-langit"><div class="baris-atas"><a class="tempat" href="#langit">${ik('pin', 20)}<span>${tempat() || 'Pilih lokasi'}</span></a><a class="ke-tentang ${adaVersiBaru() ? 'ada-baru' : ''}" href="#tentang">Tentang</a><a class="ikon" href="#atur" aria-label="Pengaturan">${ik('atur', 26)}</a></div><h1 tabindex="-1" class="tersembunyi">Dengar Paham</h1><div class="kabar-langit"></div></div></header>
   <main class="wadah ber"><div class="kol-utama">
+    ${kartuIbadah()}
     <div class="tempat-versi">${kabarVersi()}</div>
     ${dekat ? `<p class="menjelang">Sebentar lagi ${b.nama}. Latihannya bisa dilanjutkan sesudah salat.</p>` : ''}
     <section class="hari-ini"><h2>${mulai ? 'Mulai dari sini' : jalan ? N ? 'Latihan hari ini' : 'Latihan hari ini sudah selesai' : f1 ? 'Latihan hari ini' : 'Porsi hari ini sudah selesai'}</h2>
@@ -173,7 +175,7 @@ export function layarBeranda() {
     <a class="target-kini" href="#target">${bulan(capai(t), 62)}<span class="nama"><small>Target ${t.nama.toLowerCase()}</small><b>${t.singkat}</b><small>${t.isi.filter(x => x[2] && x[2]() >= .8).length} dari ${t.isi.length} sudah tercapai</small></span>${ik('lanjut', 22)}</a>
     <figure class="ayat-hari"><p class="ar" lang="ar" dir="rtl">${a.ar}</p><blockquote>${a.arti}</blockquote><figcaption>${a.dari}</figcaption></figure>
     ${pemasang ? '<div class="pasang"><p>Pasang di perangkat ini supaya terbuka seperti aplikasi.</p><button type="button" class="btn" data-aksi="pasang">Pasang</button></div>' : ''}</aside></main>`;
-  detakBeranda();
+  detakIbadah(true); detakBeranda();
   pasangAksi({ lokasi: () => mintaLokasi(), menit(el) { S.set.menit = +el.dataset.m; simpan(); layarBeranda(); }, async pasang() { const p = pemasang; pemasang = null; await p.prompt(); layarBeranda(); } });
 }
 
