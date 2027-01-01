@@ -185,6 +185,9 @@ const telapakDua = (x, y, s) => di(x, y, s, di(-34, 0, 1.2, IKON.tangan.replace(
 const ucap = (x, y, t, l = 150, u = 24) => balon(x, y, l, 52, Tar(x + l / 2, y + 35, t, u, '#0F6B4A'));
 const latarL = { wudu: 'thaharah', mandi: 'thaharah', tayamum: 'zakat', salat: 'salat', haji: 'haji' };
 const LANGKAH = {
+  // dipakai halaman Bacaan Salat
+  surat: () => karpet(170, 200) + sisi(64, 184, .76, 'berdiri') + ucap(106, 62, 'قُلْ هُوَ اللَّهُ أَحَدٌ', 182, 24), qunut: m => karpet(164, 200) + sosok(150, 186, .66, m === 'S' || m === 'B' ? { tangan: 'doa' } : { tangan: 'sedekap', tinggi: -96 }), dzikir: () => karpet(150, 200) + dudukBelakang(86, 180, .76, false) + ucap(138, 50, 'سُبْحَانَ اللَّهِ', 148, 25) + kali(5, i => C(168 + i * 22, 140 + (i % 2) * 5, 7.500, '#C98F1B')) + G('M160 140q52 14 104 0', '#8A5A34', 1.500),
+  jenazah: () => karpet(164, 200) + R(150, 140, 126, 30, 11, '#fff', `stroke="${TEPI}" stroke-width="3"`) + P('M150 148c9-20 117-20 126 0z', '#1A7448') + G('M162 170v14M264 170v14', '#8A5A34', 6) + sisi(78, 184, .76, 'berdiri'),
   niat: () => sosok(110, 184, .62, { tangan: 'sedekap', tinggi: -128 }) + di(190, 62, 1.1, IKON.niat), basmalah: () => sisi(70, 186, .78, 'berdiri') + ucap(118, 56, 'بِسْمِ اللَّهِ', 150, 27),
   telapak: () => keran(128, 52, 1) + di(70, 96, 1, telapakDua(50, 0, 1)), kumur: () => gelas(98, 158, 1.5) + G('M150 92c24-18 48-14 62 6', AIRKU, 6) + tetes(228, 116, 1.1, AIRKU) + tetes(252, 142, .8, AIRKU), wajah: () => wajahBasah(150, 98, 1.02), tangan: () => lenganAir(36, 42, .52),
   kepala: m => di(150, 104, 1, kepalaAtas(0, 0, .72, { H: 'seperempat', M: 'semua', S: 'sedikit', B: 'semua+' }[m], AIRKU)) + panah(238, 62, 238, 146, '#2E7F93', 5) + panah(262, 146, 262, 62, '#2E7F93', 5),
@@ -204,6 +207,12 @@ const LANGKAH = {
 };
 export function gambarLangkah(tata, nama, m) { const id = 'fl' + (++no); return `<svg class="fk-gb" viewBox="0 0 300 190" aria-hidden="true">${LATAR[latarL[tata]](190, id).replace(/x="0" y="0" width="480"/, 'x="0" y="0" width="480"')}${(LANGKAH[nama] || (() => ''))(m)}</svg>`; }
 
+// dari takbir sampai salam dalam satu saf, untuk halaman Bacaan Salat
+export function rangkaiSalat(m = 'S') {
+  const id = 'rs' + (++no), orang = [[52, .46, sosok(0, 0, .66, { tangan: 'takbir', tinggi: { H: -224, M: -188, S: -200, B: -188 }[m] })], [136, .46, sosok(0, 0, .66, m === 'M' ? {} : { tangan: 'sedekap', tinggi: m === 'S' ? -120 : -80 })], [204, .5, sisi(0, 0, .92, 'rukuk')], [310, .5, sisi(0, 0, 1.04, 'sujud')], [420, .5, dudukBelakang(0, 0, .78, m === 'M')]];
+  return `<svg class="fk-gb" viewBox="0 0 480 176" aria-hidden="true">${LATAR.salat(176, id)}${karpet(132, 180)}${G('M52 46C130 12 350 12 424 46', '#1B7F4F', 3, 'stroke-dasharray="2 9" stroke-linecap="round" opacity=".55"')}${orang.map(([x, s, o]) => `<g transform="translate(${x} 160) scale(${(s * 1.5).toFixed(2)})">${o}</g>`).join('')}</svg>`;
+}
+
 /* ================= GAMBAR SAMPUL, MATA AIR, IMAM, DAN KEMIRIPAN ================= */
 const SAMPUL = {
   thaharah: () => di(150, 178, 1.1, P('M-34-96h56l8 18c20 8 24 30 10 46l-12 32h-60l-12-30c-10-26 0-50 10-66z', '#C9A24E') + P('M-34-96h56l2 6h-60z', '#E3C27A') + G('M30-74c30-6 34 34 4 44', '#A9812F', 8) + P('M-44-58c-20-8-36-20-44-34l12-4c10 12 24 20 40 24z', '#C9A24E')) + mangkuk(300, 180, 1.2, 'bersih') + kali(4, i => tetes(70 + i * 6, 104 + i * 26, .7, '#2E9FC1')) + tetes(276, 92, 1, '#2E9FC1') + tetes(312, 74, .8, '#2E9FC1') + tetes(340, 104, .7, '#2E9FC1') + lenganAir(330, 30, .3),
@@ -216,6 +225,7 @@ const POTONG = { thaharah: '238 62 124 142', salat: '174 8 132 196', zakat: '52 
 export function sampulBab(b, besar) { const id = 'sb' + (++no); return `<svg class="fk-gb ${besar ? 'luas-f' : 'sempit-f'}" viewBox="${besar ? '0 0 480 210' : POTONG[b]}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${LATAR[b](210, id)}${!besar && b === 'salat' ? karpet(160, 210) + mihrab(240, 166, 118, 150) + sosok(240, 198, .63, { tangan: 'sedekap', tinggi: -112 }) : SAMPUL[b]()}</svg>`; }
 export const ikonPintu = n => `<svg viewBox="0 0 64 64" aria-hidden="true">${{
   tukar: C(32, 32, 30, '#E4F2F6') + R(11, 14, 18, 36, 5, MZ.H.c) + R(35, 14, 18, 36, 5, MZ.S.c) + G('M15 23h10M15 31h10M15 39h6M39 23h10M39 31h6M39 39h10', '#fff', 3), langkah: C(32, 32, 30, '#E3F3E9') + [[18, 46, 1], [32, 34, 2], [46, 22, 3]].map(([x, y, t]) => C(x, y, 9, '#1B7F4F') + T(x, y + 5, t, 13, '#fff')).join('') + G('M10 58h16M24 46h16M38 34h16', '#1B7F4F', 3), timbang: C(32, 32, 30, '#FFF1CC') + di(32, 54, .3, timbangan(0, 0, 1, batang(0, 0, .6), koin(0, 0, .8))),
+  bacaan: C(32, 32, 30, '#FFEFD2') + P('M32 46c-6-4-13-5-21-4V21c8-1 15 0 21 4 6-4 13-5 21-4v21c-8-1-15 0-21 4z', '#fff', `stroke="${TEPI}" stroke-width="2"`) + G('M32 25v21M16 28c4-.4 8 0 11 1.500M16 34c4-.4 8 0 11 1.500M48 28c-4-.4-8 0-11 1.500M48 34c-4-.4-8 0-11 1.500', '#C98F1B', 2.5) + G('M26 14c2-3 10-3 12 0M22 10c4-5 16-5 20 0', '#1B7F4F', 3),
   imam: C(32, 32, 30, '#EFE9FB') + URUT4.map((m, i) => R(10 + i * 4, 15 + i * 10, 30 - i * 2, 7, 3.5, MZ[m].c)).join(''), adab: C(32, 32, 30, '#FCE9D6') + di(21, 50, .5, punggung(0, 0, .42)) + C(21, 24, 8, '#4C372C') + P('M9 52c0-14 4-20 12-20s12 6 12 20z', '#fff', `stroke="${TEPI}" stroke-width="2"`) + C(43, 24, 8, '#4C372C') + P('M31 52c0-14 4-20 12-20s12 6 12 20z', '#DDEBE6', `stroke="${TEPI}" stroke-width="2"`), uji: C(32, 32, 30, '#E2E6F8') + R(16, 12, 32, 40, 5, '#fff', 'stroke="#5868B5" stroke-width="2.5"') + G('M22 24l3 3 5-6M22 38l3 3 5-6M35 25h8M35 39h8', '#5868B5', 3)
 }[n] || ''}</svg>`;
 // satu mata air, empat aliran

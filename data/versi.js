@@ -1,6 +1,13 @@
 // Sejarah versi. Baris paling atas adalah versi berkas-berkas ini, dan isinya sama dengan versi.json.
 // Aplikasi yang sudah terpasang membaca versi.json untuk mengetahui ada versi baru, jadi setiap perubahan perlu nomor baru di sini.
 export const RIWAYAT = [
+  { v: '15.0', t: '2027-01-01', nama: 'Bacaan salat dari banyak versi', isi: [
+    'Di Fikih Ibadah, bab Salat, ada halaman baru: Bacaan salat. Isinya 91 bacaan di 18 tempat, dari niat dan takbir sampai dzikir sesudah salam, juga qunut, sujud tilawah, dan salat jenazah.',
+    'Tiap bacaan punya tulisan Arab, arti per kata, terjemah, nama perawi, nomor hadis dengan alamat tautannya, dan derajatnya menurut ulama. Kalau ulama berbeda menilai, semuanya ditulis.',
+    'Ada tabel pilihan empat mazhab dan pendapat ulama dari masa sahabat sampai sekarang. Tautannya menuju halaman kitabnya.',
+    'Bacaan dua rakaat menurut Al-Hanafiyah, Al-Malikiyah, Asy-Syafi\'iyah, dan Al-Hanabilah bisa diputar berurutan dari takbir sampai salam. Gambarnya ikut berganti.',
+    'Semua rekamannya bacaan manusia. Kata yang sedang dibaca menyala, rekamannya bisa disimpan untuk tanpa internet, dan tiap bacaan bisa dihafalkan bertahap.',
+    'Dua tautan hadis di bab Salat diganti ke riwayat yang lebih tepat.'] },
   { v: '14.0.1', t: '2027-01-01', nama: 'Menu samping muat seluruhnya di laptop', isi: ['Di layar laptop yang lebar, semua menu samping dan kotak waktu salat sekarang terlihat tanpa digulir.'] },
   { v: '14.0', t: '2027-01-01', nama: 'Modul baru: Fikih Muamalah empat mazhab', isi: [
     'Fikih Muamalah dan Kemasyarakatan berisi 79 masalah dalam empat bab: Hukum Keluarga, Ekonomi dan Transaksi, Makanan dan Sembelihan, serta Pidana dan Peradilan. Tiap masalah dijawab menurut Al-Hanafiyah, Al-Malikiyah, Asy-Syafi\'iyah, dan Al-Hanabilah.',

@@ -3,6 +3,7 @@ import { app, $, $$, S, simpan, esc, pasangAksi } from './alat.js';
 import { denganIsi } from './latihan.js';
 import { WADAH_FIKIH } from './suara.js';
 import { modulFikih, MAZHAB, URUT, jauh, cip, ustadz, rp, angkaDari, isianAngka, rapikanAngka } from './fikih-inti.js';
+import { rutekan, TEMPAT } from './fikih-bacaan.js';
 
 const F = 'fikih'; export const NAMA_FIKIH = 'Fikih Ibadah', JUMLAH_FIKIH = 69; export { MAZHAB };
 const lukisan = () => import('./fikih-gambar.js');
@@ -16,10 +17,15 @@ const M = modulFikih({
     'salat-asar': 'ashar', 'salat-aurat': 'jilbab cadar sarung', 'salat-sedekap': 'irsal tangan di dada', 'salat-basmalah': 'bismillah iftitah', 'salat-fatihah': 'makmum amin', 'salat-duduk': 'telunjuk tahiyat iftirasy tawaruk', 'salat-sahwi': 'lupa rakaat', 'salat-qunut': 'shubuh', 'salat-jamaah': 'berjamaah masjid', 'salat-saf': 'shaf barisan', 'salat-jumat': 'jumatan 40 orang empat puluh', 'salat-qasar': 'qashar musafir safar ringkas', 'salat-mukim': 'musafir safar hotel', 'salat-jamak': 'musafir safar hujan',
     'zakat-nisab': 'tabungan deposito uang', 'zakat-perhiasan': 'kalung gelang cincin', 'zakat-tani': 'padi sawah', 'zakat-dagang': 'profesi penghasilan toko', 'zakat-fitrah': 'fitri beras', 'zakat-mustahik': 'fakir miskin asnaf', 'puasa-niat-puasa': 'sahur', 'puasa-obat': 'infus suntik asma tetes', 'puasa-kafarat': 'jimak', 'puasa-fidyah': 'tua lansia', 'puasa-qada': 'qadha mengganti bayar', 'puasa-wafat': 'meninggal mati', 'puasa-hilal': 'rukyat bulan', 'puasa-mathla': 'rukyat mekah arab saudi', 'puasa-hisab': 'kalender muhammadiyah nu',
     'haji-miqat': 'bir ali yalamlam jeddah ihram', 'haji-larangan': 'parfum sabun', 'haji-sai': 'sa\'i safa', 'haji-melontar': 'jumroh lempar jumrah', 'haji-cukur': 'tahalul tahallul', 'haji-dam': 'denda kambing',
-    hitung: 'kalkulator zakat emas fidyah fitrah', tata: 'cara wudu mandi tayamum salat umrah haji', banding: 'perbedaan persamaan', imam: 'abu hanifah malik syafii ahmad', adab: 'khilaf perbedaan pendapat', uji: 'kuis soal latihan'
+    bacaan: 'doa salat dzikir wirid bacaan lafaz sholat', hitung: 'kalkulator zakat emas fidyah fitrah', tata: 'cara wudu mandi tayamum salat umrah haji', banding: 'perbedaan persamaan', imam: 'abu hanifah malik syafii ahmad', adab: 'khilaf perbedaan pendapat', uji: 'kuis soal latihan'
   },
   tata: { wudu: 'tangan', mandi: 'mandi', tayamum: 'tepuk', salat: 'sedekap', haji: 'tawaf' }, tataSempit: { wudu: [150, 'tangan'], tayamum: [83, 'wajahDebu'] }, tataAjak: 'Pilih ibadahnya, lalu pilih mazhabnya. Gambar dan hukumnya ikut berubah.',
-  pintu: [['banding', 'tukar', 'Bandingkan dua mazhab', 'Pilih dua, lihat apa yang sama dan apa yang berbeda'], ['tata', 'langkah', 'Tata cara langkah demi langkah', 'Wudu, mandi, tayamum, salat, umrah, dan haji menurut mazhab pilihan'], ['hitung', 'timbang', 'Hitung zakat dan fidyah', 'Emas, tabungan, panen, fitrah, dan fidyah'], ['imam', 'imam', 'Empat imam', 'Kapan mereka hidup, dan siapa belajar kepada siapa'], ['adab', 'adab', 'Adab saat berbeda', 'Salat di belakang imam yang berbeda mazhab, dan mengapa ulama berbeda'], ['uji', 'uji', 'Uji pemahaman', 'Dua belas soal dari semua bab']]
+  // bacaan salat: kartu di bab Salat dan di tata cara, tautan dari masalah yang berkaitan, dan hasil pencarian
+  sisip: { salat: (L, m) => `<section><a class="bs-pintu" href="#fikih-bacaan"><span class="fk-foto">${L.rangkaiSalat(m)}</span><span class="nama"><b>Bacaan salat</b><small>Takbir, iftitah, rukuk, sujud, tasyahud, selawat, sampai dzikir. Semua versinya dengan hadis, derajat, suara, dan pilihan empat mazhab.</small><span class="btn">Buka bacaan salat</span></span></a></section>` },
+  tataSisip: { salat: '<p class="fk-terkait"><a class="tautan" href="#fikih-bacaan">Lihat bacaan di tiap gerakan, lengkap dengan suara dan hadisnya</a></p>' },
+  terkait: Object.fromEntries([['rukun-salat', '', 'Semua bacaan salat'], ['angkat-tangan', '-takbir', 'Bacaan takbir'], ['sedekap', '-iftitah', 'Doa iftitah, 9 versi'], ['basmalah', '-basmalah', "Bacaan ta'awuz dan basmalah"], ['fatihah', '-fatihah', 'Bacaan Al-Fatihah dan amin'], ['turun-sujud', '-sujud', 'Bacaan sujud, 9 versi'], ['duduk', '-tasyahud', 'Bacaan tasyahud, 5 versi'], ['sahwi', '-tilawah', 'Bacaan sujud sahwi dan sujud tilawah'], ['qunut', '-qunut', 'Lafaz qunut dan derajatnya'], ['witir', '-qunut', 'Lafaz qunut witir dan dzikir sesudahnya']].map(([i, r, t]) => [`salat-${i}`, [`bacaan${r}`, t]])),
+  lain: TEMPAT.map(([i, n, s]) => [`bacaan-${i}`, 'bacaan', n, 'Bacaan salat: semua versi, derajat, dan pilihan mazhab', `${s} bacaan doa salat`]),
+  pintu: [['bacaan', 'bacaan', 'Bacaan salat', 'Semua versinya dengan hadis, derajat, suara, dan pilihan empat mazhab'], ['banding', 'tukar', 'Bandingkan dua mazhab', 'Pilih dua, lihat apa yang sama dan apa yang berbeda'], ['tata', 'langkah', 'Tata cara langkah demi langkah', 'Wudu, mandi, tayamum, salat, umrah, dan haji menurut mazhab pilihan'], ['hitung', 'timbang', 'Hitung zakat dan fidyah', 'Emas, tabungan, panen, fitrah, dan fidyah'], ['imam', 'imam', 'Empat imam', 'Kapan mereka hidup, dan siapa belajar kepada siapa'], ['adab', 'adab', 'Adab saat berbeda', 'Salat di belakang imam yang berbeda mazhab, dan mengapa ulama berbeda'], ['uji', 'uji', 'Uji pemahaman', 'Dua belas soal dari semua bab']]
 });
 const { kepalaFk } = M;
 export const fikihDibaca = M.dibaca, kartuFikih = M.kartu, suaraFikih = M.suara, lembarFikih = M.lembar, MB_FIKIH = 26;
@@ -82,6 +88,6 @@ const BAB = ['thaharah', 'salat', 'zakat', 'puasa', 'haji'];
 export function layarFikih(a, b = []) {
   if (!a) return M.layarUtama(); const sisa = b.join('-');
   if (BAB.includes(a)) return sisa ? M.layarMasalah(a, sisa) : M.layarBab(a);
-  if (a === 'banding') return M.layarBanding(); if (a === 'tata') return b[0] ? M.layarTata(b[0]) : M.layarTataDaftar(); if (a === 'imam') return layarImam(); if (a === 'adab') return layarAdab(); if (a === 'hitung') return layarHitung(); if (a === 'uji') return M.layarUji(BAB.includes(b[0]) ? b[0] : '');
+  if (a === 'banding') return M.layarBanding(); if (a === 'tata') return b[0] ? M.layarTata(b[0]) : M.layarTataDaftar(); if (a === 'bacaan') return rutekan(M, b); if (a === 'imam') return layarImam(); if (a === 'adab') return layarAdab(); if (a === 'hitung') return layarHitung(); if (a === 'uji') return M.layarUji(BAB.includes(b[0]) ? b[0] : '');
   M.layarUtama();
 }

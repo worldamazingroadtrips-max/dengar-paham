@@ -13,9 +13,9 @@ export const adaSuara = d => !!d.q || d.f.some(f => f[2].length);
 
 // deretan bacaan yang bersambung: { r, a, z, L: [[detik mulai, penggal, kata]] }
 function deret(d, p0 = 0, p1 = d.f.length - 1) {
-  const D = []; for (let p = p0; p <= p1; p++) for (const [r, i, c] of d.f[p][2]) {
+  const D = []; for (let p = p0; p <= p1; p++) for (const [r, i, c, putus] of d.f[p][2]) { // putus: ada kata di rekaman yang dilewati, jadi tidak disambung dengan bagian sebelumnya
     const L = []; let t = c[0]; for (let k = 0; k < c.length - 1; k++) { if (k) t += c[k]; L.push([t / 100, p, i + k]); } const z = (t + c[c.length - 1]) / 100, x = D[D.length - 1];
-    if (x && x.r === r && L[0][0] - x.z < 2.4 && L[0][0] - x.z > -.1) { x.z = z; x.L.push(...L); } else D.push({ r, a: L[0][0], z, L });
+    if (x && !putus && x.r === r && L[0][0] - x.z < 2.4 && L[0][0] - x.z > -.1) { x.z = z; x.L.push(...L); } else D.push({ r, a: L[0][0], z, L });
   } return D;
 }
 // satu potongan rekaman untuk satu doa. Kalau bagiannya berjauhan, dibuat beberapa potongan.
@@ -33,22 +33,23 @@ export async function simpanDoa(L, kabar) { const w = await caches.open(WADAH); 
 export async function hapusDoa(L) { const w = await caches.open(WADAH); for (const d of L) if (!d.q) for (const p of potongan(d)) await w.delete(p.nama); }
 export async function tersimpanDoa(L) { try { const w = await caches.open(WADAH); for (const d of L) if (!d.q) for (const p of potongan(d)) if (!await w.match(p.nama)) return false; return true; } catch { return false; } }
 
-let giliran = 0; export const hentikanDoa = () => { giliran++; berhenti(); padam(); };
+// akar: kartu yang sedang dibunyikan, supaya di halaman yang memuat banyak bacaan hanya kartu itu yang menyala
+let giliran = 0, akar = null; const di = () => akar?.isConnected ? akar : undefined; export const hentikanDoa = () => { giliran++; berhenti(); padam(); };
 export const padam = () => $$('.doa-d .kini').forEach(e => e.classList.remove('kini'));
-const nyalakan = (p, i) => { $$('.doa-d [data-p]').forEach(e => { const x = +e.dataset.p === p; if (e.dataset.i === undefined) e.classList.toggle('kini', x); else e.classList.toggle('kini', x && +e.dataset.i === i); }); };
+const nyalakan = (p, i) => { $$('.doa-d [data-p]', di()).forEach(e => { const x = +e.dataset.p === p; if (e.dataset.i === undefined) e.classList.toggle('kini', x); else e.classList.toggle('kini', x && +e.dataset.i === i); }); };
 // bunyikan penggal p0 sampai p1. tiap(p): dipanggil saat pindah penggal.
-export function bunyikanDoa(d, { p0 = 0, p1 = d.f.length - 1, selesai, tiap } = {}) {
-  hentikanDoa(); const g = giliran, usai = () => { padam(); selesai?.(); }; let lalu = -1; const pindah = p => { if (p !== lalu) { lalu = p; tiap?.(p); } };
+export function bunyikanDoa(d, { p0 = 0, p1 = d.f.length - 1, selesai, tiap, kartu = null } = {}) {
+  hentikanDoa(); akar = kartu; const g = giliran, usai = () => { padam(); selesai?.(); }; let lalu = -1; const pindah = p => { if (p !== lalu) { lalu = p; tiap?.(p); } };
   if (d.q) { // penggal ayat: [kata, arti, [], surat, ayat, nomor kata pertama, nomor kata terakhir]
     const K = []; for (let p = p0; p <= p1; p++) { const f = d.f[p], x = K[K.length - 1]; if (x && x.n === f[4] && x.z + 1 === f[5]) { x.z = f[6]; x.p1 = p; } else K.push({ s: f[3], n: f[4], a: f[5], z: f[6], p0: p, p1: p }); }
-    const jalan = k => { if (g !== giliran) return; const x = K[k]; if (!x) return usai(); pindah(x.p0); const el = $$('.doa-d .kt[data-k]').filter(e => +e.dataset.p >= x.p0 && +e.dataset.p <= x.p1); putarPenggal(S.set.qari, x.s, x.n, [x.a, x.z], () => jalan(k + 1), null, el.map(e => bungkus(e, pindah))); };
+    const jalan = k => { if (g !== giliran) return; const x = K[k]; if (!x) return usai(); pindah(x.p0); const el = $$('.doa-d .kt[data-k]', di()).filter(e => +e.dataset.p >= x.p0 && +e.dataset.p <= x.p1); putarPenggal(S.set.qari, x.s, x.n, [x.a, x.z], () => jalan(k + 1), null, el.map(e => bungkus(e, pindah))); };
     return jalan(0);
   }
   const D = deret(d, p0, p1), P = potongan(d); if (!D.length) return usai();
-  const jalan = k => { if (g !== giliran) return; const x = D[k]; if (!x) return usai(); const p = P.find(y => y.r === x.r && y.a <= x.a + .01 && y.z >= x.z - .01); let dasar = 0, kini = '';
+  const jalan = k => { if (g !== giliran) return; const x = D[k]; if (!x) return usai(); lalu = -1; const p = P.find(y => y.r === x.r && y.a <= x.a + .01 && y.z >= x.z - .01); let dasar = 0, kini = '';
     mainkan(ambil(p).then(([u, b]) => { dasar = b; return u; }), () => ({ wajib: !dasar, dari: Math.max(0, (x.a - dasar - .07) * 1000), sampai: (x.z - dasar + .14) * 1000, selesai: () => jalan(k + 1),
       tiap(t) { if (t === Infinity) return; const c = t / 1000 + dasar + .04; let m = x.L[0]; for (const y of x.L) { if (y[0] > c) break; m = y; } if (kini !== `${m[1]}.${m[2]}`) { kini = `${m[1]}.${m[2]}`; pindah(m[1]); nyalakan(m[1], m[2]); } } })); };
   jalan(0);
 }
 // putarPenggal menandai kata dengan nomor katanya di ayat (data-k)
-const bungkus = (e, pindah) => ({ dataset: { i: e.dataset.k }, style: { setProperty() {} }, classList: { toggle(k, ya) { if (ya) { pindah(+e.dataset.p); $$('.doa-d .penggal-d.kini').forEach(x => x.dataset.p !== e.dataset.p && x.classList.remove('kini')); e.closest('.penggal-d')?.classList.add('kini'); } e.classList.toggle(k, ya); } } });
+const bungkus = (e, pindah) => ({ dataset: { i: e.dataset.k }, style: { setProperty() {} }, classList: { toggle(k, ya) { if (ya) { pindah(+e.dataset.p); $$('.doa-d .penggal-d.kini', di()).forEach(x => x.dataset.p !== e.dataset.p && x.classList.remove('kini')); e.closest('.penggal-d')?.classList.add('kini'); } e.classList.toggle(k, ya); } } });

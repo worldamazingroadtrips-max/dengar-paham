@@ -19,9 +19,11 @@ const AWAL = ['bismillah', 'keluar-wc', 'masuk-masjid', 'keluar-masjid', 'tidur'
 
 /* ---------- isi ---------- */
 let SEMUA = null, PETA = null;
-const muat = () => SEMUA ? Promise.resolve(SEMUA) : Promise.all([berkas('doa/hadis'), berkas('doa/quran')]).then(([h, q]) => { SEMUA = { hadis: h.DOA_HADIS.filter(d => d.k !== 'dzikir'), dzikir: h.DOA_HADIS.filter(d => d.k === 'dzikir'), quran: q.DOA_QURAN.map(d => ({ ...d, dariQuran: 1 })) }; PETA = new Map([...SEMUA.hadis, ...SEMUA.dzikir, ...SEMUA.quran].map(d => [d.id, d])); return SEMUA; });
+const muat = () => SEMUA ? Promise.resolve(SEMUA) : Promise.all([berkas('doa/hadis'), berkas('doa/quran'), berkas('fikih/bacaan-lafaz')]).then(([h, q, s]) => { SEMUA = { salat: s.LAFAZ, hadis: h.DOA_HADIS.filter(d => d.k !== 'dzikir'), dzikir: h.DOA_HADIS.filter(d => d.k === 'dzikir'), quran: q.DOA_QURAN.map(d => ({ ...d, dariQuran: 1 })) }; PETA = new Map([...SEMUA.hadis, ...SEMUA.dzikir, ...SEMUA.quran, ...SEMUA.salat].map(d => [d.id, d])); return SEMUA; });
+// dipakai halaman Bacaan Salat di Fikih Ibadah
+export const bukaDoa = () => muat().then(() => PETA);
 // doa dari ayat: katanya diambil dari mushaf, penggalnya mengikuti baris bacaannya
-async function lengkapi(d) {
+export async function lengkapi(d) {
   if (!d.q || d.f) return d; const [s, a0] = d.q; await muatSurat(s); if (!a0) d.q = [s, 1, suratNo(s).ayat.length, 0, -1]; else if (d.q.length < 3) d.q = [s, a0, a0, 0, -1];
   const [, a, z, w0, w1] = d.q; d.f = [];
   for (let n = a; n <= z; n++) { const y = ayatDi(s, n), p = n === a ? w0 : 0, q = n === z && w1 >= 0 ? w1 : y.kata.length - 1; const G = []; for (const b of y.baris) { const L = b.filter(i => i >= p && i <= q), x = G[G.length - 1]; if (!L.length) continue; if (x && x.length + L.length <= 5) x.push(...L); else G.push(L); } for (const L of G) d.f.push([L.map(i => y.kata[i][0]).join('|'), L.map(i => y.kata[i][1]).join('|'), [], s, n, L[0], L[L.length - 1]]); }
@@ -60,7 +62,7 @@ const kendali = (teks, kelas = '') => `<div class="kendali ${kelas}"><button typ
 const namaPembaca = d => d.q ? qariId(S.set.qari).pendek : adaSuara(d) ? pembaca(d).map(x => x.split(',')[0]).filter((x, i, a) => a.indexOf(x) === i).join(' dan ') : '';
 const sebutJumlah = n => n > 1 ? `Dibaca ${n} kali` : '';
 function kartuSumber(d) {
-  const L = [d.dariQuran || d.q ? ['Ayat', `<a class="tautan" href="#ayat-${d.q[0]}-${d.q[1] || 1}">${KUTIP(d)}</a>`] : '', d.p ? ['Doa', d.p] : '', d.r?.length ? ['Hadis', d.r.join(', ')] : '', d.g ? ['Derajat', d.g] : '', d.h ? ['Teks lengkap', `<a class="tautan" href="#hadis-lihat-${d.h}">Buka hadisnya</a>`] : '', d.q ? ['Terjemah', 'Kementerian Agama RI, seluruh ayatnya'] : d.a ? ['Terjemah', 'HadeethEnc.com'] : '', ['Suara', d.q ? qariId(S.set.qari).nama : adaSuara(d) ? `${pembaca(d).join('; ')}. Diputar dari IslamHouse.com` : 'Belum ada rekaman']].filter(Boolean);
+  const L = [d.dariQuran || d.q ? ['Ayat', `<a class="tautan" href="#ayat-${d.q[0]}-${d.q[1] || 1}">${KUTIP(d)}</a>`] : '', d.p ? ['Doa', d.p] : '', d.r?.length ? ['Hadis', d.r.join(', ')] : '', d.g ? ['Derajat', d.g] : '', d.h ? ['Teks lengkap', `<a class="tautan" href="#hadis-lihat-${d.h}">Buka hadisnya</a>`] : '', d.s || d.k === 'salat' ? ['Versi lain', `<a class="tautan" href="#fikih-bacaan${d.s ? `-${d.s}` : ''}">${d.s ? 'Semua versi di tempat ini' : 'Bacaan salat menurut empat mazhab'}</a>`] : '', d.q ? ['Terjemah', 'Kementerian Agama RI, seluruh ayatnya'] : d.a ? ['Terjemah', 'HadeethEnc.com'] : '', ['Suara', d.q ? qariId(S.set.qari).nama : adaSuara(d) ? `${pembaca(d).join('; ')}. Diputar dari IslamHouse.com` : 'Belum ada rekaman']].filter(Boolean);
   return `<section class="sumber-d"><h2>Dari mana doa ini</h2><dl>${L.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>`;
 }
 
@@ -100,8 +102,8 @@ function layarDaftar(jenis, buka) {
 
 /* ---------- satu doa ---------- */
 let ulangi = 1;
-const tetangga = d => { const L = d.dariQuran ? Object.keys(KQ).flatMap(k => SEMUA.quran.filter(x => x.k === k)) : d.k === 'dzikir' ? SEMUA.dzikir : Object.keys(KH).flatMap(k => SEMUA.hadis.filter(x => x.k === k)), i = L.indexOf(d); return [L[i - 1], L[i + 1]]; };
-const balikDari = d => d.k === 'dzikir' ? `#doa-${d.w.includes('pagi') ? 'pagi' : 'petang'}` : d.dariQuran ? '#doa-quran' : '#doa-hadis';
+const tetangga = d => { const L = d.s ? SEMUA.salat.filter(x => x.id !== 's-salam-1') : d.dariQuran ? Object.keys(KQ).flatMap(k => SEMUA.quran.filter(x => x.k === k)) : d.k === 'dzikir' ? SEMUA.dzikir : Object.keys(KH).flatMap(k => SEMUA.hadis.filter(x => x.k === k)), i = L.indexOf(d); return [L[i - 1], L[i + 1]]; };
+const balikDari = d => d.s ? `#fikih-bacaan-${d.s}` : d.k === 'dzikir' ? `#doa-${d.w.includes('pagi') ? 'pagi' : 'petang'}` : d.dariQuran ? '#doa-quran' : '#doa-hadis';
 function layarDoa(d) {
   const [a, b] = tetangga(d), r = S.doa.u?.[d.id], ada = adaSuara(d), kosong = d.f.findIndex(f => !f[2].length);
   app.innerHTML = `<header class="panggung f-${F}"><div class="wadah"><div class="kepala">${kepala(d.j, { balik: balikDari(d) })}</div><div class="hero-d">${gambar(kat(d)[1])}<p>${d.p ? d.p : [kat(d)[0], sebutJumlah(d.n)].filter(Boolean).join('. ')}</p>${d.q ? `<small>${KUTIP(d)}</small>` : `<small>${d.r[0]}. ${d.g.split(',')[0].split('.')[0]}</small>`}</div>

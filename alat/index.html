@@ -1,4 +1,0 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Alat</title></head><body style="font:13px/1.5 monospace;margin:10px"><div id="k" style="white-space:pre-wrap">mulai...</div><script type="module">
-const v = (/[?&]v=(\d+)/.exec(location.search) || [])[1] || '1', u = f => `https://raw.githubusercontent.com/worldamazingroadtrips-max/dengar-paham/alat/${f}`;
-try { const r = await fetch(u(`alat-${v}.js`), { cache: 'no-store' }); if (!r.ok) throw r.status; window.sumberAlat = u; await import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); } catch (e) { document.getElementById('k').textContent += '\ngagal memuat alat: ' + e; }
-</script></body></html>
