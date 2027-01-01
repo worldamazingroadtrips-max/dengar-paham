@@ -64,6 +64,7 @@ const bawaan = () => ({
   doa: {},                              // Do'a: u catatan hafalan per doa, z dzikir hari ini
   radio: {},                            // Radio Online: favorit, radio terakhir, volume, hemat kuota, dan kbps yang pernah terukur
   utilitas: {},                         // Utilitas: acuan dan koreksi kalender, jarak cari masjid, ketinggian terakhir
+  fikih: {},                            // Fikih Ibadah: r masalah yang sudah dibaca, t yang terakhir, m mazhab pilihan, b pasangan banding, h isian hitungan, u nilai uji terbaik
   rihlah: {},                           // Rihlah, per nomor pelajaran: langkah yang selesai, nilai terbaik (u), tanggal cap (t)
   katarihlah: {},                       // kata Rihlah, kunci "pelajaran:nomor kata": catatan ulangan pintar
   sharaf: {},                           // Sharaf Bergambar: sama seperti irab

@@ -10,6 +10,7 @@ Aplikasi ini memuat bahan dari banyak pihak. Tiap bahan tetap milik pemegang hak
 | `data/irab/` | Urutan bab dan sebagian rumus hafalan | *Ilmu Nahwu untuk Pemula*, Abu Razin dan Ummu Razin, Pustaka BISA, 2015 | Boleh diperbanyak sebagian atau seluruhnya untuk tujuan nonkomersial, dengan atau tanpa izin penerbit | Ya. Penjelasan, contoh, dan materi lanjutnya ditulis baru |
 | `data/doa/` | Teks Arab doa hadis, sebagian terjemah, dan letak kata di rekaman | *Hisnul Muslim* (Sa'id bin Ali al-Qahtani) lewat salinan data hisnmuslim.com, HadeethEnc.com, dan rekaman IslamHouse.com | Teks doa berasal dari hadis. Terjemah bertanda HadeethEnc memakai ketentuan HadeethEnc.com. Rekamannya tidak disertakan, hanya diputar dari situsnya | Terjemah HadeethEnc tidak diubah. Arti per kata, catatan, dan terjemah lainnya ditulis baru |
 | `data/arab/`, `js/rihlah-adegan.js` | Naskah dan gambar Rihlah: Kursus Bahasa Arab | Ditulis dan digambar baru untuk aplikasi ini | Tidak memuat bahan dari buku atau kursus lain, kecuali teks ayat (Kementerian Agama RI) dan satu potongan hadis yang rujukannya disebut | Ditulis baru |
+| `data/fikih/`, `js/fikih-gambar.js`, `js/fikih-rupa.js` | Naskah, tabel, dan gambar Fikih Ibadah | Ditulis dan digambar baru untuk aplikasi ini | Pendapat mazhab dan ulama diringkas dengan kalimat sendiri dari kitab dan situs yang ditautkan di tiap halaman. Terjemah ayat milik Kementerian Agama RI, dan hadis diambil dari HadeethEnc.com saat dibuka | Ditulis baru |
 | `data/sharaf/` | Kerangka tingkat pemula dan satu rumus hafalan | *Ilmu Sharaf Untuk Pemula*, Abu Razin dan Ummu Razin, Maktabah Ar Razin, 2014 | Boleh diperbanyak untuk tujuan nonkomersial, dengan atau tanpa izin penerbit | Ya. Penjelasan, contoh, daftar kata kerja, dan materi lanjutnya ditulis baru |
 | `data/cari/kata-dasar.js` | Kata dasar bahasa Indonesia | Kateglo, lewat PySastrawi (MIT) | CC BY-NC-SA 3.0, tidak untuk tujuan komersial | Ya, dikoreksi dan disusun ulang |
 | `data/cari/kata-sah.js` | Kata yang sering dipakai | wordfreq, Robyn Speer | CC BY-SA 4.0 | Ya, dipilih sebagian |
@@ -22,7 +23,7 @@ Aplikasi ini memuat bahan dari banyak pihak. Tiap bahan tetap milik pemegang hak
 | `pustaka/hls.light.min.mjs` | hls.js 1.7.5 | Dailymotion dan penyumbang | Apache-2.0, `hls-Apache-2.0.txt` | Tidak, hanya baris penunjuk peta kode yang dibuang |
 | `js/ingat.js` | Rumus FSRS-6 | Open Spaced Repetition | MIT, `fsrs-MIT.txt` | Ditulis ulang |
 | `fonts/` | El Messiri, Readex Pro, Amiri Quran, Noto Naskh Arabic | Pembuat masing-masing | SIL Open Font License 1.1, teksnya di `fonts/` | Ya, dikecilkan. Nama terlarangnya hanya "RevReading Lexend", dan tidak dipakai |
-| `data/kursus/` | Saudi Arabic Basic Course, 1975 | Margaret K. Omar, Foreign Service Institute | Karya pemerintah Amerika Serikat, domain publik di sana | Ya, diringkas, diterjemahkan, ditambah |
+| `data/kursus/` | Saudi Arabic Basic Course | Margaret K. Omar, Foreign Service Institute | Karya pemerintah Amerika Serikat, domain publik di sana | Ya, diringkas, diterjemahkan, ditambah |
 
 Layanan yang dipakai saat aplikasi berjalan: Quran Foundation (QuranicAudio, EveryAyah), IslamHouse.com, HadeethEnc.com, Open-Meteo.com (CC BY 4.0, nonkomersial), BigDataCloud, GeoNames, OpenStreetMap dan Overpass API (© OpenStreetMap contributors, ODbL), dan pemutar YouTube.
 

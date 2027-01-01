@@ -4,7 +4,7 @@ Aplikasi belajar bahasa Arab dengan mendengar dan menjawab. Gratis, tanpa akun, 
 
 **Buka aplikasinya:** https://worldamazingroadtrips-max.github.io/dengar-paham/
 
-Isinya tujuh bagian:
+Isinya:
 
 1. **Al-Qur'an**: memahami bacaan dengan mendengar. Semua 114 surat, dimulai dari Al-Fatihah dan Juz 30, dengan arti di bawah tiap kata, terjemah Kementerian Agama, dan enam qari. Surat panjang dibagi menjadi bagian pendek. Ayat bisa dicari dengan satu kata, beberapa kata, kalimat bebas, tulisan Arab, atau bunyi bacaannya.
 2. **Al-Hadits**: 2.260 hadis berbahasa Indonesia, semuanya dengan arti di bawah tiap kata, terjemah, derajat, penjelasan, dan latihan. 2.130 hadis dibacakan penutur asli, bisa didengar per penggal. Mulainya dari 39 hadis pilihan Imam an-Nawawi, lalu sisanya dijelajahi menurut tema dan kitab, atau dicari. Isinya dari enam kitab, ditambah 111 hadis dari Musnad Ahmad, al-Muwaththa' Malik, dan kitab lain. Satu tema bisa disimpan untuk dipakai tanpa internet. Ada juga halaman tentang enam kitab dan arti istilah seperti sahih dan hasan.
@@ -14,6 +14,12 @@ Isinya tujuh bagian:
 6. **Saudi Arabic Basic Course**: 50 pelajaran logat Hijaz dari buku Foreign Service Institute, ditulis ulang dalam bahasa Indonesia, dengan percakapan, kata baru, latihan ganti kata, penjelasan, praktik, uji, kamus, dan lampiran. Halaman **Zaman sekarang** berisi kata yang dipakai sekarang dan beda Jeddah dengan Riyadh.
 7. **Nahwu Bergambar**: ilmu nahwu dari nol sampai lanjut dalam 42 pelajaran bergambar, tiga tingkat, dengan bagan kalimat, latihan mengurai, mesin i'rab, detektif i'rab, dan peta kedudukan.
 8. **Nahwu dasar**: tata bahasa fusha dalam 15 pelajaran pendek, dengan contoh ayat yang dibacakan qari, kekeliruan yang sering terjadi, dan latihan. Ada juga halaman angka, beda fusha dengan logat, standar dan ejaan bahasa Arab, serta ujian Hamzah. Dibuka dari Beranda, Al-Qur'an, Kajian, atau Kampus.
+9. **Sharaf Bergambar**: perubahan bentuk kata dari akar dan cetakannya, dengan mesin tashrif dan latihan.
+10. **Rihlah: Kursus Bahasa Arab**: cerita bergambar dari Indonesia sampai kampus di Arab Saudi, dalam 36 pelajaran.
+11. **Do'a dan Dzikir**: doa dari Al-Qur'an dan hadis, dzikir pagi dan petang, arti per kata, dan latihan hafalan, dengan rekaman manusia.
+12. **Fikih Ibadah**: 69 masalah Thaharah, Salat, Zakat, Puasa, serta Haji dan Umrah menurut empat mazhab. Tiap masalah punya gambar yang berubah mengikuti mazhabnya, penjelasan suara, tabel perbandingan, dalil dengan derajat hadisnya, sebab perbedaannya, pendapat ulama, dan tautan ke kitabnya. Ada juga pembanding dua mazhab, tata cara bergambar, hitungan zakat dan fidyah, serta latihan. Untuk keadaan sendiri, tanyakan kepada ustadz.
+13. **Utilitas**: kalender Hijriah Umm al-Qura, arah kiblat, masjid terdekat, dan siaran langsung Makkah dan Madinah.
+14. **Radio Online**: siaran Al-Qur'an dan kajian dari server tiap radio.
 
 Empat alat memakai bahan dari semua bagian itu:
 
@@ -69,10 +75,11 @@ Tiap bahan pihak lain ikut lisensinya sendiri. Daftarnya di [lisensi/BACA-DULU.m
 | Siaran langsung | Kanal resmi [Saudi Quran TV](https://www.youtube.com/@SaudiQuranTv) dan [Saudi Sunnah TV](https://www.youtube.com/@SaudiSunnahTv) |
 | Isi Do'a dan Dzikir | Teks doa hadis menurut *Hisnul Muslim*, Sa'id bin Ali bin Wahf al-Qahtani, dari salinan data hisnmuslim.com di [GitHub](https://github.com/YousefAsalya/Islamic-Pro-azkar-API), dan [HadeethEnc.com](https://hadeethenc.com/id). Nomor hadisnya dicocokkan dengan teks enam kitab hadis. Daftar dzikir pagi dan petang mengikuti [almanhaj.or.id](https://almanhaj.or.id/11518-dzikir-pagi-dan-petang.html). Pilihan doa, arti per kata, dan terjemah yang tidak bertanda HadeethEnc disusun untuk aplikasi ini. Rekamannya bacaan Hamad ad-Duraihim, diputar langsung dari [IslamHouse.com](https://islamhouse.com/ar/audios/263352/) dan tidak disalin ke repo ini |
 | Isi Rihlah: Kursus Bahasa Arab | Cerita, dialog, contoh, soal, arti per kata, dan gambarnya dibuat baru untuk aplikasi ini, tidak disalin dari buku atau kursus mana pun. |
+| Isi Fikih Ibadah | Pendapat tiap mazhab dari [Al-Hidayah](https://shamela.ws/book/11820) (Hanafi), [Al-Qawanin al-Fiqhiyyah](https://shamela.ws/book/6193) (Maliki), [Minhaj ath-Thalibin](https://shamela.ws/book/12096) (Syafi'i), dan [Zad al-Mustaqni'](https://shamela.ws/book/11230) (Hanbali). Perbandingannya dari [Ikhtilaf al-A'immah al-'Ulama'](https://shamela.ws/book/6228), [Bidayatul Mujtahid](https://shamela.ws/book/21739), [Al-Fiqh 'ala al-Madzahib al-Arba'ah](https://shamela.ws/book/9849), dan [Ensiklopedia Fikih Ad-Durar as-Saniyyah](https://dorar.net/feqhia). Hadis dari HadeethEnc.com dan tautan ke [sunnah.com](https://sunnah.com). Diringkas dengan kalimat sendiri, dengan bantuan komputer. Gambarnya dibuat baru. Datanya di `data/fikih/`. |
 | Isi Sharaf Bergambar | Kerangka tingkat pemula dan satu rumus hafalan dari *Ilmu Sharaf Untuk Pemula*, Abu Razin dan Ummu Razin, Maktabah Ar Razin, 2014 (boleh diperbanyak untuk tujuan nonkomersial). Penjelasan, contoh, gambar, dan materi lanjutnya ditulis baru. Mesin tashrif di `js/sharaf-mesin.js` ditulis baru, lalu hasilnya dibandingkan dengan [Quranic Arabic Corpus](https://corpus.quran.com/) 0.4 dan [Qutrub](https://github.com/linuxscout/qutrub). Data dan kode keduanya tidak disertakan. Datanya di `data/sharaf/`. |
 | Isi Nahwu dasar | Nahwu fusha klasik yang diajarkan di semua negara Arab, diringkas. Sumber tentang lembaga bahasa dan ejaan ada di halaman Adakah standar resmi? |
 | Naskah 12 percakapan (taksi, pasar, bank, bandara, dan lainnya) | Saudi Arabic Basic Course, Urban Hijazi Dialect (Foreign Service Institute), domain publik |
-| Suara percakapan, kampus, ungkapan kajian, Nahwu dasar, dan Saudi Arabic Basic Course | Suara buatan komputer, dibuat dengan [Supertonic 3](https://github.com/supertone-inc/supertonic) dari Supertone. Tidak dipakai untuk ayat atau hadis, dan tidak meniru siapa pun. Keterangannya di `suara/KETERANGAN.txt` |
+| Suara percakapan, kampus, ungkapan kajian, Nahwu dasar, Saudi Arabic Basic Course, dan penjelasan Fikih Ibadah | Suara buatan komputer, dibuat dengan [Supertonic 3](https://github.com/supertone-inc/supertonic) dari Supertone. Tidak dipakai untuk ayat atau hadis, dan tidak meniru siapa pun. Keterangannya di `suara/KETERANGAN.txt` |
 | Video kajian | Kanal YouTube resmi [Saudi Sunnah TV](https://www.youtube.com/@SaudiSunnahTv), lewat pemutar YouTube |
 | Waktu salat | [Adhan](https://github.com/batoulapps/adhan-js), lisensi MIT |
 | Cuaca | [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0, pemakaian nonkomersial |

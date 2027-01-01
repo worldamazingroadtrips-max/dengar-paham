@@ -1,4 +1,4 @@
-// Modul "Saudi Arabic Basic Course": 50 pelajaran dari buku Foreign Service Institute (1975), disusun ulang supaya mudah dibaca dan didengar
+// Modul "Saudi Arabic Basic Course": 50 pelajaran dari buku Foreign Service Institute, disusun ulang supaya mudah dibaca dan didengar
 import { gambar } from './gambar.js';
 import { app, $, $$, S, simpan, ik, acak, esc, kepala, pasangAksi, tanggal } from './alat.js';
 import { BAGIAN, DAFTAR } from '../data/kursus/indeks.js';
@@ -193,7 +193,7 @@ export function layarTelinga() {
   });
 }
 
-/* ---------- zaman sekarang: yang berubah sejak 1975, dan beda Jeddah dengan Riyadh ---------- */
+/* ---------- zaman sekarang: yang sudah berubah, dan beda Jeddah dengan Riyadh ---------- */
 const banding = (g, D) => `<table class="bentuk banding ${g.jenis === 'dua' ? 'dulu' : ''}"><thead><tr><td></td>${g.kepala.map(k => `<th scope="col">${k}</th>`).join('')}</tr></thead><tbody>${g.isi.map(([arti, x, y]) => `<tr><th scope="row">${arti}</th>${[x, y].map(([a, la]) => `<td><button type="button" data-aksi="bunyi" data-b="${D.push([a, 'k']) - 1}">${ar(a)}<span class="latin">${la}</span></button></td>`).join('')}</tr>`).join('')}</tbody></table>`;
 export function layarSekarang(a) {
   if (a === 'uji') return ujiSekarang();

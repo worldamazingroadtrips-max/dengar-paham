@@ -41,7 +41,7 @@ function rentang(w, a, b) {
 }
 
 // WADAH_LAMA: simpanan suara sebelum versi 5.2, dihapus saat aplikasi dibuka (app.js)
-export const WADAH = 'suara-dengar-paham', WADAH_BUATAN = 'suara-buatan-2', WADAH_KURSUS = 'suara-kursus-2', WADAH_LAMA = ['suara-penutur-asli', 'suara-buatan', 'suara-kursus'];
+export const WADAH = 'suara-dengar-paham', WADAH_BUATAN = 'suara-buatan-2', WADAH_KURSUS = 'suara-kursus-2', WADAH_FIKIH = 'suara-fikih-1', WADAH_LAMA = ['suara-penutur-asli', 'suara-buatan', 'suara-kursus'];
 // Quran Foundation membolehkan bacaan qari disimpan di perangkat paling lama satu pekan, kecuali bagi pengembang yang terdaftar.
 // kunci: nama qari (Al-Fatihah, Juz 30, dan ayat contoh) atau "surat:qari". Hadis IslamHouse dan suara buatan komputer tidak termasuk.
 const PEKAN = 7 * 864e5; const catatan = () => (S.set.simpanKapan ||= {}), qariTersimpan = () => [...S.set.simpan.filter(x => QARI.some(q => q.id === x)), ...S.set.simpanSurat];
@@ -217,6 +217,8 @@ export const semuaKata = (s, n) => ayatDi(s, n).kata.map((_, i) => i);
 /* ---------- suara buatan komputer: semua percakapan, ungkapan, kata, dan pelajaran. Ayat tetap dibacakan qari. ---------- */
 export const alamatSuara = nama => new URL(`suara/${nama}.mp3`, document.baseURI).href;
 export const alamatKursus = nama => alamatSuara('kursus/' + nama);
+// satu rekaman penjelasan utuh, misalnya penjelasan satu masalah fikih
+export const siapkanBerkas = (nama, wadah) => { const u = alamatSuara(nama); return ambil(u, [u], wadah, true); };
 // kursus: kalimat dari modul Saudi Arabic Basic Course, semuanya punya berkas di suara/kursus/
 export function siapkanUcapan(teks, kode = 'j', kursus = false) {
   const n = namaSuara(kode, teks); if (kursus) { const u = alamatKursus(n); return ambil(u, [u], WADAH_KURSUS, true); }

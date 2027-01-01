@@ -21,6 +21,7 @@ const LUKIS = {
   nahwu: grs('M8 19.5c0 8.7 6 12 16 12s16-3.3 16-12', W, 5.6) + bul(24, 40.5, 3.4, G) + grs('M19 12.5l11-5.5', G, 4.2),
   rihlah: kot(9, 4, 30, 40, 5) + kot(9, 4, 5.5, 40, 2.5, P) + bul(26, 18, 8.6, D) + isi('M29.6 21.6a6 6 0 1 1-3-8.6 4.8 4.8 0 0 0 3 8.6z', G) + bintang(29.4, 16.4, 2.5) + grs('M19 33.500h14M21.500 38h9', G, 2.6),
   sharaf: kot(4.5, 7, 11, 11, 3) + kot(18.5, 4, 11, 11, 3, G) + kot(32.5, 7, 11, 11, 3) + grs('M10 21v3.5M24 18v6.5M38 21v3.5', G, 2.8) + isi('M4 27.500h40v8.500a7 7 0 0 1-7 7H11a7 7 0 0 1-7-7z') + kot(8.5, 31, 8.5, 7.5, 2, D) + kot(19.8, 31, 8.5, 7.5, 2, D) + kot(31, 31, 8.5, 7.5, 2, D),
+  fikih: isi('M24 2.500c4.200 5.600 6.600 9.300 6.600 12.600a6.600 6.600 0 0 1-13.200 0c0-3.300 2.400-7 6.600-12.600z', G) + grs('M24 24c0 7.500-17.500 5-17.500 14M24 24c0 8-6 7-6 14M24 24c0 8 6 7 6 14M24 24c0 7.500 17.500 5 17.500 14', W, 3.600) + bul(6.500, 40, 4.800) + bul(18, 40, 4.800, G) + bul(30, 40, 4.800) + bul(41.500, 40, 4.800, G),
   // Modul Do'a: tangan menengadah, dan satu gambar untuk tiap keadaan
   radio: grs('M15 15 36 5.500', W, 2.800) + bul(37, 5, 2.400, G) + kot(5, 14.500, 38, 27, 6.500) + bul(16.500, 28, 7.800, D) + bul(16.500, 28, 3.600, G) + kot(27.500, 19.500, 12, 6.500, 2, G) + grs('M33 19.500v6.500', D, 2) + bul(30.500, 33.500, 2.500, D) + bul(37, 33.500, 2.500, D) + kot(10, 41, 5, 3.500, 1.500, P) + kot(33, 41, 5, 3.500, 1.500, P),
   // modul Utilitas
@@ -118,5 +119,5 @@ export const gambar = (n, f = '', kelas = '') => `<span class="bingkai ${f ? `f-
 
 // gambar besar yang samar di panggung latihan, dipasang sekali sebagai variabel gaya
 const lepas = t => t.replace(/var\(--[a-z0-9]+,?([^)]*)\)/g, '#17323C');
-for (const n of ['quran', 'hadits', 'percakapan', 'kajian', 'kampus', 'kursus', 'rihlah', 'nahwu', 'sharaf', 'doa', 'utilitas', 'radio'])
+for (const n of ['quran', 'hadits', 'percakapan', 'kajian', 'kampus', 'kursus', 'rihlah', 'nahwu', 'sharaf', 'doa', 'fikih', 'utilitas', 'radio'])
   document.documentElement.style.setProperty(`--hias-${n}`, `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">${lepas(LUKIS[n])}</svg>`)}")`);

@@ -1,6 +1,6 @@
 // Percakapan harian di Arab Saudi.
 // Sebagian besar disusun untuk aplikasi ini. Dua belas dialog (id berakhiran -asli) naskahnya dari
-// kursus FSI "Saudi Arabic Basic Course (Urban Hijazi Dialect)", 1975, karya pemerintah AS. Tulisan Arabnya disalin ulang dari transkrip Latinnya.
+// kursus FSI "Saudi Arabic Basic Course (Urban Hijazi Dialect)", karya pemerintah AS. Tulisan Arabnya disalin ulang dari transkrip Latinnya.
 // Semua bunyinya suara buatan komputer, berkasnya di folder suara/.
 // Satu baris: peran | Arab | bacaan | arti. J = Anda, D dan E = lawan bicara.
 const urai = t => t.trim().split('\n').map(b => {

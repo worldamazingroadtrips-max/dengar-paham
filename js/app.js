@@ -11,6 +11,7 @@ import { layarNahwu } from './nahwu.js';
 import { layarIrab } from './irab.js';
 import { layarSharaf } from './sharaf.js';
 import { layarRihlah } from './rihlah.js';
+import { layarFikih } from './fikih.js';
 import { layarDoaSemua } from './doa.js';
 import { layarAlat, detakUtilitas } from './utilitas.js';
 import { layarRadio } from './radio.js';
@@ -38,13 +39,13 @@ if (S.lok) try { if (!Number.isFinite(S.lok.lat) || !Number.isFinite(S.lok.lon))
 if (S.cuaca) try { if (typeof S.cuaca.waktu !== 'number') throw 0; new Intl.DateTimeFormat('id', { timeZone: S.cuaca.tz }); } catch { S.cuaca = null; }
 
 const ada = s => /^\d+$/.test(s) && !!infoSurat(+s), nav = document.querySelector('.nav');
-const UTAMA = ['beranda', 'quran', 'hadits', 'percakapan', 'kajian', 'kampus', 'rihlah', 'kursus', 'irab', 'sharaf', 'doa', 'utilitas', 'radio', 'belajar', 'lainnya'];
+const UTAMA = ['beranda', 'quran', 'hadits', 'percakapan', 'kajian', 'kampus', 'rihlah', 'kursus', 'irab', 'sharaf', 'doa', 'fikih', 'utilitas', 'radio', 'belajar', 'lainnya'];
 // di HP hanya lima menu, dan modul bahasa ada di dalam Belajar. Di layar yang lebih lebar semua modul punya tombol sendiri.
-const DI_BELAJAR = ['percakapan', 'kajian', 'kampus', 'rihlah', 'kursus', 'nahwu', 'irab', 'sharaf', 'doa'], DI_LAINNYA = ['radio', 'kalender', 'kiblat', 'masjid', 'siaran', 'utilitas', 'atur', 'tentang', 'sumber', 'target', 'langit', 'ketentuan'];
+const DI_BELAJAR = ['percakapan', 'kajian', 'kampus', 'rihlah', 'kursus', 'nahwu', 'irab', 'sharaf', 'doa', 'fikih'], DI_LAINNYA = ['radio', 'kalender', 'kiblat', 'masjid', 'siaran', 'utilitas', 'atur', 'tentang', 'sumber', 'target', 'langit', 'ketentuan'];
 nav.innerHTML = isiMenu(); pasangUkuran();
 // lebar isi di layar laptop. luas: daftar dan menu, dua kolom. baca: ayat dan hadis. kolom: bagian mengalir ke dua kolom. Yang lain latihan, tetap satu kolom.
 const LUAS = new Set(['', ...UTAMA, 'nahwu', 'irab', 'kerap', 'sumber', 'kamus', 'surat', 'program', 'ungkapan', 'lampiran', 'topik', 'jadwal', 'kalender', 'masjid', 'siaran']);
-const lebarnya = (h, a) => h === 'radio' ? '' : h === 'rihlah' ? !a || a === 'paspor' || a === 'kata' ? 'luas' : '' : h === 'doa' ? !a || /^#doa-(adab$|(quran|hadis)(-|$))/.test(location.hash) ? 'luas' : '' : h === 'hadis' ? a === 'lihat' || /^\d+$/.test(a) && !/latih/.test(location.hash) ? 'baca' : ['jelajah', 'tema', 'daftar', 'kitab', 'cari'].includes(a) ? 'luas' : '' : h === 'baca' ? 'baca' : h === 'cari' ? 'luas' : ['atur', 'target', 'ketentuan'].includes(h) ? 'kolom' : h === 'langit' ? h : h === 'nahwu' && a ? '' : h === 'irab' || h === 'sharaf' ? (/^\d/.test(a || '') || ['tes', 'campur', 'uji', 'detektif', 'kupas', 'akar'].includes(a) ? '' : 'luas') : LUAS.has(h) ? 'luas' : '';
+const lebarnya = (h, a) => h === 'radio' ? '' : h === 'fikih' ? /^#fikih-(uji|(thaharah|salat|zakat|puasa|haji)-)/.test(location.hash) ? '' : 'luas' : h === 'rihlah' ? !a || a === 'paspor' || a === 'kata' ? 'luas' : '' : h === 'doa' ? !a || /^#doa-(adab$|(quran|hadis)(-|$))/.test(location.hash) ? 'luas' : '' : h === 'hadis' ? a === 'lihat' || /^\d+$/.test(a) && !/latih/.test(location.hash) ? 'baca' : ['jelajah', 'tema', 'daftar', 'kitab', 'cari'].includes(a) ? 'luas' : '' : h === 'baca' ? 'baca' : h === 'cari' ? 'luas' : ['atur', 'target', 'ketentuan'].includes(h) ? 'kolom' : h === 'langit' ? h : h === 'nahwu' && a ? '' : h === 'irab' || h === 'sharaf' ? (/^\d/.test(a || '') || ['tes', 'campur', 'uji', 'detektif', 'kupas', 'akar'].includes(a) ? '' : 'luas') : LUAS.has(h) ? 'luas' : '';
 let halaman = 'beranda', fokus = null;
 function buka() {
   berhenti(); stopMikrofon(); pasangKata();
@@ -66,7 +67,7 @@ function buka() {
     belajar: () => (layarBelajar(), 'belajar'), lainnya: () => (layarLainnya(), 'lain'),
     radio: () => (layarRadio(), 'radio'),
     ...Object.fromEntries(Object.entries(layarAlat).map(([k, f]) => [k, () => (f(a), 'utilitas')])),
-    nahwu: () => (layarNahwu(a, b), 'nahwu'), irab: () => (layarIrab(a, b), 'nahwu'), sharaf: () => (layarSharaf(a, b), 'sharaf'), rihlah: () => (layarRihlah(a, b), 'rihlah'), doa: () => (layarDoaSemua(a, b), 'doa'), kampus: () => (layarKampus(), 'kampus'), target: () => (layarTarget(), null), ujian: () => (layarUjian(a), 'quran'), langit: () => (layarLangit(), null), atur: () => (layarAtur(), null), tentang: () => (layarTentang(), null), ketentuan: () => (layarKetentuan(), null), sumber: () => (layarSumber(), null)
+    nahwu: () => (layarNahwu(a, b), 'nahwu'), irab: () => (layarIrab(a, b), 'nahwu'), sharaf: () => (layarSharaf(a, b), 'sharaf'), rihlah: () => (layarRihlah(a, b), 'rihlah'), fikih: () => (layarFikih(a, b), 'fikih'), doa: () => (layarDoaSemua(a, b), 'doa'), kampus: () => (layarKampus(), 'kampus'), target: () => (layarTarget(), null), ujian: () => (layarUjian(a), 'quran'), langit: () => (layarLangit(), null), atur: () => (layarAtur(), null), tentang: () => (layarTentang(), null), ketentuan: () => (layarKetentuan(), null), sumber: () => (layarSumber(), null)
   };
   const kenal = Object.hasOwn(L, h); halaman = kenal ? h : 'beranda'; app.dataset.lebar = lebarnya(kenal ? h : '', a); // lebarnya dulu, supaya gambar langit tahu tinggi yang benar
   try { fokus = kenal ? L[h]() : (layarBeranda(), null); } catch (e) { // satu halaman yang gagal tidak boleh membuat aplikasi kosong
@@ -96,8 +97,8 @@ pasangTema(); buka(); mulaiLangit(); // temanya dulu, supaya gambar langit memak
 
 /* waktu latihan: dihitung saat halaman latihan terbuka dan masih dipakai atau berbunyi */
 let sentuh = Date.now(); for (const k of ['pointerdown', 'keydown', 'scroll']) addEventListener(k, () => { sentuh = Date.now(); }, { passive: true });
-// latihan di Rihlah dan Saudi Arabic Basic Course masuk porsi Percakapan, Nahwu dasar masuk porsi Kampus, Al-Hadits masuk porsi Kajian
-setInterval(() => { const f = { kursus: 'percakapan', rihlah: 'percakapan', nahwu: 'kampus', hadits: 'kajian' }[fokus] || fokus; if (sedangMain()) sentuh = Date.now(); if (FOKUS[f] && !UTAMA.includes(halaman) && document.visibilityState === 'visible' && (Date.now() - sentuh < 60000 || $('iframe.video'))) tambahWaktu(f, 5); }, 5000);
+// latihan di Rihlah dan Saudi Arabic Basic Course masuk porsi Percakapan, Nahwu dasar masuk porsi Kampus, Al-Hadits dan Fikih masuk porsi Kajian
+setInterval(() => { const f = { kursus: 'percakapan', rihlah: 'percakapan', nahwu: 'kampus', hadits: 'kajian', fikih: 'kajian' }[fokus] || fokus; if (sedangMain()) sentuh = Date.now(); if (FOKUS[f] && !UTAMA.includes(halaman) && document.visibilityState === 'visible' && (Date.now() - sentuh < 60000 || $('iframe.video'))) tambahWaktu(f, 5); }, 5000);
 
 // suara lama diganti suara baru di versi 5.2, jadi simpanannya di HP dihapus supaya tidak memakan tempat
 if (S.set.simpan.includes('asli')) { S.set.simpan = S.set.simpan.filter(x => x !== 'asli'); simpan(); }
