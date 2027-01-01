@@ -28,6 +28,7 @@ const IKON = {
   jam: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/>' + g('M12 7.500V12l3 2'),
   buka: g('M9 5H5v14h14v-4M13 4.500h6.500V11M19 5l-8.500 8.500'),
   kirim: g('M12 4v11M7.500 8.500 12 4l4.500 4.500M5 14v5.500h14V14'),
+  tambah: g('M12 5.500v13M5.500 12h13', 2.6), kurang: g('M5.500 12h13', 2.6), turun: g('M12 5v13M6.500 12.500 12 18l5.500-5.500', 2.4), seru: g('M12 5v9.500M12 19h.01', 3), titik: '<circle cx="6" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="18" cy="12" r="2" fill="currentColor"/>',
   cari: '<circle cx="10.800" cy="10.800" r="6.300" fill="none" stroke="currentColor" stroke-width="2.200"/>' + g('m15.600 15.600 4.400 4.400', 2.4)
 };
 export const ik = (n, u = 24) => `<svg width="${u}" height="${u}" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
@@ -65,6 +66,7 @@ const bawaan = () => ({
   radio: {},                            // Radio Online: favorit, radio terakhir, volume, hemat kuota, dan kbps yang pernah terukur
   utilitas: {},                         // Utilitas: acuan dan koreksi kalender, jarak cari masjid, ketinggian terakhir
   fikih: {},                            // Fikih Ibadah: r masalah yang sudah dibaca, t yang terakhir, m mazhab pilihan, b pasangan banding, h isian hitungan, u nilai uji terbaik
+  muamalah: {},                         // Fikih Muamalah: sama seperti fikih, ditambah w isian kalkulator waris (l yang wafat, j ahli waris, h harta, kas baitulmal)
   rihlah: {},                           // Rihlah, per nomor pelajaran: langkah yang selesai, nilai terbaik (u), tanggal cap (t)
   katarihlah: {},                       // kata Rihlah, kunci "pelajaran:nomor kata": catatan ulangan pintar
   sharaf: {},                           // Sharaf Bergambar: sama seperti irab

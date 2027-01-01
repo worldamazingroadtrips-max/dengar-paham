@@ -10,6 +10,8 @@ Semua berkas .mp3 di folder ini adalah suara buatan komputer, bukan rekaman manu
   naskah kursus itu.
 - Folder fikih/ berisi penjelasan 69 masalah Fikih Ibadah dalam bahasa Indonesia.
   Naskahnya disusun untuk aplikasi ini. Nama berkasnya: bab, lalu kunci masalahnya.
+- Folder muamalah/ berisi penjelasan 79 masalah Fikih Muamalah dalam bahasa Indonesia,
+  dengan cara penamaan yang sama.
 - Model Supertonic 3 berlisensi OpenRAIL-M. Modelnya tidak disertakan di sini.
   Lisensi itu menyatakan pembuat model tidak menuntut hak atas suara yang dihasilkan,
   dan melarang pemakaian yang menipu atau merugikan orang.

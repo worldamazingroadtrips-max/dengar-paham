@@ -41,7 +41,7 @@ function rentang(w, a, b) {
 }
 
 // WADAH_LAMA: simpanan suara sebelum versi 5.2, dihapus saat aplikasi dibuka (app.js)
-export const WADAH = 'suara-dengar-paham', WADAH_BUATAN = 'suara-buatan-2', WADAH_KURSUS = 'suara-kursus-2', WADAH_FIKIH = 'suara-fikih-1', WADAH_LAMA = ['suara-penutur-asli', 'suara-buatan', 'suara-kursus'];
+export const WADAH = 'suara-dengar-paham', WADAH_BUATAN = 'suara-buatan-2', WADAH_KURSUS = 'suara-kursus-2', WADAH_FIKIH = 'suara-fikih-1', WADAH_MUAMALAH = 'suara-muamalah-1', WADAH_LAMA = ['suara-penutur-asli', 'suara-buatan', 'suara-kursus'];
 // Quran Foundation membolehkan bacaan qari disimpan di perangkat paling lama satu pekan, kecuali bagi pengembang yang terdaftar.
 // kunci: nama qari (Al-Fatihah, Juz 30, dan ayat contoh) atau "surat:qari". Hadis IslamHouse dan suara buatan komputer tidak termasuk.
 const PEKAN = 7 * 864e5; const catatan = () => (S.set.simpanKapan ||= {}), qariTersimpan = () => [...S.set.simpan.filter(x => QARI.some(q => q.id === x)), ...S.set.simpanSurat];

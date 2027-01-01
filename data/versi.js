@@ -1,6 +1,13 @@
 // Sejarah versi. Baris paling atas adalah versi berkas-berkas ini, dan isinya sama dengan versi.json.
 // Aplikasi yang sudah terpasang membaca versi.json untuk mengetahui ada versi baru, jadi setiap perubahan perlu nomor baru di sini.
 export const RIWAYAT = [
+  { v: '14.0', t: '2027-01-01', nama: 'Modul baru: Fikih Muamalah empat mazhab', isi: [
+    'Fikih Muamalah dan Kemasyarakatan berisi 79 masalah dalam empat bab: Hukum Keluarga, Ekonomi dan Transaksi, Makanan dan Sembelihan, serta Pidana dan Peradilan. Tiap masalah dijawab menurut Al-Hanafiyah, Al-Malikiyah, Asy-Syafi\'iyah, dan Al-Hanabilah.',
+    'Kalkulator waris menghitung bagian tiap orang menurut empat mazhab, dengan gambar, rupiah, dan penjelasan mengapa hasilnya bisa berbeda.',
+    'Daftar 40 hewan halal dan haram bisa disaring menurut mazhab, dan nama Arabnya bisa didengar.',
+    'Ada tata cara bergambar untuk akad nikah, menyembelih, membagi waris, berutang, dan jalannya sidang.',
+    'Di tiap masalah ada dalil dengan derajat hadisnya, pendapat ulama dari masa salaf sampai sekarang, dan aturan yang berlaku di Indonesia dan Arab Saudi.',
+    'Pencarian di kedua modul fikih sekarang mengenal kata sehari-hari, misalnya sholat, DP, pinjol, dan CCTV.'] },
   { v: '13.0', t: '2027-01-01', nama: 'Modul baru: Fikih Ibadah empat mazhab', isi: [
     'Fikih Ibadah berisi 69 masalah dalam lima bab: Thaharah, Salat, Zakat, Puasa, serta Haji dan Umrah. Tiap masalah dijawab menurut Al-Hanafiyah, Al-Malikiyah, Asy-Syafi\'iyah, dan Al-Hanabilah.',
     'Gambarnya berubah mengikuti mazhab yang dipilih. Wajah manusia di gambar sengaja disamarkan.',

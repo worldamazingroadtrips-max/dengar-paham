@@ -32,6 +32,11 @@ export function nada(t) {
   if (/^(wajib|fardu|rukun|syarat|harus|aurat|ganti|segera|disuruh|genapkan)/.test(s)) return 'kuat';
   if (/^(sunah|dianjurkan|bagian dari|lebih utama)/.test(s)) return 'anjur';
   if (/^(boleh|sah|suci|ya(?![a-z])|tidak batal|bukan aurat|tetap qasar|qasar|dam gugur|tidak kena|puasa sah|tidak apa)/.test(s)) return 'boleh';
+  // kata-kata bab muamalah
+  if (/^(tidak halal|tidak dimakan|tidak diterima|tetap ditolak|akad rusak|dibatalkan|riba$|dosa besar|terlarang|terhalang|tidak cukup|saudara tertutup)/.test(s)) return 'jangan';
+  if (/^(tidak haram|halal|diterima|cukup|bisa |bisa$|dipakai|dilihat|berlanjut|haknya kembali|ikut berbagi|berbagi|mewarisi|dikembalikan|menang|secukupnya|bebas|nafkah dan rumah)/.test(s)) return 'boleh';
+  if (/^(tidak (mengikat|berlaku|dilihat|bisa|diputus|jatuh|dapat|gugur|dikenai|termasuk|dipakai|dihukum|diganti)|tidak ada (iddah|tuntutan)|tidak, (kena|kecuali|tagih)|tidak wajib$|bukan bukti|haknya tidak)/.test(s)) return 'tidak';
+  if (/^(jatuh|tetap jadi|tetap utang|mengikat|dikenai|kena |semua kena|tetap dihukum|tetap ditanggung|termasuk$|dihitung sengaja|diyat)/.test(s)) return 'kuat';
   return 'netral';
 }
 export const NADA = { kuat: ['#0A6273', '#D5EFF2'], anjur: ['#51620A', '#EBF3C8'], boleh: ['#1A7448', '#D6F2E2'], benci: ['#8A5000', '#FDEBC8'], jangan: ['#AE2538', '#FCE0E3'], netral: ['#3A4D57', '#E8EEF0'], tidak: ['#4A5C66', '#E8EEF0'] };
@@ -168,3 +173,35 @@ export const IKON = {
   ihramI: dgn('#F6F1E2', C(32, 14, 7, KULIT) + P('M20 24c4-4 20-4 24 0l3 14H17z', '#fff', `stroke="${TEPI}" stroke-width="2"`) + P('M18 40h28l2 16H16z', '#fff', `stroke="${TEPI}" stroke-width="2"`)), tawafI: dgn('#E3F3E9', di(32, 42, .22, kabah(0, 0, 1)) + G('M13 34a19 14 0 0 0 38 0M51 34l4 7M51 34l-7 5', '#1B7F4F', 4)), saiI: dgn('#F3E9DB', P('M5 46c4-14 14-14 18 0zM41 46c4-14 14-14 18 0z', '#A8713F') + G('M22 32h20m0 0-6-5m6 5-6 5', '#1B7F4F', 4)), cukurI: dgn('#E7EDEE', R(16, 24, 26, 14, 5, '#3E525A') + kali(6, i => R(18 + i * 4, 16, 2.500, 9, 1, '#75858A')) + G('M42 31h12', '#D64550', 4)), muzdalifahI: dgn('#DDE2F4', sabit(24, 22, 10, '#E3B23C') + P('M6 50 24 30l10 9 8-7 16 18z', '#5868B5')), minaI: dgn('#F6F1E2', tenda(23, 46, .42) + tenda(42, 50, .42)), jumrahI: dgn('#F3E9DB', R(25, 12, 14, 38, 4, '#8E9DA2') + kali(4, i => C([12, 48, 52, 14][i], [30, 24, 40, 44][i], 3.500, '#7A5230'))), wadaI: dgn('#E4F2F6', di(21, 44, .22, kabah(0, 0, 1)) + G('M34 40h20m0 0-7-6m7 6-7 6', '#2563C9', 4.500)), talbiyahI: dgn('#E3F3E9', Tar(32, 40, 'لَبَّيْكَ', 21, '#0F6B4A')), miqatI: dgn('#FDE3E6', P('M32 54S17 40 17 27a15 15 0 0 1 30 0c0 13-15 27-15 27z', '#D64550') + C(32, 27, 6, '#fff')),
   puasaI: dgn('#E2E6F8', sabit(27, 30, 15, '#E3B23C') + C(46, 19, 3, '#E3B23C')), makanI: dgn('#FBF1D2', piring(32, 38, .44, true)), kambingS: dgn('#F3E9DB', kambing(33, 50, .62))
 };
+
+/* ---------- susunan yang dipakai semua gambar fikih ---------- */
+export const lg = (id, warna, a = 'x1="0" y1="0" x2="0" y2="1"') => `<linearGradient id="${id}" ${a}>${warna.map(([p, c]) => `<stop offset="${p}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+export const bintang8 = (x, y, r, c, o) => di(x, y, r / 20, P('M0-20 5.900-14.100H14.100V-5.900L20 0 14.100 5.900V14.100H5.900L0 20-5.900 14.100H-14.100V5.900L-20 0-14.100-5.900V-14.100H-5.900z', 'none', `stroke="${c}" stroke-width="1.600" opacity="${o}"`));
+export const pita = m => { const M = MZ[m], l = lebar(M.nama, 16) + 40; return R(12, 12, l, 30, 15, M.t) + C(27, 27, 5.500, '#fff') + Tk(39, 32.500, M.nama, 16, '#fff'); };
+// keterangan di bawah gambar: [x, nomor baris tabel, lebar]
+export const ket = (g, y, D) => { let s = '', b = y; for (const [x, i, px = 148, nm] of D) { const N = pecah(nm ?? g.n(i), px, 16.5), v = g.v(i), t = tinggiKeping(v, 17, px), a = y + N.length * 19.8 - 6; s += teks(x, y, nm ?? g.n(i), px, 16.5) + keping(x, a + t / 2, v, { px }); b = Math.max(b, a + t); } return [s, b]; };
+// ubin: gambar di atas, nama, lalu hukumnya; baris terakhir di tengah
+export function ubin(y, D, { kolom = 4, x = 12, l = 456, u = 16.5, sela = 8, ik = 56 } = {}) {
+  const lk = (l - sela * (kolom - 1)) / kolom, px = lk - 10; let s = '', yy = y;
+  for (let i = 0; i < D.length; i += kolom) {
+    const B = D.slice(i, i + kolom), L = B.map(([, a, b]) => [pecah(a, px, u), pecah(b, px, u + .5)]), ta = Math.max(...L.map(k => k[0].length)), tb = Math.max(...L.map(k => k[1].length)), t = ik + 26 + ta * u * 1.18 + tb * (u + .5) * 1.18 + 10, x0 = x + (l - B.length * lk - (B.length - 1) * sela) / 2;
+    B.forEach(([gb, , nilai, na], k) => { const n = na || nada(nilai), [A, V] = L[k]; s += di(+(x0 + k * (lk + sela)).toFixed(1), +yy.toFixed(1), 1, R(0, 0, +lk.toFixed(1), +t.toFixed(1), 16, '#fff', 'fill-opacity=".96" stroke="#17323C" stroke-opacity=".09" stroke-width="1.500"') + di(+((lk - ik) / 2).toFixed(1), 9, ik / 64, IKON[gb] || gb) + tanda(+((lk + ik) / 2 - 4).toFixed(1), ik + 4, n, 10.5) + A.map((b, j) => T(+(lk / 2).toFixed(1), +(ik + 31 + (ta - A.length) * u * .59 + j * u * 1.18).toFixed(1), b, u)).join('') + V.map((b, j) => T(+(lk / 2).toFixed(1), +(ik + 33 + ta * u * 1.18 + j * (u + .5) * 1.18).toFixed(1), b, u + .5, NADA[n][0], 'style="font-weight:700"')).join('')); });
+    yy += t + sela;
+  }
+  return [s, yy - sela];
+}
+export const baris = (g, D) => D.map(([ik, i, na, nm]) => [ik, nm ?? g.n(i), g.v(i), na]);
+export const panah = (x1, y1, x2, y2, c = TINTA, l = 4) => { const a = Math.atan2(y2 - y1, x2 - x1), k = (d, r) => `${(x2 - Math.cos(a + d) * r).toFixed(1)} ${(y2 - Math.sin(a + d) * r).toFixed(1)}`; return G(`M${x1} ${y1}L${x2} ${y2}M${k(.55, 13)}L${x2} ${y2}L${k(-.55, 13)}`, c, l); };
+export const lencana = (x, y, t, c, u = 18) => { const l = Math.max(30, lebar(String(t), u) + 18); return R(x - l / 2, y - 15, l, 30, 15, c) + T(x, y + u * .35, t, u, '#fff'); };
+export const bilah = (x, y, l, t, c, isi, warna = '#fff', u = 16.5) => R(x, y, l, t, 10, c) + pecah(isi, l - 8, u).map((b, i, A) => T(x + l / 2, y + t / 2 + u * .35 + (i - (A.length - 1) / 2) * u * 1.12, b, u, warna)).join('');
+export const balon = (x, y, l, t, isi, c = '#fff', ke = 'kiri') => R(x, y, l, t, 16, c, `stroke="${TEPI}" stroke-width="2"`) + P(ke === 'bawah' ? `M${x + l / 2 - 9} ${y + t - 2}l9 15 9-15z` : `M${x + 2} ${y + t / 2 - 8}l-15 8 15 8z`, c, `stroke="${TEPI}" stroke-width="2"`) + (ke === 'bawah' ? R(x + l / 2 - 12, y + t - 6, 24, 5, 0, c) : R(x + 1.500, y + t / 2 - 10, 5, 20, 0, c)) + isi;
+export const suaraGel = (x, y, n, c) => kali(n, i => G(`M${x + i * 13} ${y - 11 - i * 8}q${8 + i * 3} ${11 + i * 8} 0 ${22 + i * 16}`, c, 4.500));
+export const mihrab = (x, y, l, t, c = '#fff', o = .72) => P(`M${x - l / 2} ${y}V${y - t * .62}c0-${t * .22} ${l * .27}-${t * .24} ${l / 2}-${t * .38} ${l * .23} ${t * .14} ${l / 2} ${t * .16} ${l / 2} ${t * .38}V${y}z`, c, `opacity="${o}" stroke="#D9B26A" stroke-width="3"`);
+export const karpet = (y, H) => R(0, y, 480, H - y, 0, '#1F7A5C') + G(`M0 ${y + 6}h480`, '#E3B23C', 3) + kali(12, i => P(`M${i * 42 + 2} ${y + 34}l16-14 16 14-16 14z`, '#2F9470', 'opacity=".7"'));
+export const orangIk = (c, l) => C(32, 32, 30, l) + C(32, 21, 9, KULIT) + P('M17 53c0-15 5-20 15-20s15 5 15 20z', c);
+export const keluarga = (x, y, s, n = 5) => di(x, y, s, kali(n, i => orang((i - (n - 1) / 2) * 30, i % 2 * 9, .8, ['#8C8278', '#A9793F', '#75858A', '#B98A55', '#5E7077'][i % 5])));
+// seberapa sering dua mazhab menjawab sama: P = { HM: [sama, semua], ... }
+export function petaSama(P2, pilih) {
+  const N = { H: [84, 62], M: [396, 62], S: [396, 226], B: [84, 226] }, k = Object.keys(P2), n = Math.min(...k.map(x => P2[x][0] / P2[x][1])), z = Math.max(...k.map(x => P2[x][0] / P2[x][1]));
+  return `<svg class="fk-gb" viewBox="0 0 480 288" role="img" aria-label="${k.map(x => `${MZ[x[0]].nama} dan ${MZ[x[1]].nama} sama ${Math.round(P2[x][0] / P2[x][1] * 100)} persen`).join('; ')}">${R(0, 0, 480, 288, 0, '#F4F8F2')}${k.map(x => { const [a, b] = [N[x[0]], N[x[1]]], f = P2[x][0] / P2[x][1], t = (f - n) / (z - n || 1), kini = x === pilih; return G(`M${a}L${b}`, kini ? '#0F6B4A' : '#B9CCC2', 4 + t * 13, kini ? '' : 'opacity=".75"'); }).join('')}${k.map(x => { const [a, b] = [N[x[0]], N[x[1]]], f = P2[x][0] / P2[x][1], kini = x === pilih, q = x === 'HS' ? .32 : x === 'MB' ? .32 : .5, px = a[0] + (b[0] - a[0]) * q, py = a[1] + (b[1] - a[1]) * q; return R(px - 29, py - 16, 58, 32, 16, kini ? '#0F6B4A' : '#fff', `stroke="${kini ? '#0F6B4A' : '#B9CCC2'}" stroke-width="2"`) + T(px, py + 6.5, `${Math.round(f * 100)}%`, 17.5, kini ? '#fff' : '#35504A'); }).join('')}${URUT.map(m => C(N[m][0], N[m][1], 42, MZ[m].t, 'stroke="#fff" stroke-width="4"') + T(N[m][0], N[m][1] + 6, { H: 'Hanafi', M: 'Maliki', S: "Syafi'i", B: 'Hanbali' }[m], 17, '#fff')).join('')}</svg>`;
+}

@@ -7,6 +7,7 @@ import { kartuNahwu } from './nahwu.js';
 import { kartuIrab, NAMA_IRAB, irabLulus } from './irab.js';
 import { kartuDoa, NAMA_DOA, jumlahHafal } from './doa.js';
 import { kartuFikih, NAMA_FIKIH, JUMLAH_FIKIH, fikihDibaca } from './fikih.js';
+import { kartuMuamalah, NAMA_MUAMALAH, JUMLAH_MUAMALAH, muamalahDibaca } from './muamalah.js';
 import { kartuRihlah, NAMA_RIHLAH, rihlahLulus } from './rihlah.js';
 import { kartuSharaf, NAMA_SHARAF, sharafLulus } from './sharaf.js';
 import { berikutDialog, lulusTopik } from './dialog.js';
@@ -25,7 +26,7 @@ import { adaUmmAlQura } from './hisab.js';
 // bahasa: di layar sedang yang pendek, modul bahasa digabung ke tombol Belajar supaya ikonnya tetap besar
 const MENU = [
   ['beranda', 'Beranda', 'beranda', 'beranda', ''], ['quran', 'Al-Qur\'an', 'quran', 'quran', ''], ['hadits', 'Al-Hadits', 'hadits', 'hadits', ''],
-  ['doa', "Do'a", 'doa', 'doa', 'lebar'], ['fikih', '<i class="panjang">Fikih Ibadah</i><i class="singkat">Fikih</i>', 'fikih', 'fikih', 'lebar'], ['utilitas', 'Utilitas', 'utilitas', 'utilitas', 'lebar'], ['radio', '<i class="panjang">Radio Online</i><i class="singkat">Radio</i>', 'radio', 'radio', 'lebar'],
+  ['doa', "Do'a", 'doa', 'doa', 'lebar'], ['fikih', '<i class="panjang">Fikih Ibadah</i><i class="singkat">Fikih</i>', 'fikih', 'fikih', 'lebar'], ['muamalah', '<i class="panjang">Fikih Muamalah</i><i class="singkat">Muamalah</i>', 'muamalah', 'muamalah', 'lebar'], ['utilitas', 'Utilitas', 'utilitas', 'utilitas', 'lebar'], ['radio', '<i class="panjang">Radio Online</i><i class="singkat">Radio</i>', 'radio', 'radio', 'lebar'],
   ['belajar', 'Belajar', 'belajar', 'belajar', 'hp'],
   ['percakapan', 'Percakapan', 'percakapan', 'percakapan', 'lebar bahasa'], ['kajian', 'Kajian', 'kajian', 'kajian', 'lebar bahasa'], ['kampus', 'Kampus', 'kampus', 'kampus', 'lebar bahasa'],
   ['rihlah', '<i class="panjang">Rihlah: Kursus Arab</i><i class="singkat">Rihlah</i>', 'rihlah', 'rihlah', 'lebar bahasa'],
@@ -44,9 +45,10 @@ export const petak = ({ ke, g, f, nama, ket, kecil = '', nilai }) => `<li><a cla
 export function layarBelajar() {
   const k = kartuKursus(), n = kartuNahwu(), p = berikutDialog('percakapan'), c = berikutDialog('kampus'), lp = TOPIK.filter(lulusTopik).length, lk = KEGIATAN.filter(lulusTopik).length, u = kenalUngkapan(), ju = jumlahUngkapan(), g = ulanganHariIni(), t = bunyiLulus();
   app.innerHTML = `${kepalaFokus('kursus', 'Belajar', 'Pilih yang ingin Anda kuasai hari ini.')}
-  <main class="wadah tumpuk"><section><h2>Ibadah sehari-hari</h2><ul class="deret-petak">
+  <main class="wadah tumpuk"><section><h2>Doa dan fikih</h2><ul class="deret-petak">
     ${petak({ ke: '#doa', g: 'doa', f: 'doa', nama: NAMA_DOA, ket: kartuDoa().nama, nilai: jumlahHafal() / 194 })}
-    ${petak({ ke: '#fikih', g: 'fikih', f: 'fikih', nama: NAMA_FIKIH, ket: kartuFikih().nama, nilai: fikihDibaca() / JUMLAH_FIKIH })}</ul></section>
+    ${petak({ ke: '#fikih', g: 'fikih', f: 'fikih', nama: NAMA_FIKIH, ket: kartuFikih().nama, nilai: fikihDibaca() / JUMLAH_FIKIH })}
+    ${petak({ ke: '#muamalah', g: 'muamalah', f: 'muamalah', nama: NAMA_MUAMALAH, ket: kartuMuamalah().nama, nilai: muamalahDibaca() / JUMLAH_MUAMALAH })}</ul></section>
   <section><h2>Bahasa untuk dipakai</h2><ul class="deret-petak">
     ${petak({ ke: '#rihlah', g: 'rihlah', f: 'rihlah', nama: NAMA_RIHLAH, ket: kartuRihlah().nama, nilai: rihlahLulus() / 36 })}
     ${petak({ ke: '#percakapan', g: 'percakapan', f: 'percakapan', nama: 'Percakapan', ket: p ? `Berikutnya: ${p.t.nama}` : 'Semua keadaan sudah bisa', nilai: lp / TOPIK.length })}
